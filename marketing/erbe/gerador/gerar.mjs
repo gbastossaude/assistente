@@ -71,7 +71,7 @@ for (const post of alvo) {
 }
 await browser.close();
 
-if (!filtro.length) writeFileSync(join(aqui, '..', '02-legendas-outubro-2026.md'), markdownLegendas(posts));
+if (!filtro.length) writeFileSync(join(aqui, '..', '02-legendas-outubro-2026.md'), markdownLegendas(posts.filter((p) => !p.avulso)));
 if (avisos.length) console.log('\nAvisos:\n' + avisos.join('\n'));
 
 function textoLegenda(p) {

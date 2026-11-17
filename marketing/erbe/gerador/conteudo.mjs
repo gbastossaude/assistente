@@ -754,6 +754,38 @@ Com isso, a ERBE monta um comparativo claro — não só uma lista de preços.
 💬 Responda com COTAÇÃO (nos comentários ou no WhatsApp do link na bio) e receba um estudo. E salve este post para usar depois.`,
     hashtags: [...H.marca, '#PlanoDeSaudeEmpresarial', '#CotacaoPlanoDeSaude', '#PlanoPME', '#RH', '#Empresarios'],
   },
+  // ───────────────────────────── Avulsos (fora do calendário de outubro)
+  {
+    n: 'A01', slug: 'quanto-de-seguro-de-vida', data: 'Avulso', titulo: 'Quanto de seguro de vida você precisa?',
+    pilar: 'seguros', formato: 'Carrossel', funil: 'Meio', avulso: true,
+    slides: [
+      { t: 'cover', kicker: 'Seguro de vida', title: 'Quanto de seguro de vida <em>você precisa?</em>', sub: 'Uma conta simples para não contratar no chute.' },
+      { t: 'text', kicker: 'O erro mais comum', title: 'Escolher o valor pela parcela.', body: 'O capital certo vem do tamanho do compromisso que você quer proteger — não do quanto cabe por mês.' },
+      { t: 'list', title: 'A conta tem 4 partes', marker: 'num', items: ['Dívidas que ficariam em aberto', 'Custo de vida da família pelo tempo necessário', 'Objetivos que não podem parar', 'Menos o que já existe de proteção'] },
+      { t: 'text', kicker: 'Parte 1', title: 'Dívidas em aberto.', body: 'Financiamentos e empréstimos. O financiamento imobiliário costuma ter seguro habitacional que quita o saldo — confira o seu contrato para não contar duas vezes.' },
+      { t: 'text', kicker: 'Parte 2', title: 'Custo de vida × tempo.', body: 'Quanto a família gasta por mês, multiplicado pelos meses até ela se reorganizar — ou até os filhos ficarem independentes.' },
+      { t: 'text', kicker: 'Parte 3', title: 'Objetivos que não podem parar.', body: 'Escola e faculdade dos filhos, o cuidado com os pais, o projeto que a família já começou.' },
+      { t: 'text', kicker: 'Parte 4', title: 'Desconte o que já existe.', body: 'Reservas, investimentos e outros seguros. O seguro de vida em grupo da empresa conta — mas costuma acabar quando você sai dela.' },
+      { t: 'statement', kicker: 'A conta', title: 'Dívidas + custo de vida + objetivos <em>− o que já existe.</em>', body: 'Esse é o ponto de partida. Depois entram idade, saúde, coberturas em vida e o orçamento.' },
+      ctaBox('Quer fazer essa conta <em>com a gente?</em>', 'Responda com VIDA e receba um estudo do capital ideal para você.', 'A gente estuda antes de indicar.'),
+    ],
+    legenda: `Quanto de seguro de vida você precisa? Se a resposta foi "o que couber no bolso", vale ler até o fim.
+
+O valor da cobertura — o capital segurado — não deveria sair da parcela. Ele sai do tamanho do compromisso que você quer proteger. A conta tem 4 partes:
+
+1. Dívidas que ficariam em aberto (confira se o financiamento imobiliário já tem seguro habitacional)
+2. Custo de vida da família pelo tempo que ela levaria para se reorganizar
+3. Objetivos que não podem parar, como a escola dos filhos e o cuidado com os pais
+4. Menos o que já existe: reservas, investimentos e outros seguros
+
+O seguro de vida em grupo da empresa entra na conta, mas costuma acabar quando você sai dela.
+
+Esse é o ponto de partida. Depois, idade, saúde, coberturas em vida e orçamento ajustam o desenho. A gente estuda antes de indicar.
+
+📌 Salve para fazer a sua conta.
+💬 Responda com VIDA (aqui nos comentários ou no WhatsApp do link na bio) e receba um estudo do capital ideal para você.`,
+    hashtags: [...H.marca, '#SeguroDeVida', '#CapitalSegurado', '#ProtecaoFamiliar', '#PlanejamentoFinanceiro', '#EducacaoFinanceira'],
+  },
 ];
 
 export const posts = lista.map((p) => ({ ...p, pilarNome: NOMES[p.pilar] }));
