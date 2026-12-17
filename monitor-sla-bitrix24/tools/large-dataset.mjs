@@ -9,7 +9,7 @@ export const LARGE_STAGES = ['DT1056_9:NEW', 'DT1056_9:PREPARATION', 'DT1056_9:C
 export function buildLargeDataset(N = 1500, now = Date.UTC(2026, 9, 26, 15, 0), { closed = Math.round(N / 5), meetings = true } = {}) {
   const stages = LARGE_STAGES;
   const ds = emptyDataset('real');
-  ds.meta.entities = { 1056: { entityTypeId: 1056, name: 'be.smart Saúde', categories: [9] } };
+  ds.meta.entities = { 1056: { entityTypeId: 1056, name: 'Processo fictício', categories: [9] } };
   ds.meta.categories = { '1056:9': { name: 'Vendas', id: 9, entityTypeId: 1056 } };
   stages.forEach((s, i) => { ds.meta.stages[`1056:${s}`] = { statusId: s, name: `Etapa ${i + 1}`, sort: (i + 1) * 10, semantic: 'P', categoryId: 9, entityTypeId: 1056 }; });
   ds.meta.stages['1056:DT1056_9:SUCCESS'] = { statusId: 'DT1056_9:SUCCESS', name: 'Fechado', sort: 900, semantic: 'S', categoryId: 9, entityTypeId: 1056 };
@@ -52,7 +52,7 @@ export function buildLargeDataset(N = 1500, now = Date.UTC(2026, 9, 26, 15, 0), 
   ds.sync.lastFull = now;
   ds.sync.closedWindowStart = now - 180 * DAY;
   ds.sync.meetingsWindowStart = now - 70 * DAY;
-  ds.sync.coverage = { entities: [{ name: 'be.smart Saúde', cards: N, categories: ['Vendas'] }], closed: 'ok', meetings: 'ok' };
+  ds.sync.coverage = { entities: [{ name: 'Processo fictício', cards: N, categories: ['Vendas'] }], closed: 'ok', meetings: 'ok' };
 
   const config = defaultConfig();
   config.focusPage = null;

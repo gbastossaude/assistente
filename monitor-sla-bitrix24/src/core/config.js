@@ -13,8 +13,8 @@ export const DEFAULT_EXCLUDE_NAMES = ['pós-venda'];
 /** Endereço do portal da corretora, sugerido na tela de conexão (pode ser alterado). */
 export const DEFAULT_PORTAL = 'https://crm.hub-bnk.com';
 
-/** Página do espaço digital cujas oportunidades são monitoradas (somente elas). */
-export const DEFAULT_FOCUS_PAGE = '/page/besmart/besmart_saude/';
+/** Formato da página de foco, mostrado como exemplo no campo (nenhuma página vem configurada). */
+export const FOCUS_PAGE_EXAMPLE = '/page/ESPACO/PAGINA/';
 
 /** Normaliza o endereço da página de foco: aceita URL completa ou caminho; corta em /type/… se for link de card. */
 export function normalizeFocusPage(input) {
@@ -49,7 +49,7 @@ export function defaultConfig() {
     noFutureActivityRules: [],    // por funil
     noInteractionRules: [],       // por funil
     deadlineFields: {},           // { [entityTypeId]: { field, label, type, warnHours } }
-    focusPage: DEFAULT_FOCUS_PAGE, // monitora SOMENTE as oportunidades desta página (null = escolher funis livremente)
+    focusPage: null, // página de foco opcional: com ela, monitora SOMENTE as oportunidades dessa página (null = escolher funis livremente)
     focusEntityTypeId: null,
     includeLeads: false,          // leads ficam fora do monitoramento
     excludeNames: [...DEFAULT_EXCLUDE_NAMES], // funis/processos com estes nomes nunca são monitorados
@@ -204,7 +204,7 @@ export function extractEmail(v) {
 
 const NAME_PARTICLES = new Set(['da', 'de', 'do', 'das', 'dos', 'e']);
 
-/** "yago.barbosa@besmart.com.br" → "Yago Barbosa"; "maria.da.silva2@..." → "Maria da Silva". */
+/** "maria.souza@empresa.com.br" → "Maria Souza"; "maria.da.silva2@..." → "Maria da Silva". */
 export function nameFromEmail(email) {
   const local = String(email || '').split('@')[0].split('+')[0];
   const parts = local.split(/[._\-]+/).map(p => p.replace(/\d+/g, '')).filter(Boolean);

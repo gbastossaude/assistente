@@ -84,7 +84,7 @@ export const LEVELS = { critica: 'Crítica', alta: 'Alta', media: 'Média', baix
 export const STATUS_TEXT = {
   ok: 'Sincronizado', parcial: 'Sincronizado com ressalvas', erro: 'Falha na última consulta', auth_error: 'Credencial inválida',
   sem_credencial: 'Credencial ausente', sem_permissao: 'Sem permissão de domínio', nunca: 'Ainda não sincronizado',
-  sem_configuracao: 'Nenhum funil selecionado', sem_sessao: 'Sem login no Bitrix24', sem_aba: 'Bitrix24 fechado', aguardando_pagina: 'Aguardando a página be.smart Saúde',
+  sem_configuracao: 'Nenhum funil selecionado', sem_sessao: 'Sem login no Bitrix24', sem_aba: 'Bitrix24 fechado', aguardando_pagina: 'Aguardando a página de foco',
   sem_conexao: 'Sem conexão com a internet'
 };
 

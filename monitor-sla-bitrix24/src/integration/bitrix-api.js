@@ -18,7 +18,7 @@ export function stageEntityId(entityTypeId, categoryId) {
 /** Carrega a estrutura do portal. Retorna { meta, warnings }. */
 /**
  * Lê o número do processo e o formato do link a partir do endereço de um card aberto no Bitrix24.
- * Aceita, por exemplo: /page/besmart/seguros/type/1036/details/245/, /crm/type/1036/details/245/,
+ * Aceita, por exemplo: /page/comercial/seguros/type/1036/details/245/, /crm/type/1036/details/245/,
  * /crm/deal/details/88/ e /crm/lead/details/12/.
  */
 export function parseCardUrl(input) {

@@ -147,17 +147,16 @@ try {
   await page.fill('#whUrl', 'http://127.0.0.1:8787/rest/1/teste123/');
   await page.click('button:has-text("Conectar e testar")');
   await page.waitForSelector('text=O que representa um "card"', { timeout: 15000 });
-  check('Com foco ativo e processo não identificado, nenhum funil é listado (nem leads)', !(await page.locator('h2', { hasText: /^Leads$/ }).count()) && !(await page.locator('input[data-act="toggle-cat"]').count()));
-  await page.click('button:has-text("Remover foco")');
   await page.waitForSelector('input[data-act="toggle-cat"]', { timeout: 10000 });
-  check('Leads não aparecem nem sem foco', !(await page.locator('h2', { hasText: /^Leads$/ }).count()));
-  check('Conexão por webhook e leitura de funis/etapas', await page.isVisible('text=be.smart Saúde (fictício)'));
+  check('Sem página de foco configurada, os funis aparecem para escolher', !(await page.locator('button:has-text("Remover foco")').count()));
+  check('Leads não aparecem na lista de funis', !(await page.locator('h2', { hasText: /^Leads$/ }).count()));
+  check('Conexão por webhook e leitura de funis/etapas', await page.isVisible('text=Saúde Empresarial (fictício)'));
   await page.screenshot({ path: path.join(out, '08-funis-reais-simulados.png'), fullPage: true });
 
   // adiciona processo de espaço digital pelo link de um card
-  await page.fill('#cardUrl', 'http://127.0.0.1:8787/page/besmart/seguros/type/1036/details/901/');
+  await page.fill('#cardUrl', 'http://127.0.0.1:8787/page/comercial/seguros/type/1036/details/901/');
   await page.click('button:has-text("Adicionar processo")');
-  await page.waitForSelector('td.mono:has-text("/page/besmart/seguros/type/1036/details/{id}/")', { timeout: 15000 });
+  await page.waitForSelector('td.mono:has-text("/page/comercial/seguros/type/1036/details/{id}/")', { timeout: 15000 });
   check('Processo de espaço digital adicionado pelo link de um card', true);
   // seleciona funil Comercial PME
   await page.locator('input[data-act="toggle-cat"][data-etid="2"][data-cid="0"]').check();

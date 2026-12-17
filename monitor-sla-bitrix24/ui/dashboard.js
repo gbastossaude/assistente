@@ -8,7 +8,7 @@ import { CLOSED_PERIODS, DEFAULT_CLOSED_STUDY, reasonFieldFor } from '../src/cor
 import { ALERT_TYPES } from '../src/core/detect.js';
 import { DEFAULT_PRIORITY } from '../src/core/priority.js';
 import { PROVIDER_LABELS, DEFAULT_RELEVANT_PROVIDERS } from '../src/core/interactions.js';
-import { newId, defaultConfig, mergeConfig, DEFAULT_PORTAL, DEFAULT_FOCUS_PAGE, normalizeFocusPage, effectiveMonitored, commercialFieldFor, specialistFieldFor, isExcludedName, DEFAULT_EXCLUDE_NAMES } from '../src/core/config.js';
+import { newId, defaultConfig, mergeConfig, DEFAULT_PORTAL, FOCUS_PAGE_EXAMPLE, normalizeFocusPage, effectiveMonitored, commercialFieldFor, specialistFieldFor, isExcludedName, DEFAULT_EXCLUDE_NAMES } from '../src/core/config.js';
 import { fmtMinutes } from '../src/core/time.js';
 import { parseWebhook, normalizePortal } from '../src/integration/bitrix-client.js';
 
@@ -376,10 +376,10 @@ function awaitingFocusHtml() {
   const portal = S.connection.origin || S.config.portalAddress || DEFAULT_PORTAL;
   const url = portal + S.config.focusPage;
   const det = S.lastPageTypes && S.lastPageTypes.pagePath === S.config.focusPage ? S.lastPageTypes : null;
-  return `<div class="empty"><div class="ico">${icon('search')}</div><h3>Abra a página be.smart Saúde no Bitrix</h3>
+  return `<div class="empty"><div class="ico">${icon('search')}</div><h3>Abra a página de foco no Bitrix</h3>
     <p class="muted">A extensão monitora <b>somente os cards abertos</b> de <span class="mono">${esc(url)}</span>.
     Para saber qual é o processo dessa página, ela precisa ver a lista carregada, ou um card aberto dela, com você logado.</p>
-    <div class="row" style="justify-content:center"><a class="btn primary" href="${esc(url)}" target="${LT}" rel="noopener noreferrer">Abrir be.smart Saúde</a></div>
+    <div class="row" style="justify-content:center"><a class="btn primary" href="${esc(url)}" target="${LT}" rel="noopener noreferrer">Abrir a página de foco</a></div>
     ${det ? `<p class="small" style="margin-top:10px">Encontrado na página: processo ${det.types.map(t => esc(t.entityTypeId)).join(', ')} — clique em “Analisar com meu login do Bitrix” na aba SLA para começar.</p>` : ''}
     <p class="small faint" style="margin-top:10px">Se a lista não carregar cards, abra qualquer oportunidade dessa página: o endereço do card também serve.</p></div>`;
 }
@@ -1100,7 +1100,7 @@ function cfgFunis() {
   const focusPanel = `<div class="panel"><h2>Escopo: somente as oportunidades de uma página</h2>
     <p class="help">Com a página de foco definida, a extensão analisa <b>apenas</b> os cards dessa página do Bitrix e ignora negócios, leads e outros processos.
     O processo é identificado sozinho pelos links dos cards quando você abre a página no Bitrix.</p>
-    <div class="row"><input id="focusPage" value="${esc(cfg.focusPage ? portal + cfg.focusPage : '')}" placeholder="${esc(portal + DEFAULT_FOCUS_PAGE)}" style="flex:1;min-width:260px" spellcheck="false">
+    <div class="row"><input id="focusPage" value="${esc(cfg.focusPage ? portal + cfg.focusPage : '')}" placeholder="${esc(portal + FOCUS_PAGE_EXAMPLE)}" style="flex:1;min-width:260px" spellcheck="false">
       <button class="btn primary" data-act="set-focus">Aplicar</button>
       ${cfg.focusPage ? '<button class="btn" data-act="clear-focus">Remover foco</button>' : ''}</div>
     <div style="margin-top:8px">${!cfg.focusPage ? '<span class="pill neutral">sem foco — escolha os funis abaixo</span>'
@@ -1109,7 +1109,7 @@ function cfgFunis() {
   const comEts = [...new Set(effectiveMonitored(cfg, S.meta).map(m => Number(m.entityTypeId)))];
   const comPanel = comEts.length ? `<div class="panel"><h2>Comercial do card</h2>
     <p class="help">O <b>comercial</b> aparece em coluna própria, separado do <b>assessor</b> (o responsável pelo card no Bitrix), em todas as telas, nos filtros e no ranking de reuniões.
-    1º) <b>E-mail do especialista</b>: o e-mail do campo vira nome e sobrenome (ex.: <span class="mono">yago.barbosa@besmart.com.br</span> → <b>Yago Barbosa</b>).
+    1º) <b>E-mail do especialista</b>: o e-mail do campo vira nome e sobrenome (ex.: <span class="mono">maria.souza@empresa.com.br</span> → <b>Maria Souza</b>).
     2º) Cards sem esse e-mail usam <b>quem abriu o card</b> (campo "Criado por"), ou outro campo de usuário escolhido abaixo.</p>
     ${comEts.map(etid => {
       const f = S.meta.fields?.[etid];
@@ -1140,14 +1140,14 @@ function cfgFunis() {
     }).join('')}</div>` : '';
   return focusPanel + exclPanel + comPanel + (focusEnt ? '' : `<div class="panel"><h2>O que representa um "card"</h2><p class="help">Escolha os funis monitorados entre negócios, leads e processos inteligentes encontrados no portal.
     Tarefas avulsas do módulo Tarefas não são cards nesta versão — tarefas vinculadas a um card entram como atividades dele.</p></div>
-  <div class="panel"><h2>Processo de um espaço digital (ex.: be.smart › Seguros)</h2>
-    <p class="help">Cards de espaços digitais (páginas como <span class="mono">${esc(portal)}/page/besmart/seguros/</span>) são processos inteligentes.
+  <div class="panel"><h2>Processo de um espaço digital (ex.: Comercial › Seguros)</h2>
+    <p class="help">Cards de espaços digitais (páginas como <span class="mono">${esc(portal)}/page/comercial/seguros/</span>) são processos inteligentes.
     O Bitrix24 só lista os processos inteligentes para administradores do CRM; com um usuário somente-leitura, adicione o processo aqui:
-    abra <b>qualquer card</b> desse espaço, copie o endereço da barra do navegador (algo como <span class="mono">${esc(portal)}/page/besmart/seguros/type/NÚMERO/details/123/</span>) e cole abaixo.
+    abra <b>qualquer card</b> desse espaço, copie o endereço da barra do navegador (algo como <span class="mono">${esc(portal)}/page/comercial/seguros/type/NÚMERO/details/123/</span>) e cole abaixo.
     O mesmo endereço define o formato do botão "Abrir no Bitrix".</p>
     ${/\/type\/\d+\/details\/\d+/.test(S.lastBitrixUrl || '') && !types.some(([etid]) => (S.lastBitrixUrl || '').includes(`/type/${etid}/`))
       ? `<div class="banner ok small" style="margin:6px 0"><div>Você abriu um card desse tipo no Bitrix agora há pouco. O endereço já foi preenchido abaixo — confira e clique em Adicionar processo.</div></div>` : ''}
-    <div class="row"><input id="cardUrl" value="${esc(/\/details\/\d+/.test(S.lastBitrixUrl || '') ? S.lastBitrixUrl : '')}" placeholder="${esc(portal)}/page/besmart/seguros/type/…/details/…/" style="flex:1;min-width:240px" spellcheck="false">
+    <div class="row"><input id="cardUrl" value="${esc(/\/details\/\d+/.test(S.lastBitrixUrl || '') ? S.lastBitrixUrl : '')}" placeholder="${esc(portal)}/page/comercial/seguros/type/…/details/…/" style="flex:1;min-width:240px" spellcheck="false">
       <button class="btn primary" data-act="add-card-type">Adicionar processo</button></div>
     <div id="cardTypeResult" class="small" style="margin-top:6px"></div>
     ${types.length ? `<table style="margin-top:8px;table-layout:fixed"><thead><tr><th>Tipo</th><th>Processo</th><th>Link do card</th><th></th></tr></thead><tbody>${types.map(([etid, t]) =>

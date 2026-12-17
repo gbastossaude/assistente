@@ -95,7 +95,7 @@ async function realClient(config) {
 }
 
 /**
- * Restringe o monitoramento ao processo da página de foco (ex.: /page/besmart/besmart_saude/),
+ * Restringe o monitoramento ao processo da página de foco (ex.: /page/comercial/saude/),
  * identificado pelos links dos cards. Só altera a seleção quando o processo muda ou ainda não foi aplicado.
  */
 async function applyFocus(detected, { force = false } = {}) {

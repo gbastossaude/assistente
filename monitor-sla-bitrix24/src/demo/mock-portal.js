@@ -96,7 +96,7 @@ export function buildDemoPortal(now = Date.now()) {
   const departments = [
     { ID: '10', NAME: 'Comercial', PARENT: '1' }, { ID: '20', NAME: 'Operacional', PARENT: '1' }, { ID: '30', NAME: 'Assessores', PARENT: '1' }
   ];
-  const types = [{ id: 7, entityTypeId: 1036, title: 'be.smart Saúde (fictício)', isCategoriesEnabled: true, isStagesEnabled: true, customSectionId: 3 }];
+  const types = [{ id: 7, entityTypeId: 1036, title: 'Saúde Empresarial (fictício)', isCategoriesEnabled: true, isStagesEnabled: true, customSectionId: 3 }];
   const categories = {
     2: [{ id: 0, name: 'Comercial PME', sort: 100, entityTypeId: 2, isDefault: true }, { id: 3, name: 'Operacional – Implantação', sort: 200, entityTypeId: 2, isDefault: false }],
     1036: [{ id: 7, name: 'Atendimento ao cliente', sort: 100, entityTypeId: 1036, isDefault: true },
@@ -328,7 +328,7 @@ export function createMockPortal(opts = {}) {
         return { status: 200, body: { result: { types: data.types }, total: data.types.length } };
       case 'crm.automatedsolution.list':
         if (opts.typeListDenied) return err(400, 'ACCESS_DENIED', 'Access denied');
-        return { status: 200, body: { result: { automatedSolutions: [{ id: 3, title: 'be.smart (fictício)', typeIds: [1036] }] }, total: 1 } };
+        return { status: 200, body: { result: { automatedSolutions: [{ id: 3, title: 'Comercial (fictício)', typeIds: [1036] }] }, total: 1 } };
       case 'crm.category.list': {
         const list = data.categories[Number(p.entityTypeId)];
         if (!list) return err(400, 'NOT_FOUND', 'Categories not supported');

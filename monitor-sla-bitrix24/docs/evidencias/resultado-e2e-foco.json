@@ -1,10 +1,15 @@
 {
-  "at": "2026-10-27T22:06:46.343Z",
+  "at": "2026-12-17T14:47:03.491Z",
   "results": [
     {
       "name": "Processo da página identificado pelos links dos cards",
       "ok": true,
-      "detail": "{\"entityTypeId\":1036,\"linkPath\":\"/page/besmart/besmart_saude/type/1036/details/{id}/\",\"links\":8,\"source\":\"links\"}"
+      "detail": "{\"entityTypeId\":1036,\"linkPath\":\"/page/comercial/saude/type/1036/details/{id}/\",\"links\":8,\"source\":\"links\"}"
+    },
+    {
+      "name": "Nenhuma página de foco vem configurada",
+      "ok": true,
+      "detail": "null"
     },
     {
       "name": "Monitoramento restrito ao processo da página",
@@ -14,7 +19,7 @@
     {
       "name": "Regras de SLA mostram só os funis desse processo",
       "ok": true,
-      "detail": "be.smart Saúde (fictício) › Atendimento ao cliente"
+      "detail": "Saúde Empresarial (fictício) › Atendimento ao cliente"
     },
     {
       "name": "Somente as oportunidades da página foram analisadas",
@@ -22,9 +27,9 @@
       "detail": "Cards monitorados 4 3 com algum alerta Cards com atraso 2 prazo, atividade, SLA ou parado "
     },
     {
-      "name": "Links abrem o card dentro da página be.smart Saúde",
+      "name": "Links abrem o card dentro da página de foco",
       "ok": true,
-      "detail": "http://127.0.0.1:8792/page/besmart/besmart_saude/type/1036/details/903/"
+      "detail": "http://127.0.0.1:8792/page/comercial/saude/type/1036/details/903/"
     },
     {
       "name": "Negócios e outros tipos não aparecem no painel",
@@ -64,12 +69,12 @@
     {
       "name": "Trocar a página de foco sem identificar o processo suspende o monitoramento",
       "ok": true,
-      "detail": "{\"fp\":\"/page/besmart/generico/\",\"et\":null}"
+      "detail": "{\"fp\":\"/page/comercial/generico/\",\"et\":null}"
     },
     {
       "name": "Identifica o processo também com links no formato /crm/type/N/details/",
       "ok": true,
-      "detail": "{\"fromPage\":\"/page/besmart/generico/\",\"linkPath\":\"/crm/type/1036/details/{id}/\"}"
+      "detail": "{\"fromPage\":\"/page/comercial/generico/\",\"linkPath\":\"/crm/type/1036/details/{id}/\"}"
     },
     {
       "name": "Sem erros de script",

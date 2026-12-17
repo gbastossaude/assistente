@@ -65,7 +65,6 @@ try {
   await fr.waitForSelector('text=Analisar com meu login do Bitrix', { timeout: 15000 });
   await fr.click('text=Analisar com meu login do Bitrix');
   await fr.waitForSelector('text=O que representa um "card"', { timeout: 20000 });
-  await fr.click('button:has-text("Remover foco")');
   await fr.waitForSelector('input[data-act="toggle-cat"]', { timeout: 10000 });
   await fr.locator('input[data-act="toggle-cat"][data-etid="2"][data-cid="0"]').check();
   await fr.click('.cfgnav button:has-text("Regras de SLA")');
@@ -135,7 +134,7 @@ try {
 
   // ------------------------------------------------------------ 5) várias abas do Bitrix
   const bx2 = await ctx.newPage(); watch(bx2);
-  await bx2.goto(`${P}/page/besmart/seguros/`);
+  await bx2.goto(`${P}/page/comercial/seguros/`);
   await bx2.locator('#sla-monitor-root').waitFor({ state: 'attached', timeout: 10000 });
   check('Segunda aba do Bitrix também tem uma única aba "SLA"', await roots(bx2) === 1 && await roots(bx) === 1);
   await bx.close();

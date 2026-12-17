@@ -8,13 +8,13 @@ import { analyze } from '../src/core/analyze.js';
 import { buildLargeDataset } from '../tools/large-dataset.mjs';
 
 test('diagnóstico mascara webhook, sessid, tokens e e-mails', () => {
-  const m = sanitizeMessage('Falha em https://crm.exemplo.com/rest/17/abc123SEGREDO/crm.item.list.json?sessid=f00ba7&auth=xyz — avise yago.barbosa@besmart.com.br');
+  const m = sanitizeMessage('Falha em https://crm.exemplo.com/rest/17/abc123SEGREDO/crm.item.list.json?sessid=f00ba7&auth=xyz — avise maria.souza@empresa.com.br');
   assert.ok(!m.includes('abc123SEGREDO'));
   assert.ok(!m.includes('f00ba7') && !m.includes('xyz'));
-  assert.ok(!m.includes('yago.barbosa@'));
+  assert.ok(!m.includes('maria.souza@'));
   assert.match(m, /\/rest\/<id>\/\*\*\*/);
   assert.match(m, /sessid=\*\*\*/);
-  assert.match(m, /y\*\*\*@besmart\.com\.br/);
+  assert.match(m, /m\*\*\*@empresa\.com\.br/);
   assert.equal(sanitizeMessage('x'.repeat(1000)).length, 300);
   assert.equal(sanitizeMessage(null), '');
   assert.equal(sanitizeMessage(new Error('boom').message), 'boom');

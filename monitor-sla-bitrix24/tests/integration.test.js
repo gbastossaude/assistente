@@ -210,9 +210,9 @@ test('espaço digital: sem acesso de administrador, o processo é adicionado pel
   const r1 = await loadStructure(client);
   assert.equal(r1.meta.entities[1036], undefined, 'crm.type.list negado: processo não aparece sozinho');
   assert.ok(r1.warnings.some(w => w.includes('administradores do CRM')));
-  const info = parseCardUrl('https://demo-ficticio.bitrix24.invalid/page/besmart/seguros/type/1036/details/901/');
+  const info = parseCardUrl('https://demo-ficticio.bitrix24.invalid/page/comercial/seguros/type/1036/details/901/');
   assert.equal(info.entityTypeId, 1036);
-  assert.equal(info.linkPath, '/page/besmart/seguros/type/1036/details/{id}/');
+  assert.equal(info.linkPath, '/page/comercial/seguros/type/1036/details/{id}/');
   const r2 = await loadStructure(client, { manualTypes: { 1036: { linkPath: info.linkPath } } });
   assert.ok(r2.meta.entities[1036]);
   assert.equal(r2.meta.stages['1036:DT1036_7:CLIENT'].name, 'Aguardando operadora');
@@ -226,22 +226,22 @@ test('espaço digital: sem acesso de administrador, o processo é adicionado pel
   const { ds } = await syncData({ client, config: cfg, ds: emptyDataset(), now: NOW });
   const a = analyze(ds, cfg, NOW);
   const spa = a.cards.find(c => c.entityTypeId === 1036);
-  assert.match(spa.link, /\/page\/besmart\/seguros\/type\/1036\/details\/\d+\/$/);
+  assert.match(spa.link, /\/page\/comercial\/seguros\/type\/1036\/details\/\d+\/$/);
   assert.ok(a.cards.filter(c => c.entityTypeId === 1036).length > 0);
 });
 
 test('link de card: formatos aceitos e recusados', () => {
   assert.equal(parseCardUrl('https://crm.hub-bnk.com/crm/type/1040/details/7/').entityTypeId, 1040);
-  assert.throws(() => parseCardUrl('https://crm.hub-bnk.com/page/besmart/seguros/'), /details/);
+  assert.throws(() => parseCardUrl('https://crm.hub-bnk.com/page/comercial/seguros/'), /details/);
   assert.throws(() => parseCardUrl('crm.hub-bnk.com/x'), /https/);
 });
 
 test('página de foco: aceita URL completa, caminho ou link de card', async () => {
   const { normalizeFocusPage, defaultConfig } = await import('../src/core/config.js');
-  assert.equal(defaultConfig().focusPage, '/page/besmart/besmart_saude/');
-  assert.equal(normalizeFocusPage('https://crm.hub-bnk.com/page/besmart/besmart_saude/'), '/page/besmart/besmart_saude/');
-  assert.equal(normalizeFocusPage('/page/besmart/besmart_saude'), '/page/besmart/besmart_saude/');
-  assert.equal(normalizeFocusPage('https://crm.hub-bnk.com/page/besmart/besmart_saude/type/1050/details/3/'), '/page/besmart/besmart_saude/');
+  assert.equal(defaultConfig().focusPage, null, 'nenhuma página de foco vem configurada');
+  assert.equal(normalizeFocusPage('https://crm.hub-bnk.com/page/comercial/saude/'), '/page/comercial/saude/');
+  assert.equal(normalizeFocusPage('/page/comercial/saude'), '/page/comercial/saude/');
+  assert.equal(normalizeFocusPage('https://crm.hub-bnk.com/page/comercial/saude/type/1050/details/3/'), '/page/comercial/saude/');
   assert.equal(normalizeFocusPage('https://crm.hub-bnk.com/stream/'), null);
 });
 

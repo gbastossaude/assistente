@@ -1,4 +1,4 @@
-// Teste ponta a ponta: foco em uma página de espaço digital (/page/besmart/besmart_saude/).
+// Teste ponta a ponta: foco em uma página de espaço digital (/page/comercial/saude/), configurado pelo usuário.
 // A extensão identifica o processo pelos links dos cards e monitora SOMENTE ele.
 // Uso: node tools/e2e-foco.mjs <pasta-de-saída>
 import { chromium } from 'playwright';
@@ -35,7 +35,7 @@ try {
   const bx = await ctx.newPage();
   bx.on('pageerror', e => errors.push('[bitrix] ' + e.message));
   await bx.goto(`${P}/login`);
-  await bx.goto(`${P}/page/besmart/besmart_saude/`);
+  await bx.goto(`${P}/page/comercial/saude/`);
   await bx.waitForSelector('#kanban a', { timeout: 10000 });
   await bx.waitForTimeout(2500);
   const det = await sw.evaluate(() => chrome.storage.session.get('lastPageTypes'));
@@ -44,12 +44,20 @@ try {
   await bx.locator('#sla-monitor-root .tab').click();
   const fr = await (await bx.waitForSelector('#sla-monitor-root iframe')).contentFrame();
   await fr.click('text=Analisar com meu login do Bitrix');
+  await fr.waitForSelector('#focusPage', { timeout: 20000 });
+  const cfg0 = (await sw.evaluate(() => chrome.storage.local.get('config_real'))).config_real;
+  check('Nenhuma página de foco vem configurada', !cfg0.focusPage, String(cfg0.focusPage));
+  // a pessoa define a página de foco (já aberta no Bitrix): o processo dela é aplicado na hora
+  await fr.fill('#focusPage', `${P}/page/comercial/saude/`);
+  await fr.click('button[data-act="set-focus"]');
+  await fr.waitForSelector('text=monitorando somente', { timeout: 20000 });
+  await fr.click('.cfgnav button:has-text("Regras de SLA")');
   await fr.waitForSelector('text=Regras de SLA por funil e etapa', { timeout: 20000 });
   const cfg = (await sw.evaluate(() => chrome.storage.local.get('config_real'))).config_real;
   check('Monitoramento restrito ao processo da página', cfg.monitored.length === 1 && cfg.monitored[0].entityTypeId === 1036 && cfg.focusEntityTypeId === 1036,
     JSON.stringify(cfg.monitored));
   const tables = await fr.locator('.panel h2').allInnerTexts();
-  check('Regras de SLA mostram só os funis desse processo', tables.filter(t => t.includes('›')).every(t => t.startsWith('be.smart Saúde')), tables.filter(t => t.includes('›')).join(' | '));
+  check('Regras de SLA mostram só os funis desse processo', tables.filter(t => t.includes('›')).every(t => t.startsWith('Saúde Empresarial')), tables.filter(t => t.includes('›')).join(' | '));
 
   // um SLA de exemplo e análise
   await fr.locator('tr:has-text("Aguardando operadora") button:has-text("Definir SLA da etapa")').click();
@@ -61,10 +69,10 @@ try {
   const kpi = (await fr.locator('.kpis').innerText()).replace(/\s+/g, ' ');
   check('Somente as oportunidades da página foram analisadas', /Cards monitorados 4\b/.test(kpi), kpi.slice(0, 90));
   const links = await fr.locator('.qrow a:has-text("Abrir no Bitrix")').evaluateAll(as => as.map(a => a.getAttribute('href')));
-  check('Links abrem o card dentro da página be.smart Saúde', links.length > 0 && links.every(h => /\/page\/besmart\/besmart_saude\/type\/1036\/details\/\d+\/$/.test(h)), links[0]);
+  check('Links abrem o card dentro da página de foco', links.length > 0 && links.every(h => /\/page\/comercial\/saude\/type\/1036\/details\/\d+\/$/.test(h)), links[0]);
   const deal = await fr.locator('text=Negócios').count();
   check('Negócios e outros tipos não aparecem no painel', deal === 0);
-  await bx.screenshot({ path: path.join(out, 'F1-foco-besmart-saude.png') });
+  await bx.screenshot({ path: path.join(out, 'F1-foco-pagina.png') });
   await fr.click('#tabs button[data-tab="etapas"]');
   await fr.waitForSelector('.flow', { timeout: 10000 });
   const flow = (await fr.locator('.flow').first().innerText()).replace(/\s+/g, ' ');
@@ -91,13 +99,13 @@ try {
   check('Tela de escopo indica o foco', true);
 
   // Página cujos links usam o formato genérico /crm/type/N/details/ (variação do Bitrix)
-  await fr.fill('#focusPage', `${P}/page/besmart/generico/`);
+  await fr.fill('#focusPage', `${P}/page/comercial/generico/`);
   await fr.click('button[data-act="set-focus"]');
   await fr.waitForTimeout(500);
   const cfg2 = (await sw.evaluate(() => chrome.storage.local.get('config_real'))).config_real;
-  check('Trocar a página de foco sem identificar o processo suspende o monitoramento', cfg2.focusPage === '/page/besmart/generico/' && !cfg2.focusEntityTypeId, JSON.stringify({ fp: cfg2.focusPage, et: cfg2.focusEntityTypeId }));
+  check('Trocar a página de foco sem identificar o processo suspende o monitoramento', cfg2.focusPage === '/page/comercial/generico/' && !cfg2.focusEntityTypeId, JSON.stringify({ fp: cfg2.focusPage, et: cfg2.focusEntityTypeId }));
   const bx3 = await ctx.newPage();
-  await bx3.goto(`${P}/page/besmart/generico/`);
+  await bx3.goto(`${P}/page/comercial/generico/`);
   await bx3.waitForSelector('#kanban a', { timeout: 10000 });
   await bx3.waitForTimeout(3000);
   const cfg3 = (await sw.evaluate(() => chrome.storage.local.get('config_real'))).config_real;

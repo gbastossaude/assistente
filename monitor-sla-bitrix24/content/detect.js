@@ -1,5 +1,5 @@
 // Identifica o processo (entityTypeId) dos cards de uma página de espaço digital do Bitrix24
-// (ex.: /page/besmart/besmart_saude/). Roda na página e nos quadros internos (kanban, lista, card aberto).
+// (ex.: /page/comercial/saude/). Roda na página e nos quadros internos (kanban, lista, card aberto).
 // Lê apenas endereços de links e identificadores técnicos (números de tipo) — nunca o conteúdo dos cards.
 (() => {
   // Reinjetado após atualizar a extensão: a instância nova assume e a antiga para de observar a página.

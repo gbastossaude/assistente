@@ -2,7 +2,7 @@
 // Uso: node tools/mock-server.mjs [porta] [--wrong-auth-type]
 //  - Webhook:  http://127.0.0.1:PORTA/rest/1/teste123/
 //  - Login:    http://127.0.0.1:PORTA/login  (cria a sessão e abre /stream/)
-//  - Páginas:  /stream/, /page/besmart/seguros/ … (com BX.bitrix_sessid(), como no Bitrix24)
+//  - Páginas:  /stream/, /page/comercial/seguros/ … (com BX.bitrix_sessid(), como no Bitrix24)
 //  - REST pela sessão: POST /rest/<método>.json com cookie de sessão + sessid (como BX.rest.callMethod)
 // --wrong-auth-type simula um portal que recusa consultas pela sessão (WRONG_AUTH_TYPE).
 import http from 'node:http';

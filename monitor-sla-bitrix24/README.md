@@ -2,9 +2,14 @@
 
 Extensão **somente leitura** que consulta os cards do Bitrix24 (negócios, leads e processos inteligentes) e mostra, em português, **quais cards estão atrasados, qual prazo foi ultrapassado, quem é o responsável e o que precisa de atenção primeiro**.
 
-**Escopo configurado:** somente os **cards abertos** da página **be.smart Saúde** (`https://crm.hub-bnk.com/page/besmart/besmart_saude/`), acompanhando cada etapa. **Leads nunca são monitorados**, e negócios e outros processos ficam de fora. Enquanto o processo dessa página não for identificado, nada é monitorado: a extensão não cai em outra lista por engano.
+**Escopo:** você escolhe os funis monitorados, ou define uma **página de foco** (uma página de espaço digital do Bitrix, como `/page/ESPACO/PAGINA/`) para monitorar **somente os cards abertos** dela, acompanhando cada etapa. Nenhuma página vem configurada. **Leads nunca são monitorados.** Com uma página de foco definida, enquanto o processo dela não for identificado nada é monitorado: a extensão não cai em outra lista por engano.
 
 **Como funciona no dia a dia:** você entra no Bitrix (`https://crm.hub-bnk.com`) normalmente, com o seu login. A extensão mostra uma aba **SLA** na lateral da página, com o número de cards que precisam de atenção. Ao clicar, abre a análise numa gaveta dentro do próprio Bitrix. A análise é atualizada sozinha quando você entra no portal e a cada 15 minutos enquanto ele estiver aberto. Não é preciso criar webhook.
+
+## Novidades da versão 1.8.1
+
+- **Sem página de foco pré-configurada.** A extensão não vem mais com uma página específica como padrão: depois de conectar, você escolhe os funis ou define a página de foco que quiser em *Configurações › Funis e etapas › Escopo*. O recurso de foco continua igual; só deixou de vir preenchido. Quem já tinha uma página de foco salva continua com ela até clicar **Remover foco** (a atualização não altera configurações salvas).
+- Exemplos, dados fictícios da demonstração, testes e documentação passam a usar nomes genéricos.
 
 ## Novidades da versão 1.8.0
 
@@ -37,7 +42,7 @@ Revisão completa de desempenho, estabilidade, segurança e interface, sem remov
 - **Pós-venda fora.** Funis e processos com "pós-venda" no nome (em qualquer grafia: "Pós venda", "POS-VENDA"…) não são monitorados nem aparecem na fila, nas etapas, nos alertas ou no ranking de reuniões. Os termos ficam em **Configurações › Funis e etapas › Funis excluídos**.
 - **Sem expediente.** A aba "Expediente e feriados" e o aviso para confirmá-lo foram removidos. Todos os prazos e tempos são contados em **tempo corrido** (24 h por dia, todos os dias); regras antigas em "horário comercial" passam a valer em tempo corrido.
 - **Cards em ordem de criação.** Fila, etapas e central de alertas mostram os cards do **mais antigo para o mais recente**; o botão **"inverter"** passa a mostrar os **mais recentes primeiro** (a escolha é lembrada).
-- **Comercial pelo e-mail do especialista.** O e-mail do campo "E-mail do especialista" vira nome e sobrenome na coluna **Comercial** (ex.: `yago.barbosa@besmart.com.br` → **Yago Barbosa**), com o e-mail logo abaixo. Card sem esse e-mail usa quem abriu o card. Vale também para os filtros, a distribuição "Por comercial" e o ranking de reuniões. O campo é encontrado sozinho (nome com "especialista") e pode ser escolhido em **Configurações › Funis e etapas › Comercial do card**.
+- **Comercial pelo e-mail do especialista.** O e-mail do campo "E-mail do especialista" vira nome e sobrenome na coluna **Comercial** (ex.: `maria.souza@empresa.com.br` → **Maria Souza**), com o e-mail logo abaixo. Card sem esse e-mail usa quem abriu o card. Vale também para os filtros, a distribuição "Por comercial" e o ranking de reuniões. O campo é encontrado sozinho (nome com "especialista") e pode ser escolhido em **Configurações › Funis e etapas › Comercial do card**.
 - **Assessor.** A pessoa responsável pelo card passou a se chamar **Assessor** em todas as telas (colunas, filtros, distribuição "Por assessor", popup e notificações).
 
 ## Novidades da versão 1.5.0
@@ -55,14 +60,14 @@ Revisão completa de desempenho, estabilidade, segurança e interface, sem remov
 
 ## 1. Instalação no Chrome
 
-1. Descompacte `monitor-sla-bitrix24-v1.8.0.zip` numa pasta permanente (ex.: `Documentos/monitor-sla-bitrix24`). Não apague a pasta depois.
+1. Descompacte `monitor-sla-bitrix24-v1.8.1.zip` numa pasta permanente (ex.: `Documentos/monitor-sla-bitrix24`). Não apague a pasta depois.
 2. Abra `chrome://extensions`.
 3. Ative **Modo do desenvolvedor** (canto superior direito).
 4. Clique em **Carregar sem compactação** e escolha a pasta descompactada (a que contém `manifest.json`).
 5. O Chrome informa que a extensão pode "ler e alterar dados em crm.hub-bnk.com". Esse é o aviso padrão para qualquer extensão que funcione dentro de um site. A extensão só lê, e qualquer comando de alteração é bloqueado no código.
 6. Fixe o ícone (alfinete no menu de extensões). Clique no ícone → **Abrir painel completo**, ou use o botão direito → **Opções**.
 
-**Atualizar de uma versão anterior (1.4 a 1.7):** descompacte o novo ZIP **na mesma pasta**, substituindo os arquivos, e clique no botão de atualizar (↻) da extensão em `chrome://extensions`. Configurações, regras, dados e a conexão são mantidos. A partir da 1.8, as abas do Bitrix já abertas são religadas sozinhas (não precisa recarregar a página; na primeira atualização vinda da 1.7, a aba antiga é substituída pela nova sem F5). A versão 1.8 acrescenta a permissão `scripting` (usada só para religar as abas do portal), que não gera aviso extra do Chrome. Para voltar à 1.7.0, use o ZIP `monitor-sla-bitrix24-v1.7.0.zip` ou a marcação `v1.7.0` do repositório.
+**Atualizar de uma versão anterior (1.4 a 1.8.0):** descompacte o novo ZIP **na mesma pasta**, substituindo os arquivos, e clique no botão de atualizar (↻) da extensão em `chrome://extensions`. Configurações, regras, dados e a conexão são mantidos. A partir da 1.8, as abas do Bitrix já abertas são religadas sozinhas (não precisa recarregar a página; na primeira atualização vinda da 1.7, a aba antiga é substituída pela nova sem F5). A versão 1.8 acrescenta a permissão `scripting` (usada só para religar as abas do portal), que não gera aviso extra do Chrome. Para voltar a uma versão anterior, use o histórico do repositório (cada versão é um commit).
 
 Requisitos: Chrome 116 ou superior (também funciona no Edge e Brave baseados em Chromium).
 
@@ -71,24 +76,23 @@ Para conhecer a ferramenta antes de conectar, clique em **Abrir demonstração c
 ## 2. Conectar ao Bitrix24
 
 ### 2.0 Jeito recomendado: entrar no Bitrix e analisar (sem webhook)
-1. Entre em `https://crm.hub-bnk.com/page/besmart/besmart_saude/` com o seu login e espere as oportunidades carregarem.
-2. A extensão identifica sozinha o processo dessa página. Ela usa os links dos cards (`…/type/NÚMERO/details/…`, no formato da página ou no formato `/crm/type/…`), a lista ou kanban, mesmo quando carregados em quadros internos, ou o card aberto. Só lê endereços e identificadores técnicos, nunca o conteúdo dos cards.
-3. Clique na aba **SLA** na lateral direita e depois em **Analisar com meu login do Bitrix**.
-4. A extensão passa a monitorar **somente** esse processo, com todos os funis dele, e abre **Regras de SLA**.
-5. Defina os prazos (seção 3) e salve. A análise roda na hora, e o botão "Abrir no Bitrix" leva ao card dentro de be.smart Saúde.
+1. Entre no Bitrix (`https://crm.hub-bnk.com`) com o seu login.
+2. Clique na aba **SLA** na lateral direita e depois em **Analisar com meu login do Bitrix**. A extensão lê funis e etapas e abre **Configurações › Funis e etapas**.
+3. Escolha os funis a monitorar **ou**, para acompanhar só as oportunidades de uma página de espaço digital, abra essa página no Bitrix, cole o endereço dela em **Escopo: somente as oportunidades de uma página** e clique **Aplicar**. A extensão identifica sozinha o processo da página pelos links dos cards (`…/type/NÚMERO/details/…`, no formato da página ou no formato `/crm/type/…`), pela lista ou kanban, mesmo em quadros internos, ou pelo card aberto. Só lê endereços e identificadores técnicos, nunca o conteúdo dos cards.
+4. Defina os prazos (seção 3) e salve. A análise roda na hora, e o botão "Abrir no Bitrix" leva ao card (dentro da página de foco, quando houver).
 
 Para mudar ou remover o foco: **Configurações › Funis e etapas › Escopo**. Lá você pode desmarcar funis do processo, trocar a página ou clicar **Remover foco** para escolher outros funis livremente. Se a página não mostrar nenhum card, ou se o Bitrix carregar a lista sem links, abra qualquer oportunidade dela: o endereço do card também serve para identificar o processo.
 
 A extensão vê **exatamente o que o seu usuário vê** no Bitrix. Ela atualiza enquanto houver uma aba do portal aberta e logada. Com o Bitrix fechado, o painel mostra a última análise e avisa "O Bitrix24 está fechado"; quando você sai do portal, avisa "Você não está logado". Se o portal recusar esse tipo de consulta (erro `WRONG_AUTH_TYPE`), a extensão avisa e você usa o webhook (2.1 e 2.2). O webhook também serve se você quiser que a análise rode sem o Bitrix aberto.
 
 
-**Seu portal:** `https://crm.hub-bnk.com` (já vem preenchido na tela de conexão). Os cards de **be.smart › Seguros** (`/page/besmart/seguros/`) ficam num **espaço digital**, ou seja, são de um **processo inteligente**. Veja o passo 2.3.
+**Seu portal:** `https://crm.hub-bnk.com` (já vem preenchido na tela de conexão). Cards de páginas de **espaço digital** (endereços como `/page/ESPACO/PAGINA/`) são de um **processo inteligente**. Veja o passo 2.3.
 
 ### 2.1 Alternativa: criar o webhook de entrada
 1. Em `https://crm.hub-bnk.com`: **Aplicativos › Recursos para desenvolvedores › Outros › Webhook de entrada** (versões antigas: *Aplicativos › Webhooks*). Se a opção não aparecer, um administrador precisa liberar em *Configurações › Segurança › Integrações › Quem pode criar webhooks de entrada*.
 2. Permissões (escopos): **CRM (`crm`)** e **Usuários (`user`)**. Opcional: **Estrutura da empresa (`department`)**, para filtrar por departamento.
 3. **Recomendado:** crie o webhook com um **usuário dedicado** cujo papel de acesso no CRM permita **apenas leitura** dos funis que você vai monitorar. O Bitrix24 concede permissões de webhook por escopo (CRM inteiro), não por leitura/escrita. A extensão bloqueia no código qualquer método que não seja de consulta, mas o usuário somente-leitura é a segunda barreira.
-4. O usuário do webhook precisa enxergar os cards do espaço be.smart › Seguros (e dos funis de negócios que você quiser monitorar).
+4. O usuário do webhook precisa enxergar os cards dos espaços digitais e dos funis de negócios que você quiser monitorar.
 5. Se o Bitrix pedir **data de expiração** do webhook, anote: depois dela a extensão mostra erro de autenticação e é preciso gerar outro.
 6. Copie a URL completa: `https://crm.hub-bnk.com/rest/ID_DO_USUARIO/CODIGO/`.
 
@@ -96,13 +100,13 @@ O REST/webhook só está disponível nos planos comerciais do Bitrix24 (em plano
 
 ### 2.2 Conectar
 1. Painel › **Configurações › Conexão**.
-2. Confira o **Endereço do portal** (`https://crm.hub-bnk.com`; também aceita colar `…/page/besmart/seguros/`). Cole a URL do webhook, escolha o limite (Padrão = 2 req/s, seguro para qualquer portal; Enterprise ou servidor próprio = 5 req/s) e onde guardar a credencial. Um webhook de outro endereço é recusado antes de qualquer consulta.
+2. Confira o **Endereço do portal** (`https://crm.hub-bnk.com`; também aceita colar o endereço de uma página do portal, como `…/page/ESPACO/PAGINA/`). Cole a URL do webhook, escolha o limite (Padrão = 2 req/s, seguro para qualquer portal; Enterprise ou servidor próprio = 5 req/s) e onde guardar a credencial. Um webhook de outro endereço é recusado antes de qualquer consulta.
 3. Clique **Conectar e testar**. O Chrome pede permissão **apenas para o domínio do seu portal**. A extensão lê funis, etapas e processos inteligentes e abre a tela **Funis e etapas**.
 
-### 2.3 Adicionar o processo be.smart › Seguros (espaço digital)
+### 2.3 Adicionar o processo de um espaço digital
 O Bitrix24 só entrega a lista de processos inteligentes (`crm.type.list`) a **administradores do CRM**. Com o usuário somente-leitura recomendado, o processo de Seguros não aparece sozinho. Para adicioná-lo:
-1. No Bitrix, abra **qualquer card** de be.smart › Seguros.
-2. Copie o endereço da barra do navegador, algo como `https://crm.hub-bnk.com/page/besmart/seguros/type/NÚMERO/details/123/`.
+1. No Bitrix, abra **qualquer card** do espaço digital.
+2. Copie o endereço da barra do navegador, algo como `https://crm.hub-bnk.com/page/ESPACO/PAGINA/type/NÚMERO/details/123/`.
 3. Em **Configurações › Funis e etapas › Processo de um espaço digital**, cole e clique **Adicionar processo**.
 
 A extensão lê o número do processo, carrega funis e etapas e passa a usar esse mesmo formato no botão **Abrir no Bitrix**. Se o webhook for de um administrador do CRM, o processo já aparece listado (com o nome do espaço digital); mesmo assim vale colar um link para garantir o formato correto do link.
@@ -120,7 +124,7 @@ A extensão lê o número do processo, carrega funis e etapas e passa a usar ess
 Siga as abas de **Configurações** na ordem.
 
 ### 3.1 Funis e etapas — o que é um “card”
-A extensão lista o que existe no seu portal (mais os processos adicionados pelo link de um card, passo 2.3): **Negócios** (por funil) e cada **processo inteligente** com etapas (leads não são listados). Com o foco em be.smart Saúde ativo, só o processo dessa página aparece; use **Remover foco** para escolher outros funis. As etapas aparecem com a semântica lida do Bitrix: as finais (*sucesso* / *falha*) encerram o card, que sai da fila de pendências.
+A extensão lista o que existe no seu portal (mais os processos adicionados pelo link de um card, passo 2.3): **Negócios** (por funil) e cada **processo inteligente** com etapas (leads não são listados). Com uma página de foco ativa, só o processo dessa página aparece; use **Remover foco** para escolher outros funis. As etapas aparecem com a semântica lida do Bitrix: as finais (*sucesso* / *falha*) encerram o card, que sai da fila de pendências.
 
 Tarefas avulsas do módulo Tarefas não são cards nesta versão; tarefas vinculadas a um card entram como atividades dele.
 
@@ -201,7 +205,7 @@ Se algo divergir, anote o card e a mensagem exibida.
 - **Ranking de reuniões:** conta o que está registrado como atividade nos cards dos funis monitorados. Reuniões marcadas só na agenda (sem vínculo com o card), ou registradas com outro tipo/assunto, não entram — ajuste os tipos e palavras em *Ranking de reuniões*. A sincronização completa (a cada 6 h) lê as reuniões da janela configurada (padrão 70 dias, cobrindo o mês anterior); entre elas, as alterações chegam pela consulta incremental de atividades, sem requisições extras. Uma reunião excluída no Bitrix sai do ranking na próxima sincronização completa. Os tipos de atividade (como a reunião do calendário) variam por versão do Bitrix e não foram conferidos no seu portal.
 - **Concluídos e cancelados:** dependem de as etapas finais estarem marcadas no Bitrix como sucesso ou falha (é o padrão dos funis). Cards encerrados antes da janela configurada não entram; cards antigos podem não ter histórico completo, e aí a etapa anterior aparece como "não identificada". Um card encerrado que for reaberto sai do estudo na sincronização seguinte. O motivo só aparece se houver um campo de motivo preenchido.
 - **Idade do card:** dias de calendário desde a data de criação registrada no Bitrix, no fuso configurado (um card importado com data antiga mostra a data importada).
-- **Identificação do processo da página de foco:** depende de a lista ou kanban de be.smart Saúde ter links no formato `…/besmart_saude/type/NÚMERO/details/…`, que é o padrão do Bitrix24 para espaços digitais, mas não pôde ser conferido no seu portal. Se não identificar, abra uma oportunidade da página ou cole o link dela em *Funis e etapas*.
+- **Identificação do processo da página de foco:** depende de a lista ou kanban da página ter links no formato `…/PAGINA/type/NÚMERO/details/…`, que é o padrão do Bitrix24 para espaços digitais, mas não pôde ser conferido no seu portal. Se não identificar, abra uma oportunidade da página ou cole o link dela em *Funis e etapas*.
 - **Modo login do Bitrix:** depende de o portal aceitar consultas da API feitas com o login do navegador. A documentação oficial do Bitrix24 cita apenas webhook e OAuth, e alguns métodos recusam a sessão (`WRONG_AUTH_TYPE`). Por isso esse modo precisa ser confirmado no seu portal; se falhar, use o webhook. Nesse modo, a atualização só acontece com uma aba do Bitrix aberta e logada.
 - **Chrome precisa estar aberto.** Não há monitoramento com o navegador fechado; o Chrome também pode suspender a extensão em segundo plano. Ao reabrir, ela sincroniza e destaca os vencimentos ocorridos no intervalo.
 - **Credencial de sessão:** no modo recomendado, é preciso informar o webhook de novo após reiniciar o Chrome.
@@ -224,7 +228,7 @@ Se algo divergir, anote o card e a mensagem exibida.
 - `v1.8/e2e-v18.txt` e `v1.8/resultado-e2e-v18.json` — 37 verificações de estabilidade e das novidades da 1.8 no Chromium, com portal simulado: *Meus cards*, navegação interna percebida sem consulta periódica, `batch` com escrita recusado no script da página, atalho do Chrome abrindo/fechando a gaveta, **atualização da extensão com o Bitrix aberto** (aba religada sem recarregar, gaveta e consulta pelo login funcionando), **várias abas** (uma única aba SLA em cada; fechando a aba usada, a consulta segue pela outra), contador por mensagem, gaveta fechada sem redesenhar, **portal fora do ar e de volta**, **serviço indisponível (503)** com nova tentativa agendada, **sem internet**, diagnóstico sem credenciais, histórico de sincronizações, **progresso preso ignorado**, edição não salva preservada, atalhos, busca global, tema, popup leve, **reinício do navegador** e 1.500 cards (Etapas paginadas e busca em ~90 ms). Telas `V1`–`V7`.
 - `v1.8/bench-ui-v1.7.0.json` e `v1.8/bench-ui-v1.8.0.json` — mesma medição nas duas versões (`tools/bench-ui.mjs`), 1.500 cards fictícios; resumo em `desempenho.txt`.
 - `v1.8/atualizacao-com-bitrix-aberto.txt` — o cenário "atualizei a extensão com o Bitrix aberto" nas duas versões (`tools/check-update.mjs`): 1.7.0 → consulta pelo login responde "Bitrix fechado" (`sem_aba`); 1.8.0 → `ok`.
-- `e2e-foco.txt` e `resultado-e2e-foco.json` — 15 verificações (incluindo o comercial na fila, nas Etapas, no filtro e na distribuição) do foco em `/page/besmart/besmart_saude/`: processo identificado pelos links dos cards, monitoramento restrito a ele, regras de SLA só dos funis dele, somente as oportunidades da página analisadas, links no formato da página, negócios e leads fora de todas as telas, visão Etapas com os cards e o tempo de cada um na etapa, suspensão do monitoramento ao trocar a página até identificar o novo processo, e identificação com links no formato `/crm/type/N/details/`. Telas: `F1`, `F2`, `F3`.
+- `e2e-foco.txt` e `resultado-e2e-foco.json` — 16 verificações (incluindo o comercial na fila, nas Etapas, no filtro e na distribuição) do foco numa página de espaço digital simulada (`/page/comercial/saude/`): nenhuma página de foco vem configurada, foco definido pela pessoa, processo identificado pelos links dos cards, monitoramento restrito a ele, regras de SLA só dos funis dele, somente as oportunidades da página analisadas, links no formato da página, negócios e leads fora de todas as telas, visão Etapas com os cards e o tempo de cada um na etapa, suspensão do monitoramento ao trocar a página até identificar o novo processo, e identificação com links no formato `/crm/type/N/details/`. Telas: `F1`, `F2`, `F3`.
 - `e2e-login.txt` e `resultado-e2e-login.json` — 13 verificações do modo "entrar no Bitrix e analisar", num portal simulado com login por cookie e `BX.bitrix_sessid()`: aba SLA dentro da página, gaveta com o painel, conexão pelo login sem webhook, análise feita só pela sessão, nenhuma escrita, contador na aba, link do card abrindo no próprio Bitrix, atualização automática ao reabrir o portal, avisos de "sem login" e "Bitrix fechado" mantendo a última análise, e orientação para usar webhook quando o portal recusa a sessão. Telas: `L1`–`L4-*.png`.
 - `e2e-melhorias.txt` e `resultado-e2e-melhorias.json` — 33 verificações (versão 1.7: resumo no Painel, totais e taxa do estudo, etapa onde se cancela, motivos, lista com filtro e ordem, resumo e CSV — tela `M5`; versões 1.5 e 1.6: assessor e comercial em colunas próprias, nome tirado do e-mail do especialista, pós-venda excluído, sem tempos em "úteis" nem aviso de expediente, ordem por criação, botão inverter e preferência lembrada, cards das etapas em ordem de criação, ranking por e-mail do especialista; e as verificações da 1.5 com a extensão **carregada no Chromium** na largura da gaveta (1040 px): colunas separadas de Responsável e Comercial (abriu o card), comercial diferente do responsável, data de criação e idade (com conferência de um card), ordenação por criação, detalhe do card, valores no fluxo das etapas, valor da etapa igual à soma dos cards, ranking de reuniões (líder, totais, agrupamento por responsável, CSV sem fórmulas) e a opção de não contar cards encerrados. Telas: `M1`–`M4-*.png`.
 - `desempenho.txt` — medições de análise e sincronização antes e depois (dados fictícios).

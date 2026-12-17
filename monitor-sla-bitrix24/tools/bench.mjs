@@ -12,7 +12,7 @@ const DAY = 86400000;
 const now = Date.UTC(2026, 9, 26, 15, 0);
 const stages = ['DT1056_9:NEW', 'DT1056_9:PREPARATION', 'DT1056_9:CLIENT', 'DT1056_9:UC_A', 'DT1056_9:UC_B'];
 const ds = emptyDataset('real');
-ds.meta.entities = { 1056: { entityTypeId: 1056, name: 'be.smart Saúde', categories: [9] } };
+ds.meta.entities = { 1056: { entityTypeId: 1056, name: 'Processo fictício', categories: [9] } };
 ds.meta.categories = { '1056:9': { name: 'Vendas', id: 9, entityTypeId: 1056 } };
 stages.forEach((s, i) => { ds.meta.stages[`1056:${s}`] = { statusId: s, name: `Etapa ${i + 1}`, sort: (i + 1) * 10, semantic: 'P', categoryId: 9, entityTypeId: 1056 }; });
 let rnd = 7;

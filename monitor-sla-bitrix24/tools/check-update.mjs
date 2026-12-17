@@ -33,7 +33,6 @@ try {
   const fr = await (await bx.waitForSelector('#sla-monitor-root iframe')).contentFrame();
   await fr.click('text=Analisar com meu login do Bitrix', { timeout: 15000 });
   await fr.waitForSelector('text=O que representa um "card"', { timeout: 20000 });
-  await fr.click('button:has-text("Remover foco")');
   await fr.locator('input[data-act="toggle-cat"][data-etid="2"][data-cid="0"]').check();
   await fr.click('#savebar button:has-text("Salvar configurações")');
   await fr.waitForTimeout(800);

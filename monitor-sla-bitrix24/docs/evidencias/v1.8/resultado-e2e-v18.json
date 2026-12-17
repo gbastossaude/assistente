@@ -1,6 +1,6 @@
 {
-  "at": "2026-10-27T22:08:25.184Z",
-  "segundos": 93,
+  "at": "2026-12-17T14:48:41.943Z",
+  "segundos": 91,
   "results": [
     {
       "name": "Preparação: análise pelo login do Bitrix simulado",
@@ -40,12 +40,12 @@
     {
       "name": "Após atualizar a extensão, a aba do Bitrix é religada sem recarregar a página",
       "ok": true,
-      "detail": "instância mvr8jv → mvr8jx, 1 aba(s) SLA"
+      "detail": "instância mxroau → mxroaw, 1 aba(s) SLA"
     },
     {
       "name": "Service worker registra quantas abas foram religadas",
       "ok": true,
-      "detail": "{\"at\":1793138816172,\"reason\":\"update\",\"tabs\":1}"
+      "detail": "{\"at\":1797518833581,\"reason\":\"update\",\"tabs\":1}"
     },
     {
       "name": "Gaveta abre normalmente depois da atualização",
@@ -80,7 +80,7 @@
     {
       "name": "Portal fora do ar: aviso de falha e últimos dados mantidos",
       "ok": true,
-      "detail": "A última consulta falhou (27/10 19:07). Falha temporária no servidor do Bitrix24 ou na red · 10 cards"
+      "detail": "A última consulta falhou (17/12 11:47). Falha temporária no servidor do Bitrix24 ou na red · 10 cards"
     },
     {
       "name": "Botão de sincronizar volta a funcionar após a falha",
@@ -95,7 +95,7 @@
     {
       "name": "Serviço indisponível (503): para de insistir e agenda nova tentativa",
       "ok": true,
-      "detail": "erro · Limite de requisições do Bitrix24 atingido (QUERY_LIMIT_EXCEEDED). [crm.item.lis · nova tentativa 22:09"
+      "detail": "erro · Limite de requisições do Bitrix24 atingido (QUERY_LIMIT_EXCEEDED). [crm.item.lis · nova tentativa 14:49"
     },
     {
       "name": "Sem internet: não insiste e mostra \"sem conexão\"",
@@ -105,7 +105,7 @@
     {
       "name": "Diagnóstico mostra os erros recentes",
       "ok": true,
-      "detail": "Versão 1.8.0 Modo Portal real Última sincronização Sem conexão com a internet 27/10/2026 19:08 Abas do Bitrix religadas "
+      "detail": "Versão 1.8.1 Modo Portal real Última sincronização Sem conexão com a internet 17/12/2026 11:48 Abas do Bitrix religadas "
     },
     {
       "name": "Diagnóstico sem credenciais nem sessid",
@@ -160,7 +160,7 @@
     {
       "name": "Popup abre com o resumo gravado (sem ler todos os dados)",
       "ok": true,
-      "detail": "136 ms, 4 KB"
+      "detail": "76 ms, 4 KB"
     },
     {
       "name": "Depois de reiniciar o navegador, o painel abre com a última análise",
@@ -180,7 +180,7 @@
     {
       "name": "Busca global em 1.500 cards responde rápido",
       "ok": true,
-      "detail": "85 ms (inclui 80 ms de espera entre teclas)"
+      "detail": "86 ms (inclui 80 ms de espera entre teclas)"
     },
     {
       "name": "Sem erros de script nas páginas",

@@ -7,7 +7,7 @@ export function demoConfig(now = Date.now()) {
   const y = new Date(now).getUTCFullYear();
   const d = (value, unit = 'd') => ({ value, unit });
   c.portalOrigin = 'https://demo-ficticio.bitrix24.invalid';
-  c.focusPage = null; // a demonstração mostra vários funis; no modo real o foco é a página be.smart Saúde
+  c.focusPage = null; // a demonstração mostra vários funis, sem página de foco
   c.monitored = [{ entityTypeId: 2, categoryIds: [0, 3] }, { entityTypeId: 1036, categoryIds: [7, 8] }]; // o funil 8 (Pós-venda) é excluído pelo nome
   c.calendar = { timezone: 'America/Sao_Paulo', workdays: [1, 2, 3, 4, 5],
     intervals: [{ start: '08:30', end: '12:00' }, { start: '13:00', end: '18:00' }],

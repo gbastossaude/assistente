@@ -1,4 +1,4 @@
-OK   Extensão carregada (service worker MV3 ativo) — oepbpfgdanoafjcaidkaimholclekimb
+OK   Extensão carregada (service worker MV3 ativo) — npgeeefmflpinmmmfbdhmegonadklpdk
 OK   Tela inicial sem configuração
 OK   Demonstração carregada
 OK   Indicadores exibidos — Cards monitorados 24 18 com algum alerta Cards com atraso 18 prazo, atividade, SLA ou parado SLA vencido 17 17 etapa · 2 processo Próximos do vencimento 2 aviso
@@ -20,8 +20,8 @@ OK   Demonstração separada: sair limpa os dados fictícios
 OK   Endereço do portal pré-preenchido
 OK   Webhook de outro endereço é recusado antes de qualquer chamada
 OK   Webhook inválido é recusado com mensagem clara — Falha: A autenticação com o Bitrix24 falhou. O webhook pode ter sido excluído, alterado ou o REST pode estar indisponíve
-OK   Com foco ativo e processo não identificado, nenhum funil é listado (nem leads)
-OK   Leads não aparecem nem sem foco
+OK   Sem página de foco configurada, os funis aparecem para escolher
+OK   Leads não aparecem na lista de funis
 OK   Conexão por webhook e leitura de funis/etapas
 OK   Processo de espaço digital adicionado pelo link de um card
 OK   Aba "Expediente e feriados" removida (contagem sempre em tempo corrido)

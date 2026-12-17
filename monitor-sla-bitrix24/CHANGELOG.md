@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 1.8.1
+- Nenhuma página de foco vem configurada (`focusPage: null` por padrão); o campo mostra só o formato `/page/ESPACO/PAGINA/`. Configurações já salvas não são alteradas.
+- Textos, exemplos, dados fictícios, testes e documentação sem nomes de empresa (nomes genéricos).
+- Testes de foco passam a definir a página pela tela de Escopo, como a pessoa faria.
+
 ## 1.8.0
 - Ponto de restauração: marcação `v1.7.0` no repositório e ZIP da 1.7.0 mantido em `dist/`.
 - Desempenho: telas leem um resumo leve (`view_*`, `summary_*`) em vez do conjunto completo; avisos de mudança por `chrome.storage.session` (`uiRev`) em vez de escutar todo o armazenamento e de consultar a cada 4 s; análise lida direto pelo painel só quando mudou; leituras atrasadas descartadas; painel oculto/gaveta fechada adiam a atualização; Etapas com 40 cards por etapa e "Mostrar mais"; popup pelo resumo.
@@ -19,7 +24,7 @@
 - Funis/processos com "pós-venda" no nome excluídos do monitoramento (termos configuráveis).
 - Expediente removido: aba, aviso de confirmação e opção "horário comercial"; tudo em tempo corrido (regras antigas migradas).
 - Cards em ordem de criação (mais antigos primeiro) na fila, etapas e central de alertas, com botão para inverter (preferência lembrada).
-- Comercial pelo campo "E-mail do especialista", convertido em nome e sobrenome (yago.barbosa@… → Yago Barbosa), com o e-mail visível; sem e-mail, quem abriu o card.
+- Comercial pelo campo "E-mail do especialista", convertido em nome e sobrenome (maria.souza@… → Maria Souza), com o e-mail visível; sem e-mail, quem abriu o card.
 - "Responsável" passa a se chamar "Assessor" nas telas.
 
 ## 1.5.0

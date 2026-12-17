@@ -60,7 +60,6 @@ try {
   await bx.screenshot({ path: path.join(out, 'L2-gaveta-inicio.png') });
   await fr.click('text=Analisar com meu login do Bitrix');
   await fr.waitForSelector('text=O que representa um "card"', { timeout: 20000 });
-  await fr.click('button:has-text("Remover foco")');
   await fr.waitForSelector('input[data-act="toggle-cat"]', { timeout: 10000 });
   check('Conexão pelo login do Bitrix (sem webhook) leu funis e etapas', await fr.isVisible('text=Comercial PME'));
 
@@ -94,7 +93,7 @@ try {
   // 4) Reabrir o Bitrix dispara a análise automaticamente
   const n0 = log.log.length;
   await sw.evaluate(async () => { const d = (await chrome.storage.local.get('ds_real')).ds_real; d.sync.lastSuccess -= 10 * 60000; await chrome.storage.local.set({ ds_real: d }); });
-  await bx.goto(`${P}/page/besmart/seguros/`);
+  await bx.goto(`${P}/page/comercial/seguros/`);
   await bx.waitForTimeout(6000);
   const n1 = (await (await fetch(`${P}/__log`)).json()).log.length;
   check('Ao entrar de novo no Bitrix, a análise atualiza sozinha', n1 > n0, `${n1 - n0} consultas`);
