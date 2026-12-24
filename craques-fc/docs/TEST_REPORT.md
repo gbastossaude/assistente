@@ -68,10 +68,15 @@ foram retiradas junto com o modo online.
 **PWA**
 * Manifesto (standalone, ícones) e service worker ativo.
 
+**Site publicado** (https://craques-fc.netlify.app, Chromium com perfil Pixel 7)
+* Abre com status 200 e CSP `connect-src 'self'`.
+* Cadastro com PIN e fundação do clube; aviso "Progresso salvo neste aparelho".
+* Área dos pais pede o PIN.
+* Manifesto (standalone, 3 ícones) e service worker registrados; abre sem internet.
+
 ## Não testado / pendente
 
-* Publicação no Netlify (https://craques-fc.netlify.app): o build no Netlify terminou sem erros,
-  mas a página publicada ainda não foi aberta num navegador a partir deste ambiente.
+
 * Restaurar um backup baixado (a função ainda não existe).
 * Navegadores além do Chromium (Safari/iOS e Firefox).
 * Balanceamento do motor: simulações de 300 partidas por adversário mostraram progressão
