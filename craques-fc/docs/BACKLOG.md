@@ -21,7 +21,7 @@
 ## Fase 2: conexão e publicação
 
 * ~~Aplicar migrations e seed~~ (feito no projeto Erbe, schema `craques`). ~~Publicar as Edge Functions~~ (feito). Falta: expor o schema `craques` na Data API (ação manual no painel) e jogar uma partida completa de verdade.
-* Publicar no Netlify (domínio próprio) e ajustar a CSP ao domínio do Supabase.
+* ~~Publicar no Netlify~~ (feito em modo local: craques-fc.netlify.app). Falta: domínio próprio e restaurar backup de dados no modo local.
 * Política de privacidade e termos, com revisão jurídica (inclusive sobre pacotes aleatórios).
 * Monitoramento de erros sem dados pessoais.
 

@@ -100,7 +100,8 @@ Execução em 24/12/2026, em contêiner Linux:
   contra as funções publicadas (exige expor o schema `craques` e uma conta real; nenhum teste
   cria usuário no projeto da Erbe) e o adaptador `supabase-js` (`_shared/supabase-db.ts`).
   O equivalente com SQL direto foi testado.
-* Publicação no Netlify (não realizada).
+* Publicação no Netlify: feita em modo local (https://craques-fc.netlify.app). O build no Netlify
+  terminou sem erros.
 * Navegadores além do Chromium (Safari/iOS e Firefox).
 * Balanceamento do motor: simulações de 300 partidas por adversário mostraram progressão
   de dificuldade coerente (fácil ≈ 40% de vitórias com o time inicial; lenda ≈ 0%). O ajuste

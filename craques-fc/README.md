@@ -13,6 +13,15 @@ Matemática e Ciências.
 > **Sem dinheiro real.** Não existem compras, anúncios, chat ou apostas. Pacotes são ganhos
 > jogando (partidas, missões, conquistas e coleções) e as chances de cada pacote aparecem no app.
 
+## Onde jogar
+
+**https://craques-fc.netlify.app** (publicado no Netlify, site `craques-fc`).
+
+Esta versão roda em **modo local**: sem conta e sem servidor. O progresso fica salvo no próprio
+navegador do aparelho e nenhum dado vai para o Supabase. Para não perder o progresso:
+instale na tela inicial (no iPhone: Compartilhar → Adicionar à Tela de Início), não limpe os
+dados do navegador e use sempre o mesmo aparelho. A área do responsável tem "Baixar meus dados".
+
 ---
 
 ## Como rodar
@@ -120,9 +129,11 @@ validadas no servidor.
 
 ### Publicação (Netlify)
 
-O `netlify.toml` já está pronto: base `craques-fc`, cabeçalhos de segurança e CSP. **Nada
-foi publicado.** Para publicar, crie o site no Netlify apontando para este repositório e
-defina as duas variáveis acima, se for usar o modo online.
+Publicado em **https://craques-fc.netlify.app** em modo local (build sem variáveis do Supabase).
+O site foi enviado direto desta pasta, sem ligação com o Git. Para republicar, rode o deploy a
+partir de uma cópia de `craques-fc/` **sem** a linha `base = "craques-fc"` do `netlify.toml`.
+Essa linha só vale quando o Netlify é ligado ao repositório inteiro. Para o modo online,
+defina as duas variáveis acima no site e publique de novo.
 
 ---
 
