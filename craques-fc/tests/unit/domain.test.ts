@@ -1,0 +1,295 @@
+import { describe, expect, it } from 'vitest';
+import { createRng } from '@/domain/rng.ts';
+import { RARITY_RANGES, rarityFromOverall } from '@/domain/rarity.ts';
+import { STARTER_PLAYER_IDS } from '@/domain/catalog/demo-catalog.ts';
+import { parsePlayersCsv, CSV_HEADER } from '@/domain/catalog/csv-import.ts';
+import { postEntry, verifyLedger } from '@/domain/ledger.ts';
+import { PACKS, rollPack } from '@/domain/packs.ts';
+import { ECONOMY, sellPrice, marketValue } from '@/domain/economy.ts';
+import { autoLineup, computeChemistry, resolveCards, validateLineup, teamOverall } from '@/domain/squad.ts';
+import { simulateMatch, createMatch, applyDecision, MAX_SUBS } from '@/domain/match/engine.ts';
+import { listOpponents, opponentSnapshot } from '@/domain/opponents.ts';
+import * as game from '@/domain/game.ts';
+import { isGameError } from '@/domain/errors.ts';
+import { swapLocations } from '@/screens/Lineup.tsx';
+import { catalog, cheapest, makeCtx, newGame } from './helpers.ts';
+
+const expectCode = (fn: () => unknown, code: string) => {
+  try {
+    fn();
+  } catch (e) {
+    expect(isGameError(e) && e.code).toBe(code);
+    return;
+  }
+  throw new Error(`esperava erro ${code}`);
+};
+
+describe('rng', () => {
+  it('é determinístico pelo seed e pode ser retomado', () => {
+    const a = createRng(42);
+    const b = createRng(42);
+    const seqA = Array.from({ length: 5 }, () => a.next());
+    expect(Array.from({ length: 5 }, () => b.next())).toEqual(seqA);
+    const c = createRng(42);
+    c.next();
+    const d = createRng(c.state());
+    expect(d.next()).toBe(seqA[1]);
+  });
+});
+
+describe('raridade e catálogo demo', () => {
+  it('faixas de overall', () => {
+    expect(rarityFromOverall(65)).toBe('comum');
+    expect(rarityFromOverall(74)).toBe('comum');
+    expect(rarityFromOverall(75)).toBe('raro');
+    expect(rarityFromOverall(85)).toBe('epico');
+    expect(rarityFromOverall(92)).toBe('lendario');
+    expect(RARITY_RANGES.lendario.max).toBe(99);
+  });
+
+  it('catálogo fictício e claramente identificado como demonstração', () => {
+    expect(catalog.players.length).toBeGreaterThan(400);
+    expect(catalog.players.every((p) => p.source === 'demo')).toBe(true);
+    expect(catalog.players.every((p) => p.rarity === rarityFromOverall(p.overall))).toBe(true);
+    expect(new Set(catalog.players.map((p) => p.id)).size).toBe(catalog.players.length);
+  });
+
+  it('elenco inicial: 18 jogadores com média perto de 65', () => {
+    const starters = STARTER_PLAYER_IDS.map((id) => catalog.require(id));
+    expect(starters).toHaveLength(18);
+    const avg = starters.reduce((a, p) => a + p.overall, 0) / starters.length;
+    expect(avg).toBeGreaterThan(63);
+    expect(avg).toBeLessThan(67);
+  });
+
+  it('valor de mercado cresce com o overall', () => {
+    expect(marketValue(90, 'ATA', 25)).toBeGreaterThan(marketValue(70, 'ATA', 25));
+    expect(marketValue(80, 'ATA', 20)).toBeGreaterThan(marketValue(80, 'ATA', 34));
+  });
+});
+
+describe('importação CSV', () => {
+  const header = CSV_HEADER.join(',');
+  it('importa linhas válidas e recalcula overall/raridade', () => {
+    const r = parsePlayersCsv(`${header}\nx-1,Fulano Teste,BRA,Clube X,Liga X,brasil,ATA,22,80,85,70,78,30,75,88,atual`);
+    expect(r.errors).toEqual([]);
+    expect(r.players).toHaveLength(1);
+    expect(r.players[0]!.source).toBe('csv');
+    expect(r.players[0]!.rarity).toBe(rarityFromOverall(r.players[0]!.overall));
+  });
+  it('aponta a linha com erro', () => {
+    const r = parsePlayersCsv(`${header}\nx-2,Ciclano,BRA,Clube X,Liga X,brasil,XYZ,22,80,85,70,78,30,75,88,atual`);
+    expect(r.players).toHaveLength(0);
+    expect(r.errors[0]!.line).toBe(2);
+  });
+});
+
+describe('ledger (livro-razão)', () => {
+  const at = '2026-12-24T00:00:00Z';
+  it('não permite saldo negativo nem valor zero', () => {
+    const w = postEntry({ balance: 0, ledger: [] }, { id: 'a', at, amount: 100, kind: 'inicial', description: 'x' });
+    expect(w.balance).toBe(100);
+    expectCode(() => postEntry(w, { id: 'b', at, amount: -101, kind: 'compra', description: 'x' }), 'SALDO_INSUFICIENTE');
+    expectCode(() => postEntry(w, { id: 'b', at, amount: 0, kind: 'compra', description: 'x' }), 'VALOR_INVALIDO');
+    expectCode(() => postEntry(w, { id: 'b', at, amount: 1.5, kind: 'compra', description: 'x' }), 'VALOR_INVALIDO');
+  });
+  it('detecta alteração do saldo ou de um lançamento', () => {
+    let w = postEntry({ balance: 0, ledger: [] }, { id: 'a', at, amount: 100, kind: 'inicial', description: 'x' });
+    w = postEntry(w, { id: 'b', at, amount: -40, kind: 'compra', description: 'y' });
+    expect(verifyLedger(w).ok).toBe(true);
+    expect(verifyLedger({ ...w, balance: 999999 }).ok).toBe(false);
+    const forged = { ...w, ledger: [{ ...w.ledger[0]!, amount: 100000, balanceAfter: 100000 }, w.ledger[1]!] };
+    expect(verifyLedger(forged).ok).toBe(false);
+  });
+});
+
+describe('clube novo', () => {
+  it('começa com 20.000 moedas, 18 jogadores, pacote de boas-vindas e ledger', () => {
+    const s = newGame();
+    expect(s.wallet.balance).toBe(ECONOMY.initialCoins);
+    expect(s.cards).toHaveLength(18);
+    expect(s.lineup.starters.every(Boolean)).toBe(true);
+    expect(s.packs).toHaveLength(1);
+    expect(verifyLedger(s.wallet).ok).toBe(true);
+    expect(s.missions.map((m) => m.missionId)).toContain('m-quiz');
+  });
+  it('valida apelido e nome do clube', () => {
+    expectCode(() => game.createNewGame({ nickname: 'G', identity: { ...newGame().club, name: 'Time' } }, makeCtx()), 'VALOR_INVALIDO');
+  });
+});
+
+describe('mercado', () => {
+  it('compra: desconta, adiciona ao elenco e ao banco; idempotente', () => {
+    const ctx = makeCtx();
+    const s = newGame(ctx);
+    const p = cheapest();
+    const after = game.buyPlayer(s, p.id, 'req-00000001', ctx);
+    expect(after.wallet.balance).toBe(s.wallet.balance - p.marketValue);
+    expect(after.cards).toHaveLength(19);
+    expectCode(() => game.buyPlayer(after, cheapest([p.id]).id, 'req-00000001', ctx), 'REQUISICAO_DUPLICADA');
+    expectCode(() => game.buyPlayer(after, p.id, 'req-00000002', ctx), 'JOGADOR_JA_NO_ELENCO');
+    expect(verifyLedger(after.wallet).ok).toBe(true);
+  });
+
+  it('não compra sem saldo, nem jogador da academia/inexistente', () => {
+    const ctx = makeCtx();
+    const s = newGame(ctx);
+    const top = [...catalog.market].sort((a, b) => b.marketValue - a.marketValue)[0]!;
+    expect(top.marketValue).toBeGreaterThan(s.wallet.balance);
+    expectCode(() => game.buyPlayer(s, top.id, 'req-00000003', ctx), 'SALDO_INSUFICIENTE');
+    expectCode(() => game.buyPlayer(s, 'acad-01', 'req-00000004', ctx), 'INDISPONIVEL_NO_MERCADO');
+    expectCode(() => game.buyPlayer(s, 'nao-existe', 'req-00000005', ctx), 'JOGADOR_INEXISTENTE');
+  });
+
+  it('venda: bloqueia titular e carta inexistente; credita 70% do valor', () => {
+    const ctx = makeCtx();
+    const s = newGame(ctx);
+    expectCode(() => game.sellCard(s, s.lineup.starters[0]!, 'req-00000006', ctx), 'CARTA_NA_ESCALACAO');
+    expectCode(() => game.sellCard(s, 'carta-fake', 'req-00000007', ctx), 'CARTA_INEXISTENTE');
+    const card = s.cards.find((c) => c.id === s.lineup.bench[0])!;
+    const after = game.sellCard(s, card.id, 'req-00000008', ctx);
+    expect(after.wallet.balance).toBe(s.wallet.balance + sellPrice(catalog.require(card.playerId).marketValue, card.level));
+    expect(after.lineup.bench).not.toContain(card.id);
+  });
+
+  it('respeita o elenco mínimo', () => {
+    const ctx = makeCtx();
+    let s = newGame(ctx);
+    let i = 0;
+    const sellable = () => s.cards.filter((c) => !s.lineup.starters.includes(c.id));
+    while (s.cards.length > ECONOMY.minSquadSize) s = game.sellCard(s, sellable()[0]!.id, `req-min-${i++}`, ctx);
+    expectCode(() => game.sellCard(s, sellable()[0]!.id, 'req-min-x', ctx), 'ELENCO_MINIMO');
+  });
+});
+
+describe('escalação', () => {
+  it('autoescalação preenche 11, química entre 0 e 100', () => {
+    const s = newGame();
+    const resolved = resolveCards(s.cards, catalog);
+    const chem = computeChemistry(s.lineup, resolved);
+    expect(chem.total).toBeGreaterThanOrEqual(0);
+    expect(chem.total).toBeLessThanOrEqual(100);
+    expect(teamOverall(s.lineup, resolved)).toBeGreaterThan(55);
+  });
+
+  it('rejeita jogador repetido e capitão fora do time', () => {
+    const s = newGame();
+    expectCode(() => validateLineup({ ...s.lineup, starters: [s.lineup.starters[0]!, ...s.lineup.starters.slice(0, 10)] }, s.cards), 'ESCALACAO_INVALIDA');
+    expectCode(() => validateLineup({ ...s.lineup, captainId: s.lineup.bench[0]! }, s.cards), 'ESCALACAO_INVALIDA');
+  });
+
+  it('trocar titular com reserva mantém todos os jogadores', () => {
+    const s = newGame();
+    const next = swapLocations(s.lineup, { kind: 'slot', index: 3 }, { kind: 'bench', index: 0 });
+    expect(next.starters[3]).toBe(s.lineup.bench[0]);
+    expect(next.bench[0]).toBe(s.lineup.starters[3]);
+    expect(() => validateLineup(next, s.cards)).not.toThrow();
+  });
+
+  it('mudar formação e salvar avança a missão', () => {
+    const ctx = makeCtx();
+    const s = newGame(ctx);
+    const lu = autoLineup('4-4-2', s.cards, catalog);
+    const after = game.saveLineup(s, lu, ctx);
+    expect(after.lineup.formationId).toBe('4-4-2');
+    expect(after.missions.find((m) => m.missionId === 'm-escalacao')!.progress).toBe(1);
+  });
+});
+
+describe('motor de partida', () => {
+  const s = newGame();
+  const opp = listOpponents(catalog)[0]!;
+  const input = { seed: 777, home: game.buildHomeSnapshot(s, catalog), away: opponentSnapshot(opp, catalog) };
+
+  it('mesmo seed + mesmas decisões = mesmo resultado (validação no servidor)', () => {
+    expect(simulateMatch(input)).toEqual(simulateMatch(input));
+    const d = [{ minute: 30, type: 'strategy' as const, strategy: 'ataque' as const }];
+    expect(simulateMatch(input, d)).toEqual(simulateMatch(input, d));
+  });
+
+  it('gera placar, estatísticas e melhor jogador coerentes', () => {
+    const r = simulateMatch(input);
+    const homeGoals = r.events.filter((e) => e.type === 'gol' && e.side === 'home').length;
+    expect(homeGoals).toBe(r.homeGoals);
+    expect(r.stats.home.possession + r.stats.away.possession).toBeCloseTo(100, 0);
+    expect(r.mvp.name.length).toBeGreaterThan(1);
+  });
+
+  it('limita substituições e rejeita decisões fora de hora', () => {
+    const m = createMatch(input);
+    expect(() => applyDecision(m, { minute: 5, type: 'strategy', strategy: 'ataque' })).toThrow();
+    for (let i = 0; i < MAX_SUBS; i++) applyDecision(m, { minute: 0, type: 'sub', outCardId: input.home.starters[i + 1]!.cardId, inCardId: input.home.bench[i]!.cardId });
+    expect(() => applyDecision(m, { minute: 0, type: 'sub', outCardId: input.home.starters[7]!.cardId, inCardId: input.home.bench[5]?.cardId ?? 'x' })).toThrow();
+    expect(() => simulateMatch(input, [{ minute: 95, type: 'strategy', strategy: 'ataque' }])).toThrow();
+  });
+
+  it('resultado aplica prêmio, XP e estatísticas; não duplica', () => {
+    const ctx = makeCtx();
+    const r = simulateMatch(input);
+    const after = game.applyMatchResult(s, { matchId: 'm-1', mode: 'auto', opponentId: opp.id, opponentName: opp.name, difficulty: opp.difficulty, result: r, validated: false }, ctx);
+    expect(after.stats.played).toBe(1);
+    expect(after.wallet.balance).toBe(s.wallet.balance + game.matchCoins(opp.difficulty, r.homeGoals, r.awayGoals));
+    expectCode(() => game.applyMatchResult(after, { matchId: 'm-1', mode: 'auto', opponentId: opp.id, opponentName: opp.name, difficulty: opp.difficulty, result: r, validated: false }, ctx), 'REQUISICAO_DUPLICADA');
+  });
+
+  it('partida abandonada conta W.O. sem prêmio', () => {
+    const after = game.recordAbandonedMatch(s, { matchId: 'm-wo', mode: 'auto', opponentId: opp.id, opponentName: opp.name }, makeCtx());
+    expect(after.stats.losses).toBe(1);
+    expect(after.wallet.balance).toBe(s.wallet.balance);
+    expect(after.matches[0]!.mvpName).toBe('W.O.');
+  });
+});
+
+describe('pacotes', () => {
+  it('chances somam 1 e a raridade garantida sai', () => {
+    for (const def of Object.values(PACKS)) {
+      expect(Object.values(def.odds).reduce((a, b) => a + b, 0)).toBeCloseTo(1, 6);
+    }
+    const rng = createRng(5);
+    for (let i = 0; i < 50; i++) {
+      const cards = rollPack('ouro', catalog, rng);
+      expect(cards).toHaveLength(PACKS.ouro.cards);
+      expect(cards.some((p) => p.rarity === 'epico' || p.rarity === 'lendario')).toBe(true);
+    }
+  });
+
+  it('abrir pacote coloca no álbum e não abre duas vezes', () => {
+    const ctx = makeCtx();
+    const s = newGame(ctx);
+    const { state, opened } = game.openPack(s, s.packs[0]!.id, createRng(9), ctx);
+    expect(opened.players).toHaveLength(PACKS.prata.cards);
+    for (const p of opened.players) expect(state.album[p.playerId]).toBeDefined();
+    expectCode(() => game.openPack(state, s.packs[0]!.id, createRng(9), ctx), 'PACOTE_INEXISTENTE');
+  });
+});
+
+describe('missões e recompensas', () => {
+  it('resgata uma vez só e só quando concluída', () => {
+    const ctx = makeCtx();
+    let s = newGame(ctx);
+    expectCode(() => game.claimMission(s, 'm-escalacao', ctx), 'MISSAO_NAO_CONCLUIDA');
+    s = game.saveLineup(s, s.lineup, ctx);
+    const after = game.claimMission(s, 'm-escalacao', ctx);
+    expect(after.wallet.balance).toBe(s.wallet.balance + 150);
+    expectCode(() => game.claimMission(after, 'm-escalacao', ctx), 'RECOMPENSA_JA_RESGATADA');
+  });
+
+  it('missões renovam no dia seguinte', () => {
+    const ctx = makeCtx();
+    const base = newGame(ctx);
+    let s = game.saveLineup(base, base.lineup, ctx);
+    s = game.refreshDaily(s, new Date('2026-12-26T15:00:00Z'));
+    expect(s.missions.every((m) => m.progress === 0 && !m.claimed)).toBe(true);
+  });
+
+  it('conquista desbloqueia e é resgatada uma vez', () => {
+    const ctx = makeCtx();
+    const s = newGame(ctx);
+    const won = { ...s, stats: { ...s.stats, wins: 1, played: 1 } };
+    const ev = game.evaluateAchievements(won, ctx);
+    expect(ev.achievements['primeira-vitoria']).toBeDefined();
+    const claimed = game.claimAchievement(ev, 'primeira-vitoria', ctx);
+    expect(claimed.packs.length).toBe(s.packs.length + 1);
+    expectCode(() => game.claimAchievement(claimed, 'primeira-vitoria', ctx), 'RECOMPENSA_JA_RESGATADA');
+  });
+});

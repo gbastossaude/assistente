@@ -1,0 +1,121 @@
+/**
+ * Testes ponta a ponta (navegador real, celular Pixel 7) no build de produção, modo demonstração.
+ *   npm run test:e2e
+ */
+import { expect, test, type Page } from '@playwright/test';
+import { QUIZ_QUESTIONS } from '../../src/domain/quiz/bank.ts';
+
+async function onboarding(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  await page.locator('input[type=password]').nth(0).fill('2468');
+  await page.locator('input[type=password]').nth(1).fill('2468');
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByPlaceholder('Ex.: Professor Gui').fill('Gui');
+  await page.getByRole('button', { name: 'Fundar clube' }).click();
+  await expect(page.getByText('Técnico Gui')).toBeVisible();
+}
+
+const balance = async (page: Page) => {
+  const label = await page.getByRole('link', { name: /^Carteira: \d+ moedas$/ }).getAttribute('aria-label');
+  return Number(label!.replace(/\D/g, ''));
+};
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+});
+
+test('cadastro: responsável cria PIN e a criança funda o clube com 20.000 moedas', async ({ page }) => {
+  await onboarding(page);
+  expect(await balance(page)).toBe(20000);
+  await expect(page.getByText(/Modo demonstração/)).toBeVisible();
+  // progresso salvo (autosave) após recarregar
+  await page.reload();
+  await expect(page.getByText('Técnico Gui')).toBeVisible();
+});
+
+test('mercado: contratar desconta o saldo e vender devolve parte do valor', async ({ page }) => {
+  await onboarding(page);
+  await page.goto('/mercado');
+  await page.getByRole('checkbox', { name: /Posso pagar/ }).check();
+  await page.getByRole('combobox', { name: 'Ordenar' }).selectOption('preco-asc');
+  await page.getByRole('button', { name: /^Ver$/ }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Contratar' }).click();
+  await expect(page.getByText(/contratado!/)).toBeVisible();
+  const afterBuy = await balance(page);
+  expect(afterBuy).toBeLessThan(20000);
+  await page.getByRole('button', { name: 'Vender', exact: true }).first().click(); // aba
+  await page.getByRole('button', { name: 'Vender', exact: true }).nth(1).click(); // 1º jogador vendável
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirmar' }).click();
+  await expect(page.getByText('Venda concluída!')).toBeVisible();
+  expect(await balance(page)).toBeGreaterThan(afterBuy);
+});
+
+test('pacote de boas-vindas: abre com animação e as cartas vão para o álbum', async ({ page }) => {
+  await onboarding(page);
+  await page.goto('/album?aba=pacotes');
+  await page.getByRole('button', { name: 'Abrir' }).first().click();
+  await page.getByRole('button', { name: 'Toque para abrir o pacote' }).click({ force: true });
+  for (let i = 0; i < 10 && !(await page.getByText('Pacote aberto!').count()); i++) {
+    await page.getByRole('button', { name: /Próxima carta|Ver todas/ }).click({ force: true, timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(600);
+  }
+  await expect(page.getByText('Pacote aberto!')).toBeVisible();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.goto('/album');
+  await expect(page.getByText(/4\s*\/\s*\d+|figurinhas/).first()).toBeVisible();
+});
+
+test('quiz escolar: acerto no Fácil dá um jogador e libera o Médio com 2 acertos', async ({ page }) => {
+  await onboarding(page);
+  await page.goto('/quiz');
+  await expect(page.getByTestId('quiz-start-medio')).toBeDisabled();
+  for (let i = 0; i < 2; i++) {
+    await page.getByTestId('quiz-start-facil').click();
+    const prompt = (await page.getByTestId('quiz-prompt').textContent())!.trim();
+    const q = QUIZ_QUESTIONS.find((x) => x.prompt === prompt)!;
+    await page.getByTestId(`quiz-option-${q.answer}`).click();
+    await expect(page.getByText('Você ganhou um jogador!')).toBeVisible();
+    await page.getByRole('button', { name: 'Escolher nível' }).click();
+  }
+  await expect(page.getByTestId('quiz-start-medio')).toBeEnabled();
+});
+
+test('partida automática: termina, mostra placar e paga o prêmio', async ({ page }) => {
+  await onboarding(page);
+  await page.goto('/partidas');
+  await page.getByRole('button', { name: 'Jogar' }).first().click();
+  await page.getByRole('button', { name: /Fim/ }).click({ force: true });
+  await expect(page.getByRole('button', { name: 'Jogar de novo' })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Início' }).click();
+  expect(await balance(page)).toBeGreaterThan(20000);
+  await page.goto('/historico');
+  await expect(page.getByText(/Vitória|Empate|Derrota/).first()).toBeVisible();
+});
+
+test('área do responsável: exige PIN e bloqueia PIN errado', async ({ page }) => {
+  await onboarding(page);
+  await page.goto('/responsavel');
+  await expect(page.getByText('Área protegida', { exact: false })).toBeVisible();
+  for (const d of '1111') await page.getByRole('button', { name: d, exact: true }).click();
+  await page.getByRole('button', { name: 'OK', exact: true }).click();
+  await expect(page.getByText('PIN incorreto.')).toBeVisible();
+  for (const d of '2468') await page.getByRole('button', { name: d, exact: true }).click();
+  await page.getByRole('button', { name: 'OK', exact: true }).click();
+  await expect(page.getByText('Limite diário')).toBeVisible();
+});
+
+test('PWA: manifesto, ícones e service worker', async ({ page, request }) => {
+  const manifest = await (await request.get('/manifest.webmanifest')).json();
+  expect(manifest.name).toContain('CRAQUES');
+  expect(manifest.display).toBe('standalone');
+  expect(manifest.icons.length).toBeGreaterThanOrEqual(3);
+  await page.goto('/');
+  const sw = await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.ready;
+    return !!reg.active;
+  });
+  expect(sw).toBe(true);
+});

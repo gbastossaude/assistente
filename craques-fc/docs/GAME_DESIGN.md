@@ -1,0 +1,77 @@
+# Game design
+
+## Raridades
+
+| Raridade | Overall | Visual |
+|---|---|---|
+| Comum | 65–74 | moldura prata |
+| Raro | 75–84 | moldura azul |
+| Épico | 85–91 | moldura roxa com brilho |
+| Lendário | 92–99 | moldura dourada com brilho e halo |
+
+## Economia (valores em `src/domain/economy.ts`)
+
+* **Início:** 20.000 moedas, 18 jogadores da academia (média 65) e 1 pacote Prata de boas-vindas.
+* **Valor de mercado:** `1000 × 1,18^(overall − 62)`, ajustado por posição e idade. A venda
+  rende 70% do valor (+3% por nível da carta).
+* **Elenco:** mínimo de 14 e máximo de 30 jogadores. Banco de até 7 reservas.
+
+**Prêmio por partida** (vitória / empate / derrota), mais 50 moedas por gol (máximo de 6 gols):
+
+| Dificuldade | Vitória | Empate | Derrota |
+|---|---|---|---|
+| Fácil | 800 | 400 | 200 |
+| Médio | 1.200 | 600 | 300 |
+| Difícil | 1.800 + pacote Bronze | 900 | 400 |
+| Lenda | 2.600 + pacote Prata | 1.300 | 500 |
+
+**Missões diárias:** jogar, vencer, marcar gols, abrir pacote, negociar, salvar escalação e
+acertar 2 perguntas do quiz.
+
+**Conquistas:** 8, entre elas “Craque da escola”, por 20 acertos no quiz.
+
+**Coleções:** uma por clube fictício, mais a de Lendas.
+
+## Pacotes (só ganhos jogando; chances visíveis no app)
+
+| Pacote | Cartas | Comum / Raro / Épico / Lendário | Garantia |
+|---|---|---|---|
+| Bronze | 3 | 75% / 22% / 3% / 0% | — |
+| Prata | 4 | 50% / 40% / 9% / 1% | 1 Raro+ |
+| Ouro | 5 | 25% / 50% / 20% / 5% | 1 Épico+ |
+| Lendário | 5 | 0% / 45% / 40% / 15% | 1 Lendário |
+
+## Partidas
+
+* **Força do time:**
+  * atributos × adaptação à posição × cansaço;
+  * estilo da formação × estratégia;
+  * química (0,9 a 1,1) e bônus do capitão.
+* **Aleatoriedade controlada:** seed determinística.
+* **Modo automático:** velocidade 1×, 3× ou 8×, e “Fim”.
+* **Modo interativo:** pausas aos 15', 30', 45', 60' e 75', com:
+  * estratégia (atacar, defender, pressionar, equilibrado);
+  * até 5 substituições;
+  * troca de formação.
+* **Adversários:** 32 clubes fictícios em 4 dificuldades. A IA ajusta a tática aos 60' e 75'.
+
+## Quiz Escolar (Português, Matemática e Ciências, 9 e 10 anos)
+
+* 96 perguntas, 8 por matéria e nível, baseadas na BNCC do 4º e 5º ano.
+* Cada pergunta traz uma explicação curta, mostrada depois da resposta.
+* **Cada acerto vale um jogador**, e quanto mais difícil, mais raro:
+
+| Nível | Carta | Perguntas/dia | Prêmios/dia | Abre com |
+|---|---|---|---|---|
+| Fácil | Comum | 10 | 4 | — |
+| Médio | Raro | 8 | 3 | 2 acertos no Fácil (no dia) |
+| Difícil | Épico | 6 | 2 | 2 acertos no Médio |
+| Desafio | Lendário | 3 | 1 | 2 acertos no Difícil |
+
+* Por que há limites: o quiz deve continuar **educativo**, sem virar uma fábrica de cartas.
+  Os níveis em sequência também evitam que a criança “chute” direto no Desafio.
+* Pular uma pergunta conta como erro. Depois do limite de prêmios dá para continuar treinando.
+* Se a criança já tem o jogador ou o elenco está cheio, a carta vai para as **repetidas** do
+  álbum. Repetidas podem ser trocadas por moedas ou por XP.
+* **Para adicionar perguntas:** edite `src/domain/quiz/bank.ts` e rode `npm run seed:sql`.
+  Um teste confere a estrutura e recalcula as respostas de Matemática.
