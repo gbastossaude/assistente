@@ -94,8 +94,12 @@ Execução em 24/12/2026, em contêiner Linux:
   Também foi feito um teste de fumaça das RPCs dentro de uma transação sempre desfeita: criar
   clube, comprar, bloquear a compra duplicada, vender, negar leitura do gabarito, negar alteração
   direta do saldo, bloquear nível do quiz e premiar acerto. Depois foi conferido que nada ficou
-  gravado. Ainda não testados: as Edge Functions publicadas (não publicadas) e o adaptador
-  `supabase-js` (`_shared/supabase-db.ts`). O equivalente com SQL direto foi testado.
+  gravado. As Edge Functions `start-match` e `finish-match` foram publicadas (status ACTIVE,
+  `verify_jwt` ligado). Os bundles publicados foram testados localmente antes: OPTIONS → 200,
+  POST sem login → 401 `NAO_AUTENTICADO`, GET → 405. Ainda não testados: uma partida completa
+  contra as funções publicadas (exige expor o schema `craques` e uma conta real; nenhum teste
+  cria usuário no projeto da Erbe) e o adaptador `supabase-js` (`_shared/supabase-db.ts`).
+  O equivalente com SQL direto foi testado.
 * Publicação no Netlify (não realizada).
 * Navegadores além do Chromium (Safari/iOS e Firefox).
 * Balanceamento do motor: simulações de 300 partidas por adversário mostraram progressão

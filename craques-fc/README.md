@@ -66,16 +66,20 @@ Tudo o que é do jogo fica **isolado no schema `craques`**:
   do quiz, missões, conquistas, formações e competições;
 * conferência por impressão digital (`scripts/seed-fingerprint.sql`): todas as tabelas e funções
   batem com o banco de testes local;
+* Edge Functions **`start-match` e `finish-match` publicadas** (versão 1, `verify_jwt` ligado).
+  Os nomes não colidem com as 6 funções da Erbe, que continuam nas mesmas versões. Cada uma foi
+  publicada como um único arquivo gerado a partir de `supabase/functions/<nome>` com
+  `deno bundle --external 'npm:*' --platform deno supabase/functions/<nome>/index.ts`;
 * nada do sistema da Erbe foi alterado: schemas `public`, `besmart` e `atendimento`, triggers
   de `auth.users` e permissões continuam iguais. O jogo **não** cria trigger em `auth.users`.
   O perfil do jogo é criado quando a criança monta o clube.
 
 **Ainda não feito:**
 
-1. **Edge Functions** `start-match` e `finish-match` (não publicadas). Sem elas as partidas
-   online não funcionam.
-2. **Expor o schema `craques`** na API, uma ação manual no painel: *Project Settings → Data API →
+1. **Expor o schema `craques`** na API, uma ação manual no painel: *Project Settings → Data API →
    Exposed schemas* → adicionar `craques`. Sem isso o app e as Edge Functions não alcançam as RPCs.
+2. (Opcional) restringir o CORS das Edge Functions ao domínio do jogo com o secret
+   `ALLOWED_ORIGINS`, quando o domínio existir. Hoje o padrão é `*`; a proteção real é o login.
 3. **URLs de redirecionamento** do Auth para o domínio do jogo, quando ele for publicado.
 4. Configurar o app (Netlify ou `.env.local`) **somente com as chaves públicas**:
    ```
