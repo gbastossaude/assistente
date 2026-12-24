@@ -1,12 +1,17 @@
 -- =============================================================================
 -- CRAQUES FC — 0001 · Esquema (tabelas, constraints, índices, chaves estrangeiras)
 -- =============================================================================
+-- Tudo do jogo fica no schema próprio `craques`, para conviver com outros sistemas
+-- no mesmo projeto Supabase sem tocar em nenhum objeto deles (public, auth…).
 create extension if not exists pgcrypto with schema extensions;
+create schema if not exists craques;
+revoke all on schema craques from public, anon;
+grant usage on schema craques to authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
 -- Catálogos (somente leitura para o app)
 -- ---------------------------------------------------------------------------
-create table public.formations (
+create table craques.formations (
   id text primary key,
   name text not null,
   slots jsonb not null check (jsonb_typeof(slots) = 'array' and jsonb_array_length(slots) = 11),
@@ -14,7 +19,7 @@ create table public.formations (
   active boolean not null default true
 );
 
-create table public.players (
+create table craques.players (
   id text primary key check (id ~ '^[a-z0-9][a-z0-9-]{1,80}$'),
   name text not null check (char_length(name) between 2 and 60),
   nationality char(3) not null check (nationality ~ '^[A-Z]{3}$'),
@@ -43,10 +48,10 @@ create table public.players (
     rarity = case when overall >= 92 then 'lendario' when overall >= 85 then 'epico' when overall >= 75 then 'raro' else 'comum' end
   )
 );
-create index players_market_idx on public.players (category, overall desc);
-create index players_rarity_idx on public.players (rarity) where category <> 'academia';
+create index players_market_idx on craques.players (category, overall desc);
+create index players_rarity_idx on craques.players (rarity) where category <> 'academia';
 
-create table public.missions (
+create table craques.missions (
   id text primary key,
   title text not null,
   metric text not null check (metric in ('partidas', 'vitorias', 'gols', 'pacotes', 'mercado', 'escalacao', 'quiz')),
@@ -58,7 +63,7 @@ create table public.missions (
   active boolean not null default true
 );
 
-create table public.achievements (
+create table craques.achievements (
   id text primary key,
   title text not null,
   description text not null,
@@ -67,7 +72,7 @@ create table public.achievements (
   reward_pack text check (reward_pack in ('bronze', 'prata', 'ouro', 'lendario'))
 );
 
-create table public.collections (
+create table craques.collections (
   id text primary key,
   title text not null,
   player_ids text[] not null check (cardinality(player_ids) > 0),
@@ -75,7 +80,7 @@ create table public.collections (
   reward_pack text check (reward_pack in ('bronze', 'prata', 'ouro', 'lendario'))
 );
 
-create table public.competitions (
+create table craques.competitions (
   id text primary key,
   name text not null,
   type text not null check (type in ('nacional', 'copa', 'continental', 'mundial', 'especial')),
@@ -86,7 +91,7 @@ create table public.competitions (
   is_fictional boolean not null default true check (is_fictional)
 );
 
-create table public.game_config (
+create table craques.game_config (
   key text primary key,
   value jsonb not null
 );
@@ -94,7 +99,7 @@ create table public.game_config (
 -- ---------------------------------------------------------------------------
 -- Conta do responsável
 -- ---------------------------------------------------------------------------
-create table public.profiles (
+create table craques.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   role text not null default 'guardian' check (role = 'guardian'),
   child_nickname text check (char_length(child_nickname) between 2 and 20),
@@ -114,9 +119,9 @@ create table public.profiles (
 -- ---------------------------------------------------------------------------
 -- Clubes (do usuário e adversários controlados pelo jogo)
 -- ---------------------------------------------------------------------------
-create table public.clubs (
+create table craques.clubs (
   id uuid primary key default gen_random_uuid(),
-  owner_id uuid unique references public.profiles (id) on delete cascade,
+  owner_id uuid unique references craques.profiles (id) on delete cascade,
   is_ai boolean not null default false,
   ai_key text unique,
   name text not null check (char_length(name) between 3 and 40),
@@ -127,7 +132,7 @@ create table public.clubs (
   symbol text not null default 'estrela' check (symbol in ('estrela', 'raio', 'coroa', 'bola', 'leao', 'aguia')),
   level int not null default 1 check (level >= 1),
   xp int not null default 0 check (xp >= 0),
-  formation_id text not null default '4-3-3' references public.formations (id),
+  formation_id text not null default '4-3-3' references craques.formations (id),
   captain_card_id uuid,
   penalty_taker_card_id uuid,
   free_kick_taker_card_id uuid,
@@ -153,8 +158,8 @@ create table public.clubs (
   constraint clubs_played_sum check (played = wins + draws + losses)
 );
 
-create table public.stadiums (
-  club_id uuid primary key references public.clubs (id) on delete cascade,
+create table craques.stadiums (
+  club_id uuid primary key references craques.clubs (id) on delete cascade,
   name text not null check (char_length(name) between 3 and 60),
   capacity int not null default 5000 check (capacity between 1000 and 120000),
   level int not null default 1 check (level between 1 and 10),
@@ -164,10 +169,10 @@ create table public.stadiums (
 -- ---------------------------------------------------------------------------
 -- Cartas e escalação
 -- ---------------------------------------------------------------------------
-create table public.player_cards (
+create table craques.player_cards (
   id uuid primary key default gen_random_uuid(),
-  club_id uuid not null references public.clubs (id) on delete cascade,
-  player_id text not null references public.players (id),
+  club_id uuid not null references craques.clubs (id) on delete cascade,
+  player_id text not null references craques.players (id),
   origin text not null check (origin in ('inicial', 'pacote', 'mercado', 'recompensa', 'academia', 'quiz')),
   level int not null default 1 check (level between 1 and 10),
   xp int not null default 0 check (xp >= 0),
@@ -176,17 +181,17 @@ create table public.player_cards (
   -- impossível ter o mesmo jogador duas vezes no elenco
   constraint player_cards_unique_player unique (club_id, player_id)
 );
-create index player_cards_club_idx on public.player_cards (club_id);
+create index player_cards_club_idx on craques.player_cards (club_id);
 
-alter table public.clubs
-  add constraint clubs_captain_fk foreign key (captain_card_id) references public.player_cards (id) on delete set null,
-  add constraint clubs_penalty_fk foreign key (penalty_taker_card_id) references public.player_cards (id) on delete set null,
-  add constraint clubs_free_kick_fk foreign key (free_kick_taker_card_id) references public.player_cards (id) on delete set null,
-  add constraint clubs_corner_fk foreign key (corner_taker_card_id) references public.player_cards (id) on delete set null;
+alter table craques.clubs
+  add constraint clubs_captain_fk foreign key (captain_card_id) references craques.player_cards (id) on delete set null,
+  add constraint clubs_penalty_fk foreign key (penalty_taker_card_id) references craques.player_cards (id) on delete set null,
+  add constraint clubs_free_kick_fk foreign key (free_kick_taker_card_id) references craques.player_cards (id) on delete set null,
+  add constraint clubs_corner_fk foreign key (corner_taker_card_id) references craques.player_cards (id) on delete set null;
 
-create table public.squad_players (
-  card_id uuid primary key references public.player_cards (id) on delete cascade,
-  club_id uuid not null references public.clubs (id) on delete cascade,
+create table craques.squad_players (
+  card_id uuid primary key references craques.player_cards (id) on delete cascade,
+  club_id uuid not null references craques.clubs (id) on delete cascade,
   role text not null check (role in ('titular', 'reserva')),
   slot int not null,
   constraint squad_slot_range check ((role = 'titular' and slot between 0 and 10) or (role = 'reserva' and slot between 0 and 6)),
@@ -196,16 +201,16 @@ create table public.squad_players (
 -- ---------------------------------------------------------------------------
 -- Economia: carteira + livro-razão imutável + transferências
 -- ---------------------------------------------------------------------------
-create table public.wallets (
-  club_id uuid primary key references public.clubs (id) on delete cascade,
+create table craques.wallets (
+  club_id uuid primary key references craques.clubs (id) on delete cascade,
   balance bigint not null default 0 check (balance >= 0),
   last_seq bigint not null default 0 check (last_seq >= 0),
   updated_at timestamptz not null default now()
 );
 
-create table public.transactions (
+create table craques.transactions (
   id uuid primary key default gen_random_uuid(),
-  club_id uuid not null references public.clubs (id) on delete cascade,
+  club_id uuid not null references craques.clubs (id) on delete cascade,
   seq bigint not null check (seq > 0),
   amount int not null check (amount <> 0),
   balance_after bigint not null check (balance_after >= 0),
@@ -215,30 +220,30 @@ create table public.transactions (
   created_at timestamptz not null default now(),
   constraint transactions_seq_unique unique (club_id, seq)
 );
-create index transactions_club_idx on public.transactions (club_id, seq desc);
+create index transactions_club_idx on craques.transactions (club_id, seq desc);
 
-create table public.transfers (
+create table craques.transfers (
   id uuid primary key default gen_random_uuid(),
-  club_id uuid not null references public.clubs (id) on delete cascade,
+  club_id uuid not null references craques.clubs (id) on delete cascade,
   request_id uuid not null,
   type text not null check (type in ('compra', 'venda')),
-  player_id text not null references public.players (id),
+  player_id text not null references craques.players (id),
   card_id uuid,
   price int not null check (price > 0),
   created_at timestamptz not null default now(),
   -- idempotência: a mesma requisição nunca é processada duas vezes
   constraint transfers_request_unique unique (club_id, request_id)
 );
-create index transfers_club_idx on public.transfers (club_id, created_at desc);
+create index transfers_club_idx on craques.transfers (club_id, created_at desc);
 
 -- ---------------------------------------------------------------------------
 -- Partidas
 -- ---------------------------------------------------------------------------
-create table public.matches (
+create table craques.matches (
   id uuid primary key default gen_random_uuid(),
-  club_id uuid not null references public.clubs (id) on delete cascade,
-  opponent_club_id uuid not null references public.clubs (id),
-  competition_id text references public.competitions (id),
+  club_id uuid not null references craques.clubs (id) on delete cascade,
+  opponent_club_id uuid not null references craques.clubs (id),
+  competition_id text references craques.competitions (id),
   mode text not null check (mode in ('auto', 'interativo')),
   difficulty text not null check (difficulty in ('facil', 'medio', 'dificil', 'lenda')),
   seed bigint not null check (seed between 0 and 4294967295),
@@ -256,23 +261,23 @@ create table public.matches (
   finished_at timestamptz,
   constraint matches_finished_has_score check (status = 'em_andamento' or (goals_for is not null and goals_against is not null and outcome is not null and finished_at is not null))
 );
-create index matches_club_idx on public.matches (club_id, started_at desc);
-create unique index matches_one_in_progress on public.matches (club_id) where status = 'em_andamento';
+create index matches_club_idx on craques.matches (club_id, started_at desc);
+create unique index matches_one_in_progress on craques.matches (club_id) where status = 'em_andamento';
 
-create table public.match_events (
+create table craques.match_events (
   id bigint generated always as identity primary key,
-  match_id uuid not null references public.matches (id) on delete cascade,
+  match_id uuid not null references craques.matches (id) on delete cascade,
   minute int not null check (minute between 0 and 90),
   type text not null,
   side text check (side in ('home', 'away')),
   player_card text,
   text text not null
 );
-create index match_events_match_idx on public.match_events (match_id);
+create index match_events_match_idx on craques.match_events (match_id);
 
-create table public.standings (
-  competition_id text not null references public.competitions (id) on delete cascade,
-  club_id uuid not null references public.clubs (id) on delete cascade,
+create table craques.standings (
+  competition_id text not null references craques.competitions (id) on delete cascade,
+  club_id uuid not null references craques.clubs (id) on delete cascade,
   played int not null default 0 check (played >= 0),
   wins int not null default 0 check (wins >= 0),
   draws int not null default 0 check (draws >= 0),
@@ -286,18 +291,18 @@ create table public.standings (
 -- ---------------------------------------------------------------------------
 -- Progressão: missões, recompensas (pacotes), álbum, coleções, conquistas, treinos
 -- ---------------------------------------------------------------------------
-create table public.player_missions (
-  club_id uuid not null references public.clubs (id) on delete cascade,
-  mission_id text not null references public.missions (id),
+create table craques.player_missions (
+  club_id uuid not null references craques.clubs (id) on delete cascade,
+  mission_id text not null references craques.missions (id),
   day date not null,
   progress int not null default 0 check (progress >= 0),
   claimed_at timestamptz,
   primary key (club_id, mission_id, day)
 );
 
-create table public.rewards (
+create table craques.rewards (
   id uuid primary key default gen_random_uuid(),
-  club_id uuid not null references public.clubs (id) on delete cascade,
+  club_id uuid not null references craques.clubs (id) on delete cascade,
   kind text not null default 'pacote' check (kind = 'pacote'),
   pack_type text not null check (pack_type in ('bronze', 'prata', 'ouro', 'lendario')),
   origin text not null,
@@ -306,58 +311,58 @@ create table public.rewards (
   contents jsonb,
   constraint rewards_opened_has_contents check ((opened_at is null) = (contents is null))
 );
-create index rewards_unopened_idx on public.rewards (club_id) where opened_at is null;
+create index rewards_unopened_idx on craques.rewards (club_id) where opened_at is null;
 
-create table public.album_entries (
-  club_id uuid not null references public.clubs (id) on delete cascade,
-  player_id text not null references public.players (id),
+create table craques.album_entries (
+  club_id uuid not null references craques.clubs (id) on delete cascade,
+  player_id text not null references craques.players (id),
   first_at timestamptz not null default now(),
   total int not null default 1 check (total >= 1),
   duplicates int not null default 0 check (duplicates >= 0 and duplicates < total),
   primary key (club_id, player_id)
 );
 
-create table public.club_collections (
-  club_id uuid not null references public.clubs (id) on delete cascade,
-  collection_id text not null references public.collections (id),
+create table craques.club_collections (
+  club_id uuid not null references craques.clubs (id) on delete cascade,
+  collection_id text not null references craques.collections (id),
   claimed_at timestamptz not null default now(),
   primary key (club_id, collection_id)
 );
 
-create table public.club_achievements (
-  club_id uuid not null references public.clubs (id) on delete cascade,
-  achievement_id text not null references public.achievements (id),
+create table craques.club_achievements (
+  club_id uuid not null references craques.clubs (id) on delete cascade,
+  achievement_id text not null references craques.achievements (id),
   unlocked_at timestamptz not null default now(),
   claimed_at timestamptz,
   primary key (club_id, achievement_id)
 );
 
-create table public.training_sessions (
+create table craques.training_sessions (
   id uuid primary key default gen_random_uuid(),
-  club_id uuid not null references public.clubs (id) on delete cascade,
-  card_id uuid not null references public.player_cards (id) on delete cascade,
+  club_id uuid not null references craques.clubs (id) on delete cascade,
+  card_id uuid not null references craques.player_cards (id) on delete cascade,
   kind text not null check (kind in ('velocidade', 'finalizacao', 'passe', 'drible', 'defesa', 'fisico')),
   xp_gain int not null check (xp_gain between 1 and 500),
   started_at timestamptz not null default now(),
   completed_at timestamptz
 );
-create index training_sessions_club_idx on public.training_sessions (club_id);
+create index training_sessions_club_idx on craques.training_sessions (club_id);
 
-create table public.history_events (
+create table craques.history_events (
   id uuid primary key default gen_random_uuid(),
-  club_id uuid not null references public.clubs (id) on delete cascade,
+  club_id uuid not null references craques.clubs (id) on delete cascade,
   kind text not null check (kind in ('clube', 'compra', 'venda', 'pacote', 'partida', 'missao', 'conquista', 'evolucao', 'colecao', 'quiz')),
   text text not null,
   card_id uuid,
   player_id text,
   created_at timestamptz not null default now()
 );
-create index history_events_club_idx on public.history_events (club_id, created_at desc);
+create index history_events_club_idx on craques.history_events (club_id, created_at desc);
 
 -- ---------------------------------------------------------------------------
 -- Auditoria (toda operação sensível registra quem, o quê e quando)
 -- ---------------------------------------------------------------------------
-create table public.audit_log (
+create table craques.audit_log (
   id bigint generated always as identity primary key,
   actor uuid,
   club_id uuid,
@@ -365,13 +370,13 @@ create table public.audit_log (
   details jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
-create index audit_log_club_idx on public.audit_log (club_id, created_at desc);
+create index audit_log_club_idx on craques.audit_log (club_id, created_at desc);
 
 -- ---------------------------------------------------------------------------
 -- Quiz Escolar (Português, Matemática, Ciências — 9 e 10 anos)
 -- O gabarito (answer) fica SOMENTE aqui: a tabela não tem nenhuma política de leitura para o app.
 -- ---------------------------------------------------------------------------
-create table public.quiz_questions (
+create table craques.quiz_questions (
   id text primary key check (id ~ '^[a-z]{2}-[fmdx]-[0-9]{2,3}$'),
   subject text not null check (subject in ('portugues', 'matematica', 'ciencias')),
   level text not null check (level in ('facil', 'medio', 'dificil', 'desafio')),
@@ -382,23 +387,23 @@ create table public.quiz_questions (
   explanation text not null,
   active boolean not null default true
 );
-create index quiz_questions_level_subject_idx on public.quiz_questions (level, subject) where active;
+create index quiz_questions_level_subject_idx on craques.quiz_questions (level, subject) where active;
 
-create table public.quiz_attempts (
+create table craques.quiz_attempts (
   id uuid primary key default gen_random_uuid(),
-  club_id uuid not null references public.clubs (id) on delete cascade,
-  question_id text not null references public.quiz_questions (id),
+  club_id uuid not null references craques.clubs (id) on delete cascade,
+  question_id text not null references craques.quiz_questions (id),
   subject text not null,
   level text not null check (level in ('facil', 'medio', 'dificil', 'desafio')),
   day date not null,
   choice int check (choice between 0 and 3),
   correct boolean,
-  reward_player_id text references public.players (id),
+  reward_player_id text references craques.players (id),
   asked_at timestamptz not null default now(),
   answered_at timestamptz,
   constraint quiz_attempt_answered check ((answered_at is null) = (correct is null)),
   constraint quiz_reward_only_if_correct check (reward_player_id is null or correct)
 );
-create index quiz_attempts_club_day_idx on public.quiz_attempts (club_id, day);
+create index quiz_attempts_club_day_idx on craques.quiz_attempts (club_id, day);
 -- no máximo UMA pergunta em aberto por clube
-create unique index quiz_attempts_one_pending on public.quiz_attempts (club_id) where answered_at is null;
+create unique index quiz_attempts_one_pending on craques.quiz_attempts (club_id) where answered_at is null;

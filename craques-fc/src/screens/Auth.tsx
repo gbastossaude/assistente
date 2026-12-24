@@ -34,7 +34,7 @@ export function AuthScreen() {
         const { data, error } = await sb.auth.signUp({
           email,
           password,
-          options: { data: { role: 'guardian', consent_version: CONSENT_VERSION, guardian_declared_adult: true }, emailRedirectTo: window.location.origin },
+          options: { data: { app: 'craques-fc', role: 'guardian', consent_version: CONSENT_VERSION, guardian_declared_adult: true }, emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
         if (data.session) reboot();

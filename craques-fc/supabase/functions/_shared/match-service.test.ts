@@ -15,15 +15,15 @@ const q = async (sql: string, params: unknown[] = []) => (await pool.query(sql, 
 
 /** Mesmo contrato do adaptador supabase-js, com SQL direto (papel equivalente ao service_role). */
 const db: MatchDb = {
-  gameState: async (u) => (await q('select public.get_game_state_for($1) v', [u]))[0].v,
-  players: async () => (await q('select * from public.players order by id')).map(rowToPlayer),
-  opponentSnapshot: async (k) => (await q('select ai_snapshot from public.clubs where ai_key = $1 and is_ai', [k]))[0]?.ai_snapshot ?? null,
-  matchStart: async (u, k, mode, seed, input) => (await q('select public.match_start($1, $2, $3, $4, $5) v', [u, k, mode, seed, JSON.stringify(input)]))[0].v,
+  gameState: async (u) => (await q('select craques.get_game_state_for($1) v', [u]))[0].v,
+  players: async () => (await q('select * from craques.players order by id')).map(rowToPlayer),
+  opponentSnapshot: async (k) => (await q('select ai_snapshot from craques.clubs where ai_key = $1 and is_ai', [k]))[0]?.ai_snapshot ?? null,
+  matchStart: async (u, k, mode, seed, input) => (await q('select craques.match_start($1, $2, $3, $4, $5) v', [u, k, mode, seed, JSON.stringify(input)]))[0].v,
   match: async (id) => {
-    const r = (await q('select m.id, m.status, m.input, c.owner_id from public.matches m join public.clubs c on c.id = m.club_id where m.id = $1', [id]))[0];
+    const r = (await q('select m.id, m.status, m.input, c.owner_id from craques.matches m join craques.clubs c on c.id = m.club_id where m.id = $1', [id]))[0];
     return r ? { id: r.id, status: r.status, input: r.input, ownerId: r.owner_id } : null;
   },
-  finishMatch: async (u, id, result, decisions) => (await q('select public.finish_match($1, $2, $3, $4) v', [u, id, JSON.stringify(result), JSON.stringify(decisions)]))[0].v,
+  finishMatch: async (u, id, result, decisions) => (await q('select craques.finish_match($1, $2, $3, $4) v', [u, id, JSON.stringify(result), JSON.stringify(decisions)]))[0].v,
 };
 
 async function newClub(): Promise<string> {
@@ -34,7 +34,7 @@ async function newClub(): Promise<string> {
     await c.query('begin');
     await c.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: uid })]);
     await c.query('set local role authenticated');
-    await c.query(`select public.create_club('Bia', 'Bia FC', 'BIA', '#0a1530', '#d4a017', 'escudo', 'estrela', 'v1')`);
+    await c.query(`select craques.create_club('Bia', 'Bia FC', 'BIA', '#0a1530', '#d4a017', 'escudo', 'estrela', 'v1')`);
     await c.query('commit');
   } finally {
     c.release();

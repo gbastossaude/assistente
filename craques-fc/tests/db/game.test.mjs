@@ -52,7 +52,7 @@ async function asService(sql, params = []) {
 const admin = (sql, params = []) => pool.query(sql, params);
 const rpc = async (uid, fn, args = [], casts = []) => {
   const ph = args.map((_, i) => `$${i + 1}${casts[i] ? `::${casts[i]}` : ''}`).join(', ');
-  const r = await asUser(uid, `select public.${fn}(${ph}) as v`, args);
+  const r = await asUser(uid, `select craques.${fn}(${ph}) as v`, args);
   return r.rows[0].v;
 };
 const code = (re) => (e) => {
@@ -60,9 +60,10 @@ const code = (re) => (e) => {
   return true;
 };
 
-async function newUser() {
+/** Login criado pelo cadastro do jogo (app=craques-fc) ou por outro sistema do mesmo projeto. */
+async function newUser(app = 'craques-fc') {
   const uid = randomUUID();
-  await admin(`insert into auth.users (id, email) values ($1, $2)`, [uid, `${uid.slice(0, 8)}@teste.local`]);
+  await admin(`insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)`, [uid, `${uid.slice(0, 8)}@teste.local`, { app }]);
   return uid;
 }
 
@@ -71,7 +72,7 @@ async function newClub(uid) {
 }
 
 async function cheapestMarket(exclude = []) {
-  const r = await admin(`select id, market_value from public.players where category = 'atual' and not (id = any($1)) order by market_value, id limit 1`, [exclude]);
+  const r = await admin(`select id, market_value from craques.players where category = 'atual' and not (id = any($1)) order by market_value, id limit 1`, [exclude]);
   return r.rows[0];
 }
 
@@ -85,8 +86,8 @@ describe('criação do clube', () => {
     state = await newClub(uid);
   });
 
-  test('perfil é criado automaticamente pelo gatilho de auth.users', async () => {
-    const r = await admin('select count(*)::int n from public.profiles where id = $1', [uid]);
+  test('perfil do jogo é criado sob demanda (sem gatilho em auth.users)', async () => {
+    const r = await admin('select count(*)::int n from craques.profiles where id = $1', [uid]);
     assert.equal(r.rows[0].n, 1);
   });
 
@@ -112,7 +113,7 @@ describe('criação do clube', () => {
 
   test('sem login não cria clube', async () => {
     await assert.rejects(
-      asUser(null, `select public.create_club('Ana','Time Bom','TB','#000000','#ffffff','escudo','estrela','v1')`),
+      asUser(null, `select craques.create_club('Ana','Time Bom','TB','#000000','#ffffff','escudo','estrela','v1')`),
       code(/NAO_AUTENTICADO/),
     );
   });
@@ -155,7 +156,7 @@ describe('mercado e saldo', () => {
   });
 
   test('saldo nunca fica negativo', async () => {
-    const r = await admin(`select id from public.players where category = 'atual' order by market_value desc limit 1`);
+    const r = await admin(`select id from craques.players where category = 'atual' order by market_value desc limit 1`);
     await assert.rejects(rpc(uid, 'market_buy', [r.rows[0].id, randomUUID()]), code(/SALDO_INSUFICIENTE/));
     const s = await rpc(uid, 'get_game_state');
     assert.ok(s.wallet.balance >= 0);
@@ -165,7 +166,7 @@ describe('mercado e saldo', () => {
     const s = await rpc(uid, 'get_game_state');
     await assert.rejects(rpc(uid, 'market_sell', [s.lineup.starters[0], randomUUID()]), code(/CARTA_NA_ESCALACAO/));
     const benchCard = s.cards.find((c) => c.id === s.lineup.bench[0]);
-    const pl = (await admin('select market_value from public.players where id = $1', [benchCard.playerId])).rows[0];
+    const pl = (await admin('select market_value from craques.players where id = $1', [benchCard.playerId])).rows[0];
     const after = await rpc(uid, 'market_sell', [benchCard.id, randomUUID()]);
     assert.equal(after.wallet.balance, s.wallet.balance + sellPrice(pl.market_value, benchCard.level));
     assert.ok(!after.cards.some((c) => c.id === benchCard.id));
@@ -181,9 +182,9 @@ describe('mercado e saldo', () => {
 
   test('ledger fecha com o saldo e a sequência é contínua', async () => {
     const r = await admin(
-      `select w.balance, (select sum(amount) from public.transactions t where t.club_id = w.club_id) total,
-              (select array_agg(seq order by seq) from public.transactions t where t.club_id = w.club_id) seqs
-         from public.wallets w join public.clubs c on c.id = w.club_id where c.owner_id = $1`,
+      `select w.balance, (select sum(amount) from craques.transactions t where t.club_id = w.club_id) total,
+              (select array_agg(seq order by seq) from craques.transactions t where t.club_id = w.club_id) seqs
+         from craques.wallets w join craques.clubs c on c.id = w.club_id where c.owner_id = $1`,
       [uid],
     );
     const row = r.rows[0];
@@ -203,34 +204,34 @@ describe('segurança: o app não consegue mexer direto nas tabelas', () => {
   });
 
   test('não altera saldo pelo navegador', async () => {
-    await assert.rejects(asUser(uid, `update public.wallets set balance = 999999`), code(/permission denied/));
+    await assert.rejects(asUser(uid, `update craques.wallets set balance = 999999`), code(/permission denied/));
   });
 
   test('não cria cartas nem lançamentos direto', async () => {
-    await assert.rejects(asUser(uid, `insert into public.player_cards (club_id, player_id, origin) select id, 'lenda-01', 'pacote' from public.clubs limit 1`), code(/permission denied/));
-    await assert.rejects(asUser(uid, `insert into public.transactions (club_id, seq, amount, balance_after, kind, description) select id, 99, 1000, 1000, 'inicial', 'x' from public.clubs limit 1`), code(/permission denied/));
+    await assert.rejects(asUser(uid, `insert into craques.player_cards (club_id, player_id, origin) select id, 'lenda-01', 'pacote' from craques.clubs limit 1`), code(/permission denied/));
+    await assert.rejects(asUser(uid, `insert into craques.transactions (club_id, seq, amount, balance_after, kind, description) select id, 99, 1000, 1000, 'inicial', 'x' from craques.clubs limit 1`), code(/permission denied/));
   });
 
   test('só enxerga os próprios dados (RLS)', async () => {
-    const r = await asUser(uid, `select count(*)::int n from public.wallets`);
+    const r = await asUser(uid, `select count(*)::int n from craques.wallets`);
     assert.equal(r.rows[0].n, 1);
-    const cards = await asUser(uid, `select count(distinct club_id)::int n from public.player_cards`);
+    const cards = await asUser(uid, `select count(distinct club_id)::int n from craques.player_cards`);
     assert.equal(cards.rows[0].n, 1);
-    const clubs = await asUser(uid, `select count(*)::int n from public.clubs where not is_ai`);
+    const clubs = await asUser(uid, `select count(*)::int n from craques.clubs where not is_ai`);
     assert.equal(clubs.rows[0].n, 1);
   });
 
   test('não lê perfis (hash do PIN), auditoria nem o gabarito do quiz', async () => {
-    await assert.rejects(asUser(uid, `select * from public.profiles`), code(/permission denied/));
-    await assert.rejects(asUser(uid, `select * from public.audit_log`), code(/permission denied/));
-    await assert.rejects(asUser(uid, `select answer from public.quiz_questions`), code(/permission denied/));
+    await assert.rejects(asUser(uid, `select * from craques.profiles`), code(/permission denied/));
+    await assert.rejects(asUser(uid, `select * from craques.audit_log`), code(/permission denied/));
+    await assert.rejects(asUser(uid, `select answer from craques.quiz_questions`), code(/permission denied/));
   });
 
   test('anônimo não executa as funções do jogo', async () => {
     const c = await pool.connect();
     try {
       await c.query('begin; set local role anon');
-      await assert.rejects(c.query(`select public.get_game_state()`), code(/permission denied/));
+      await assert.rejects(c.query(`select craques.get_game_state()`), code(/permission denied/));
     } finally {
       await c.query('rollback');
       c.release();
@@ -243,9 +244,9 @@ describe('segurança: o app não consegue mexer direto nas tabelas', () => {
   });
 
   test('ledger é imutável mesmo para o dono do banco', async () => {
-    await assert.rejects(admin(`update public.transactions set amount = 999999`), code(/imutável|imutavel|não pode|nao pode/i));
-    await assert.rejects(admin(`delete from public.transactions`), code(/imutável|imutavel|não pode|nao pode/i));
-    await assert.rejects(admin(`update public.wallets set balance = balance + 1`), code(/ledger|lançamento|lancamento/i));
+    await assert.rejects(admin(`update craques.transactions set amount = 999999`), code(/imutável|imutavel|não pode|nao pode/i));
+    await assert.rejects(admin(`delete from craques.transactions`), code(/imutável|imutavel|não pode|nao pode/i));
+    await assert.rejects(admin(`update craques.wallets set balance = balance + 1`), code(/ledger|lançamento|lancamento/i));
   });
 });
 
@@ -292,7 +293,7 @@ describe('pacotes e repetidas', () => {
     const r = await rpc(uid, 'open_pack', [s.packs[0].id]);
     assert.equal(r.opened.players.length, 4);
     const ids = r.opened.players.map((p) => p.playerId);
-    const rar = await admin(`select rarity from public.players where id = any($1)`, [ids]);
+    const rar = await admin(`select rarity from craques.players where id = any($1)`, [ids]);
     assert.ok(rar.rows.some((x) => x.rarity !== 'comum'));
     assert.equal(r.state.packs.length, 0);
     for (const id of ids) assert.ok(r.state.album[id]);
@@ -316,9 +317,9 @@ describe('partidas (Edge Function → service_role)', () => {
     await newClub(uid);
   });
   const start = (opp = 'vila-feliz') =>
-    asService(`select public.match_start($1::uuid, $2, 'auto', 123, '{"seed":123}'::jsonb) v`, [uid, opp]).then((r) => r.rows[0].v);
+    asService(`select craques.match_start($1::uuid, $2, 'auto', 123, '{"seed":123}'::jsonb) v`, [uid, opp]).then((r) => r.rows[0].v);
   const finish = (id, hg, ag) =>
-    asService(`select public.finish_match($1::uuid, $2::uuid, $3::jsonb, '[]'::jsonb) v`, [
+    asService(`select craques.finish_match($1::uuid, $2::uuid, $3::jsonb, '[]'::jsonb) v`, [
       uid,
       id,
       JSON.stringify({ homeGoals: hg, awayGoals: ag, mvp: { name: 'Fulano' }, stats: {}, players: [], events: [{ minute: 10, type: 'gol', side: 'home', text: 'Gol!' }] }),
@@ -367,17 +368,17 @@ describe('Quiz Escolar', () => {
     await newClub(uid);
   });
   const next = (level, subject = null) => rpc(uid, 'quiz_next', [subject, level]);
-  const answerOf = async (questionId) => (await admin('select answer from public.quiz_questions where id = $1', [questionId])).rows[0].answer;
+  const answerOf = async (questionId) => (await admin('select answer from craques.quiz_questions where id = $1', [questionId])).rows[0].answer;
   const answer = (attempt, choice) => rpc(uid, 'quiz_answer', [attempt, choice], ['uuid', 'int']);
 
   test('banco do servidor tem as mesmas perguntas do app', async () => {
-    const r = await admin('select count(*)::int n from public.quiz_questions where active');
+    const r = await admin('select count(*)::int n from craques.quiz_questions where active');
     assert.equal(r.rows[0].n, QUIZ_QUESTIONS.length);
   });
 
   test('regras de nível do servidor = regras do app', async () => {
     for (const [lvl, rule] of Object.entries(QUIZ_RULES)) {
-      const r = (await admin('select * from public._quiz_rule($1)', [lvl])).rows[0];
+      const r = (await admin('select * from craques._quiz_rule($1)', [lvl])).rows[0];
       assert.deepEqual({ rarity: r.rarity, attempts: r.attempts, prizes: r.prizes, unlockFrom: r.unlock_from }, { rarity: rule.rarity, attempts: rule.attempts, prizes: rule.prizes, unlockFrom: rule.unlockFrom });
     }
   });
@@ -407,7 +408,7 @@ describe('Quiz Escolar', () => {
     const res = await answer(r.attempt_id, await answerOf(r.question.id));
     assert.equal(res.result.correct, true);
     assert.ok(res.result.reward);
-    const p = (await admin('select rarity from public.players where id = $1', [res.result.reward.playerId])).rows[0];
+    const p = (await admin('select rarity from craques.players where id = $1', [res.result.reward.playerId])).rows[0];
     assert.equal(p.rarity, 'comum');
     assert.ok(res.state.album[res.result.reward.playerId]);
     await assert.rejects(answer(r.attempt_id, 0), code(/QUIZ_INVALIDO/));
@@ -423,7 +424,7 @@ describe('Quiz Escolar', () => {
   test('com 2 acertos no fácil abre o médio, que dá jogador RARO', async () => {
     const r = await next('medio', 'ciencias');
     const res = await answer(r.attempt_id, await answerOf(r.question.id));
-    const p = (await admin('select rarity from public.players where id = $1', [res.result.reward.playerId])).rows[0];
+    const p = (await admin('select rarity from craques.players where id = $1', [res.result.reward.playerId])).rows[0];
     assert.equal(p.rarity, 'raro');
   });
 
@@ -455,15 +456,15 @@ describe('Quiz Escolar', () => {
 
 describe('catálogos do seed = app', () => {
   test('missões e conquistas', async () => {
-    const m = await admin('select id from public.missions order by id');
+    const m = await admin('select id from craques.missions order by id');
     assert.deepEqual(m.rows.map((r) => r.id), DAILY_MISSIONS.map((x) => x.id).sort());
-    const a = await admin('select id from public.achievements order by id');
+    const a = await admin('select id from craques.achievements order by id');
     assert.deepEqual(a.rows.map((r) => r.id), ACHIEVEMENTS.map((x) => x.id).sort());
   });
 
   test('preço de venda do servidor = app', async () => {
     for (const [v, l] of [[1000, 1], [5400, 3], [123456, 10], [700, 2]]) {
-      const r = await admin('select public._sell_price($1, $2) p', [v, l]);
+      const r = await admin('select craques._sell_price($1, $2) p', [v, l]);
       assert.equal(r.rows[0].p, sellPrice(v, l), `valor ${v} nível ${l}`);
     }
   });
@@ -478,14 +479,14 @@ describe('responsável (PIN e limite de uso)', () => {
   test('cria PIN com bcrypt e confere', async () => {
     const s = await rpc(uid, 'guardian_setup', ['4821', '2026-12-v1', 60], ['text', 'text', 'int']);
     assert.equal(s.hasPin, true);
-    const h = (await admin('select pin_hash from public.profiles where id = $1', [uid])).rows[0].pin_hash;
+    const h = (await admin('select pin_hash from craques.profiles where id = $1', [uid])).rows[0].pin_hash;
     assert.match(h, /^\$2[aby]\$/);
     assert.equal(await rpc(uid, 'guardian_verify_pin', ['4821']), true);
     assert.equal(await rpc(uid, 'guardian_verify_pin', ['0000']), false);
   });
 
   test('mudar limite exige PIN (e o erro conta para o bloqueio)', async () => {
-    const failed = async () => (await admin('select pin_failed_count n from public.profiles where id = $1', [uid])).rows[0].n;
+    const failed = async () => (await admin('select pin_failed_count n from craques.profiles where id = $1', [uid])).rows[0].n;
     const before = await failed();
     assert.equal(await rpc(uid, 'guardian_set_limit', ['1111', 300], ['text', 'int']), null);
     assert.equal(await rpc(uid, 'guardian_extend_today', ['1111', 30], ['text', 'int']), null);
@@ -514,11 +515,48 @@ describe('LGPD', () => {
     assert.equal(exp.jogo.club.name, 'Craques da Rua');
     assert.ok(exp.transacoes.length >= 1);
     await rpc(uid, 'delete_my_data');
-    for (const t of ['auth.users', 'public.profiles']) {
+    for (const t of ['auth.users', 'craques.profiles']) {
       const r = await admin(`select count(*)::int n from ${t} where id = $1`, [uid]);
       assert.equal(r.rows[0].n, 0, t);
     }
-    const c = await admin('select count(*)::int n from public.clubs where owner_id = $1', [uid]);
+    const c = await admin('select count(*)::int n from craques.clubs where owner_id = $1', [uid]);
     assert.equal(c.rows[0].n, 0);
+  });
+
+  test('login de outro sistema do projeto: apaga só os dados do jogo e mantém a conta', async () => {
+    const uid = await newUser('crm');
+    await newClub(uid);
+    await rpc(uid, 'delete_my_data');
+    assert.equal((await admin('select count(*)::int n from auth.users where id = $1', [uid])).rows[0].n, 1);
+    assert.equal((await admin('select count(*)::int n from public.perfis where id = $1', [uid])).rows[0].n, 1);
+    assert.equal((await admin('select count(*)::int n from craques.clubs where owner_id = $1', [uid])).rows[0].n, 0);
+  });
+});
+
+describe('convivência com outros sistemas no mesmo projeto', () => {
+  test('nada do jogo fica em public e o gatilho do vizinho continua lá', async () => {
+    const r = await admin(`select count(*)::int n from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                            where n.nspname = 'public' and p.proname <> 'ao_criar_usuario'`);
+    assert.equal(r.rows[0].n, 0);
+    const t = await admin(`select tgname, tgfoid::regproc::text f from pg_trigger where tgrelid = 'auth.users'::regclass and not tgisinternal`);
+    assert.deepEqual(t.rows, [{ tgname: 'on_auth_user_created', f: 'ao_criar_usuario' }]);
+  });
+
+  test('tabela public.transactions do vizinho intacta e ainda legível por ele', async () => {
+    const uid = await newUser('crm');
+    const r = await asUser(uid, 'select count(*)::int n from public.transactions');
+    assert.equal(r.rows[0].n, 1);
+  });
+
+  test('anônimo não enxerga o schema do jogo', async () => {
+    const c = await pool.connect();
+    try {
+      await c.query('begin');
+      await c.query('set local role anon');
+      await assert.rejects(c.query('select count(*) from craques.players'), code(/permission denied/));
+    } finally {
+      await c.query('rollback');
+      c.release();
+    }
   });
 });

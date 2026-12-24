@@ -38,6 +38,21 @@ export function shortNameOf(name: string): string {
   return s.slice(0, 4);
 }
 
+/** INSERT de várias linhas com um único ON CONFLICT por lote (seed compacto e idempotente). */
+function upsert(table: string, cols: string[], rows: string[][], conflict: string, extraSet: string[] = [], batch = 100): string[] {
+  const key = conflict.replace(/[()]/g, '').split(',').map((c) => c.trim());
+  const set = [...cols.filter((c) => !key.includes(c)).map((c) => `${c} = excluded.${c}`), ...extraSet].join(', ');
+  const out: string[] = [];
+  for (let i = 0; i < rows.length; i += batch) {
+    const values = rows
+      .slice(i, i + batch)
+      .map((r) => `(${r.join(', ')})`)
+      .join(',\n');
+    out.push(`insert into craques.${table} (${cols.join(', ')}) values\n${values}\non conflict ${conflict} do update set ${set};`);
+  }
+  return out;
+}
+
 export function buildSeedSql(): string {
   const catalog = demoCatalog();
   const out: string[] = [];
@@ -46,64 +61,75 @@ export function buildSeedSql(): string {
   out.push('begin;');
 
   out.push('\n-- Formações');
-  for (const f of FORMATIONS) {
-    out.push(
-      `insert into public.formations (id, name, slots, style) values (${q(f.id)}, ${q(f.name)}, ${j(f.slots)}, ${j(f.style)}) ` +
-        `on conflict (id) do update set name = excluded.name, slots = excluded.slots, style = excluded.style, active = true;`,
-    );
-  }
+  out.push(...upsert('formations', ['id', 'name', 'slots', 'style'], FORMATIONS.map((f) => [q(f.id), q(f.name), j(f.slots), j(f.style)]), '(id)', ['active = true']));
 
   out.push('\n-- Jogadores (catálogo demo)');
-  for (const p of catalog.players) {
-    const a = p.attributes;
-    out.push(
-      `insert into public.players (id, name, nationality, club, league, region, position, age, overall, potential, velocidade, finalizacao, passe, drible, defesa, fisico, rarity, market_value, category, source, look) values (` +
-        [p.id, p.name, p.nationality, p.club, p.league, p.region, p.position, p.age, p.overall, p.potential, a.velocidade, a.finalizacao, a.passe, a.drible, a.defesa, a.fisico, p.rarity, p.marketValue, p.category, p.source]
-          .map(q)
-          .join(', ') +
-        `, ${j(p.look)}) on conflict (id) do update set name = excluded.name, nationality = excluded.nationality, club = excluded.club, league = excluded.league, region = excluded.region, position = excluded.position, age = excluded.age, overall = excluded.overall, potential = excluded.potential, velocidade = excluded.velocidade, finalizacao = excluded.finalizacao, passe = excluded.passe, drible = excluded.drible, defesa = excluded.defesa, fisico = excluded.fisico, rarity = excluded.rarity, market_value = excluded.market_value, category = excluded.category, source = excluded.source, look = excluded.look, updated_at = now();`,
-    );
-  }
+  out.push(
+    ...upsert(
+      'players',
+      ['id', 'name', 'nationality', 'club', 'league', 'region', 'position', 'age', 'overall', 'potential', 'velocidade', 'finalizacao', 'passe', 'drible', 'defesa', 'fisico', 'rarity', 'market_value', 'category', 'source', 'look'],
+      catalog.players.map((p) => {
+        const a = p.attributes;
+        return [
+          ...[p.id, p.name, p.nationality, p.club, p.league, p.region, p.position, p.age, p.overall, p.potential, a.velocidade, a.finalizacao, a.passe, a.drible, a.defesa, a.fisico, p.rarity, p.marketValue, p.category, p.source].map(q),
+          j(p.look),
+        ];
+      }),
+      '(id)',
+      ['updated_at = now()'],
+    ),
+  );
 
   out.push('\n-- Missões diárias');
-  DAILY_MISSIONS.forEach((m, i) => {
-    out.push(
-      `insert into public.missions (id, title, metric, target, reward_coins, reward_pack, icon, sort) values (${q(m.id)}, ${q(m.title)}, ${q(m.metric)}, ${m.target}, ${m.reward.coins ?? 0}, ${q(m.reward.pack ?? null)}, ${q(m.icon)}, ${i}) ` +
-        `on conflict (id) do update set title = excluded.title, metric = excluded.metric, target = excluded.target, reward_coins = excluded.reward_coins, reward_pack = excluded.reward_pack, icon = excluded.icon, sort = excluded.sort, active = true;`,
-    );
-  });
+  out.push(
+    ...upsert(
+      'missions',
+      ['id', 'title', 'metric', 'target', 'reward_coins', 'reward_pack', 'icon', 'sort'],
+      DAILY_MISSIONS.map((m, i) => [q(m.id), q(m.title), q(m.metric), String(m.target), String(m.reward.coins ?? 0), q(m.reward.pack ?? null), q(m.icon), String(i)]),
+      '(id)',
+      ['active = true'],
+    ),
+  );
 
   out.push('\n-- Conquistas');
-  for (const a of ACHIEVEMENTS) {
-    out.push(
-      `insert into public.achievements (id, title, description, icon, reward_coins, reward_pack) values (${q(a.id)}, ${q(a.title)}, ${q(a.description)}, ${q(a.icon)}, ${a.reward.coins ?? 0}, ${q(a.reward.pack ?? null)}) ` +
-        `on conflict (id) do update set title = excluded.title, description = excluded.description, icon = excluded.icon, reward_coins = excluded.reward_coins, reward_pack = excluded.reward_pack;`,
-    );
-  }
+  out.push(
+    ...upsert(
+      'achievements',
+      ['id', 'title', 'description', 'icon', 'reward_coins', 'reward_pack'],
+      ACHIEVEMENTS.map((a) => [q(a.id), q(a.title), q(a.description), q(a.icon), String(a.reward.coins ?? 0), q(a.reward.pack ?? null)]),
+      '(id)',
+    ),
+  );
 
   out.push('\n-- Coleções do álbum');
-  for (const c of buildCollections(catalog)) {
-    out.push(
-      `insert into public.collections (id, title, player_ids, reward_coins, reward_pack) values (${q(c.id)}, ${q(c.title)}, ${arr(c.playerIds)}, ${c.reward.coins ?? 0}, ${q(c.reward.pack ?? null)}) ` +
-        `on conflict (id) do update set title = excluded.title, player_ids = excluded.player_ids, reward_coins = excluded.reward_coins, reward_pack = excluded.reward_pack;`,
-    );
-  }
+  out.push(
+    ...upsert(
+      'collections',
+      ['id', 'title', 'player_ids', 'reward_coins', 'reward_pack'],
+      buildCollections(catalog).map((c) => [q(c.id), q(c.title), arr(c.playerIds), String(c.reward.coins ?? 0), q(c.reward.pack ?? null)]),
+      '(id)',
+    ),
+  );
 
   out.push('\n-- Clubes adversários (IA) com o snapshot usado pelo motor de partidas');
-  for (const o of listOpponents(catalog)) {
-    const snap = opponentSnapshot(o, catalog);
-    out.push(
-      `insert into public.clubs (is_ai, ai_key, name, short_name, primary_color, secondary_color, formation_id, ai_difficulty, ai_overall, ai_kit, ai_strategy, ai_snapshot) values (true, ${q(o.id)}, ${q(o.name)}, ${q(shortNameOf(o.name))}, ${q(o.kit[0])}, ${q(o.kit[1])}, ${q(o.formationId)}, ${q(o.difficulty)}, ${o.overall}, ${arr(o.kit)}, ${q(o.strategy)}, ${j(snap)}) ` +
-        `on conflict (ai_key) do update set name = excluded.name, short_name = excluded.short_name, primary_color = excluded.primary_color, secondary_color = excluded.secondary_color, formation_id = excluded.formation_id, ai_difficulty = excluded.ai_difficulty, ai_overall = excluded.ai_overall, ai_kit = excluded.ai_kit, ai_strategy = excluded.ai_strategy, ai_snapshot = excluded.ai_snapshot;`,
-    );
-  }
-  if (DEMO_CLUBS.length !== listOpponents(catalog).length) throw new Error('adversários inconsistentes');
+  const opponents = listOpponents(catalog);
+  if (DEMO_CLUBS.length !== opponents.length) throw new Error('adversários inconsistentes');
+  out.push(
+    ...upsert(
+      'clubs',
+      ['is_ai', 'ai_key', 'name', 'short_name', 'primary_color', 'secondary_color', 'formation_id', 'ai_difficulty', 'ai_overall', 'ai_kit', 'ai_strategy', 'ai_snapshot'],
+      opponents.map((o) => ['true', q(o.id), q(o.name), q(shortNameOf(o.name)), q(o.kit[0]), q(o.kit[1]), q(o.formationId), q(o.difficulty), String(o.overall), arr(o.kit), q(o.strategy), j(opponentSnapshot(o, catalog))]),
+      '(ai_key)',
+      [],
+      16,
+    ),
+  );
 
   out.push('\n-- Escalação inicial da academia (mesma que o app calcula no modo local)');
   const cards: OwnedCard[] = STARTER_PLAYER_IDS.map((playerId) => ({ id: playerId, playerId, origin: 'inicial', acquiredAt: '', level: 1, xp: 0, pricePaid: 0 }));
   const lu = autoLineup('4-3-3', cards, catalog);
   const starter = { formationId: lu.formationId, starters: lu.starters, bench: lu.bench, captain: lu.captainId, penalty: lu.penaltyTakerId, freeKick: lu.freeKickTakerId, corner: lu.cornerTakerId };
-  out.push(`insert into public.game_config (key, value) values ('starter_lineup', ${j(starter)}) on conflict (key) do update set value = excluded.value;`);
+  out.push(...upsert('game_config', ['key', 'value'], [[q('starter_lineup'), j(starter)]], '(key)'));
 
   out.push('\n-- Competições (modos FICTÍCIOS na versão 1)');
   const comps: [string, string, string][] = [
@@ -114,17 +140,18 @@ export function buildSeedSql(): string {
     ['copa-mundial', 'Copa Mundial de Clubes Craques (fictícia)', 'mundial'],
     ['torneio-ferias', 'Torneio de Férias (especial)', 'especial'],
   ];
-  for (const [id, name, type] of comps) {
-    out.push(`insert into public.competitions (id, name, type) values (${q(id)}, ${q(name)}, ${q(type)}) on conflict (id) do update set name = excluded.name, type = excluded.type;`);
-  }
+  out.push(...upsert('competitions', ['id', 'name', 'type'], comps.map((c) => c.map(q)), '(id)'));
 
   out.push('\n-- Quiz Escolar (gabarito fica SOMENTE no servidor; a tabela não é legível pelo app)');
-  for (const qq of QUIZ_QUESTIONS) {
-    out.push(
-      `insert into public.quiz_questions (id, subject, level, topic, prompt, options, answer, explanation) values (${q(qq.id)}, ${q(qq.subject)}, ${q(qq.level)}, ${q(qq.topic)}, ${q(qq.prompt)}, ${j(qq.options)}, ${qq.answer}, ${q(qq.explanation)}) ` +
-        `on conflict (id) do update set subject = excluded.subject, level = excluded.level, topic = excluded.topic, prompt = excluded.prompt, options = excluded.options, answer = excluded.answer, explanation = excluded.explanation, active = true;`,
-    );
-  }
+  out.push(
+    ...upsert(
+      'quiz_questions',
+      ['id', 'subject', 'level', 'topic', 'prompt', 'options', 'answer', 'explanation'],
+      QUIZ_QUESTIONS.map((qq) => [q(qq.id), q(qq.subject), q(qq.level), q(qq.topic), q(qq.prompt), j(qq.options), String(qq.answer), q(qq.explanation)]),
+      '(id)',
+      ['active = true'],
+    ),
+  );
 
   out.push('\ncommit;\n');
   return out.join('\n');
