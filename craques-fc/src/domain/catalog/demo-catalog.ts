@@ -3,11 +3,11 @@
  *
  * Nenhum jogador, clube ou liga deste arquivo existe. Os nomes são combinações
  * aleatórias e os números são gerados de forma determinística (mesmo resultado
- * em qualquer aparelho e no servidor). Todos os registros saem com source = 'demo'
- * e o app mostra o selo "DEMO" nas cartas.
+ * em qualquer aparelho). Todos os registros saem com source = 'demo' e o app mostra o
+ * selo "DEMO" nas cartas.
  *
- * Para jogadores reais, conecte uma fonte LICENCIADA (ver provider.ts) ou importe
- * um CSV autorizado (ver csv-import.ts).
+ * Os jogadores reais (só os nomes, atributos estimados) ficam em real-catalog.ts.
+ * ATENÇÃO: não mude NATIONS nem a ordem de geração; isso muda os jogadores já salvos.
  */
 import { createRng, clamp, type Rng } from '../rng.ts';
 import { computeOverall } from '../positions.ts';

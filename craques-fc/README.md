@@ -5,10 +5,12 @@ time de cartas, gerenciamento de clube, álbum de figurinhas, mercado, evoluçã
 jogadores, partidas automáticas e interativas e um **Quiz Escolar** de Português,
 Matemática e Ciências.
 
-> **Dados de demonstração.** Todos os jogadores, clubes, ligas e valores são **fictícios**
-> e aparecem com o selo **DEMO** nas cartas. Não há fotos, escudos ou marcas reais. Os
-> avatares são ilustrações originais em SVG. A integração com uma API esportiva licenciada
-> está preparada, mas não está conectada (ver `src/domain/catalog/provider.ts`).
+> **Jogadores fictícios e reais.** Clubes, ligas e valores são **fictícios**. Os jogadores
+> inventados têm o selo **DEMO**. Há também **135 jogadores reais** (65 em atividade no grupo
+> "Estrelas do Mundo" e 70 em "Lendas Reais"), com o selo **REAL**: só o nome é real. O desenho
+> é uma ilustração original do jogo e o overall e os atributos são **estimativas** do CRAQUES FC,
+> não dados oficiais nem atualizados. Nenhum clube real é citado. Não há fotos, escudos ou
+> marcas reais (ver `src/domain/catalog/real-catalog.ts`).
 
 > **Sem dinheiro real.** Não existem compras, anúncios, chat ou apostas. Pacotes são ganhos
 > jogando (partidas, missões, conquistas e coleções) e as chances de cada pacote aparecem no app.

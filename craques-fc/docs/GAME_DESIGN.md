@@ -30,7 +30,7 @@ acertar 2 perguntas do quiz.
 
 **Conquistas:** 8, entre elas “Craque da escola”, por 20 acertos no quiz.
 
-**Coleções:** uma por clube fictício, mais a de Lendas.
+**Coleções:** uma por clube fictício, mais Lendas do Futebol (fictícias), Estrelas do Mundo e Lendas Reais (jogadores reais; prêmio de 10.000 moedas + Pacote Lendário cada).
 
 ## Pacotes (só ganhos jogando; chances visíveis no app)
 

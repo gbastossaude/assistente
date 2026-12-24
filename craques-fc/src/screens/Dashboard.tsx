@@ -182,7 +182,7 @@ export function Dashboard() {
           ))}
         </ul>
       </Panel>
-      <p className="text-center text-[11px] text-graphite-500">{ACHIEVEMENTS.length} conquistas para desbloquear · jogadores, clubes e ligas fictícios (demo)</p>
+      <p className="text-center text-[11px] text-graphite-500">{ACHIEVEMENTS.length} conquistas para desbloquear · clubes e ligas fictícios · jogadores reais com atributos estimados</p>
     </div>
   );
 }

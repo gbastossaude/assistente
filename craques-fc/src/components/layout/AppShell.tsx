@@ -33,7 +33,7 @@ export function AppShell() {
           </div>
         </div>
         <div className={`px-4 py-1 text-center text-[11px] font-semibold ${ledgerOk ? 'bg-navy-800 text-graphite-300' : 'bg-red-700 text-white'}`}>
-          {ledgerOk ? 'Progresso salvo neste aparelho · dados de jogadores fictícios' : '⚠️ Os registros de moedas deste aparelho foram alterados fora do jogo.'}
+          {ledgerOk ? 'Progresso salvo neste aparelho · jogadores fictícios e reais (atributos estimados)' : '⚠️ Os registros de moedas deste aparelho foram alterados fora do jogo.'}
         </div>
       </header>
 

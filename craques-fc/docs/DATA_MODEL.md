@@ -20,5 +20,11 @@ prefixo `craques-fc:v1:` (`src/services/storage.ts`).
 
 ## Catálogo
 
-O catálogo fica no código (`src/domain/catalog/`): 422 jogadores fictícios (atuais, históricos e
-academia), 32 adversários, 33 coleções, missões, conquistas, formações e 96 perguntas do quiz.
+O catálogo fica no código (`src/domain/catalog/`):
+* 422 jogadores fictícios (atuais, lendas e academia), selo DEMO, em `demo-catalog.ts`;
+* 135 jogadores reais, selo REAL, em `real-catalog.ts`: 65 em atividade ("Estrelas do Mundo",
+  à venda no mercado) e 70 lendas ("Lendas Reais", só em pacotes, quiz e álbum). Só o nome é
+  real; overall e atributos são estimativas, e a idade dos atuais é aproximada (2026 menos o
+  ano de nascimento). Os reais vêm depois dos fictícios, para não mudar a numeração do álbum;
+* 32 adversários, 35 coleções (inclui "Estrelas do Mundo" e "Lendas Reais"), missões,
+  conquistas, formações e 96 perguntas do quiz.

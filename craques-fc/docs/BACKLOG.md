@@ -19,7 +19,7 @@
 
 * ~~Publicar no Netlify~~ (feito: craques-fc.netlify.app). Falta: domínio próprio.
 * Restaurar um backup baixado em "Baixar meus dados" (hoje só dá para baixar).
-* Jogadores reais: nomes com ilustrações originais e atributos estimados (formato a confirmar).
+* ~~Jogadores reais~~ (feito: 135, só nomes, ilustrações do jogo e atributos estimados). Revisar a lista e os overalls de tempos em tempos.
 * Política de privacidade e termos, com revisão jurídica (inclusive sobre pacotes aleatórios).
 * Monitoramento de erros sem dados pessoais.
 

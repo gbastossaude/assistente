@@ -140,7 +140,7 @@ export default function Album() {
               </Panel>
             );
           })}
-          <p className="text-center text-[11px] text-graphite-500">Seleções agrupam jogadores fictícios por nacionalidade. Sem uso de marcas oficiais.</p>
+          <p className="text-center text-[11px] text-graphite-500">Seleções agrupam os jogadores por nacionalidade. Sem fotos, escudos ou marcas oficiais.</p>
         </div>
       )}
 

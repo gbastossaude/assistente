@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createRng } from '@/domain/rng.ts';
 import { RARITY_RANGES, rarityFromOverall } from '@/domain/rarity.ts';
 import { STARTER_PLAYER_IDS } from '@/domain/catalog/demo-catalog.ts';
+import { nationInfo } from '@/domain/catalog/real-catalog.ts';
+import { buildCollections } from '@/domain/progression.ts';
 import { parsePlayersCsv, CSV_HEADER } from '@/domain/catalog/csv-import.ts';
 import { postEntry, verifyLedger } from '@/domain/ledger.ts';
 import { PACKS, rollPack } from '@/domain/packs.ts';
@@ -47,11 +49,41 @@ describe('raridade e catálogo demo', () => {
     expect(RARITY_RANGES.lendario.max).toBe(99);
   });
 
-  it('catálogo fictício e claramente identificado como demonstração', () => {
-    expect(catalog.players.length).toBeGreaterThan(400);
-    expect(catalog.players.every((p) => p.source === 'demo')).toBe(true);
+  it('catálogo: fictícios marcados como demo e reais marcados como real', () => {
+    expect(catalog.players.length).toBeGreaterThan(500);
+    expect(catalog.players.every((p) => p.source === 'demo' || p.source === 'real')).toBe(true);
     expect(catalog.players.every((p) => p.rarity === rarityFromOverall(p.overall))).toBe(true);
     expect(new Set(catalog.players.map((p) => p.id)).size).toBe(catalog.players.length);
+  });
+
+  it('jogadores reais: sem clube real, overall estimado batendo com a tabela e ordem preservada', () => {
+    const real = catalog.players.filter((p) => p.source === 'real');
+    expect(real.length).toBeGreaterThanOrEqual(130);
+    // os fictícios vêm antes: a numeração do álbum e os jogadores salvos não mudam
+    const firstReal = catalog.players.findIndex((p) => p.source === 'real');
+    expect(catalog.players.slice(firstReal).every((p) => p.source === 'real')).toBe(true);
+    expect(catalog.players.slice(0, firstReal).every((p) => p.source === 'demo')).toBe(true);
+    for (const p of real) {
+      expect(['Estrelas do Mundo', 'Lendas Reais']).toContain(p.club);
+      expect(p.category === 'atual' ? p.club === 'Estrelas do Mundo' : p.category === 'historico').toBe(true);
+      expect(nationInfo(p.nationality)).toBeDefined();
+    }
+    expect(catalog.require('real-vinicius-jr').overall).toBe(91);
+    expect(catalog.require('lenda-real-pele').overall).toBe(97);
+    expect(catalog.require('lenda-real-pele').rarity).toBe('lendario');
+    // os jogadores atuais reais estão no mercado; as lendas não
+    expect(catalog.market.some((p) => p.id === 'real-kylian-mbappe')).toBe(true);
+    expect(catalog.market.some((p) => p.id === 'lenda-real-pele')).toBe(false);
+  });
+
+  it('coleções separadas para as estrelas reais e as lendas reais', () => {
+    const cols = buildCollections(catalog);
+    const stars = cols.find((c) => c.id === 'col-estrelas-do-mundo')!;
+    const realLegends = cols.find((c) => c.id === 'col-lendas-reais')!;
+    const fictional = cols.find((c) => c.id === 'col-lendas')!;
+    expect(stars.playerIds.every((id) => catalog.require(id).source === 'real')).toBe(true);
+    expect(realLegends.playerIds.every((id) => catalog.require(id).category === 'historico')).toBe(true);
+    expect(fictional.playerIds.every((id) => catalog.require(id).source === 'demo')).toBe(true);
   });
 
   it('elenco inicial: 18 jogadores com média perto de 65', () => {

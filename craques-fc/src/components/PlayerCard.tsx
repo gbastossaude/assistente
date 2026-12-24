@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { NATIONS } from '@/domain/catalog/demo-catalog.ts';
+import { nationInfo } from '@/domain/catalog/real-catalog.ts';
 import { RARITY_LABEL } from '@/domain/rarity.ts';
 import type { CatalogPlayer, Rarity } from '@/domain/types.ts';
 import { PlayerAvatar } from './PlayerAvatar.tsx';
@@ -28,11 +28,11 @@ export const RARITY_TEXT: Record<Rarity, string> = {
 const SHORT = { velocidade: 'VEL', finalizacao: 'FIN', passe: 'PAS', drible: 'DRI', defesa: 'DEF', fisico: 'FIS' } as const;
 
 export function flagOf(code: string): string {
-  return NATIONS[code]?.flag ?? '🏳️';
+  return nationInfo(code)?.flag ?? '🏳️';
 }
 
 export function nationName(code: string): string {
-  return NATIONS[code]?.name ?? code;
+  return nationInfo(code)?.name ?? code;
 }
 
 interface Props {
@@ -80,6 +80,11 @@ export function PlayerCard({ player, overall, level, size = 'md', badge, selecte
           </div>
           <div className="flex flex-col items-end gap-0.5">
             {player.source === 'demo' && size !== 'xs' && <span className="rounded bg-black/40 px-1 text-[8px] font-bold tracking-wider text-white/70">DEMO</span>}
+            {player.source === 'real' && size !== 'xs' && (
+              <span className="rounded bg-cyan-400/90 px-1 text-[8px] font-bold tracking-wider text-navy-950" title="Jogador real. Atributos estimados pelo jogo.">
+                REAL
+              </span>
+            )}
             {player.category === 'historico' && size !== 'xs' && <span className="rounded bg-gold-600/80 px-1 text-[8px] font-bold text-navy-950">LENDA</span>}
             {level && level > 1 ? <span className="rounded bg-pitch-500 px-1 text-[9px] font-bold">Nv{level}</span> : null}
           </div>

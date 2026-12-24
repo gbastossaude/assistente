@@ -3,6 +3,7 @@
  */
 import type { Catalog } from './catalog/index.ts';
 import { DEMO_CLUBS } from './catalog/demo-catalog.ts';
+import { REAL_LEGENDS_CLUB, REAL_STARS_CLUB } from './catalog/real-catalog.ts';
 import type { GameState, MissionMetric, PackType } from './types.ts';
 
 export interface Reward {
@@ -80,10 +81,14 @@ export function buildCollections(catalog: Catalog): CollectionDef[] {
     byClub.set(p.club, list);
   }
   for (const [club, ids] of byClub) {
-    out.push({ id: `col-${slug(club)}`, title: club, playerIds: ids, reward: clubNames.has(club) ? { coins: 2_000, pack: 'prata' } : { coins: 1_000 } });
+    const reward: Reward = club === REAL_STARS_CLUB ? { coins: 10_000, pack: 'lendario' } : clubNames.has(club) ? { coins: 2_000, pack: 'prata' } : { coins: 1_000 };
+    out.push({ id: `col-${slug(club)}`, title: club, playerIds: ids, reward });
   }
-  const legends = catalog.collectible.filter((p) => p.category === 'historico').map((p) => p.id);
+  const historic = catalog.collectible.filter((p) => p.category === 'historico');
+  const legends = historic.filter((p) => p.source !== 'real').map((p) => p.id);
   if (legends.length) out.push({ id: 'col-lendas', title: 'Lendas do Futebol', playerIds: legends, reward: { pack: 'lendario' } });
+  const realLegends = historic.filter((p) => p.source === 'real').map((p) => p.id);
+  if (realLegends.length) out.push({ id: 'col-lendas-reais', title: REAL_LEGENDS_CLUB, playerIds: realLegends, reward: { coins: 10_000, pack: 'lendario' } });
   return out;
 }
 

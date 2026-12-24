@@ -1,15 +1,16 @@
 /**
- * Tipos centrais do CRAQUES FC.
- * Este arquivo é compartilhado entre o app (React) e as Edge Functions (Deno):
- * apenas TypeScript puro, sem dependências externas.
+ * Tipos centrais do CRAQUES FC (TypeScript puro, sem dependências externas).
  */
 
 export type Position = 'GOL' | 'ZAG' | 'LD' | 'LE' | 'VOL' | 'MC' | 'MEI' | 'PD' | 'PE' | 'ATA';
 export type PositionGroup = 'GK' | 'DEF' | 'MID' | 'ATT';
 export type Rarity = 'comum' | 'raro' | 'epico' | 'lendario';
 export type PlayerCategory = 'atual' | 'historico' | 'academia';
-/** Procedência dos dados: demo (fictício, gerado), csv (importado), api (fonte licenciada). */
-export type DataSource = 'demo' | 'csv' | 'api';
+/**
+ * Procedência dos dados: demo (fictício, gerado), real (nome real, atributos estimados pelo
+ * jogo), csv (importado), api (fonte licenciada).
+ */
+export type DataSource = 'demo' | 'real' | 'csv' | 'api';
 export type Region = 'brasil' | 'america-do-sul' | 'europa' | 'outras';
 
 export interface Attributes {

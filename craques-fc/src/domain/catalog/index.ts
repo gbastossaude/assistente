@@ -1,7 +1,9 @@
 import { getDemoCatalog } from './demo-catalog.ts';
+import { getRealPlayers } from './real-catalog.ts';
 import type { CatalogPlayer } from '../types.ts';
 
 export * from './demo-catalog.ts';
+export * from './real-catalog.ts';
 export * from './csv-import.ts';
 export * from './provider.ts';
 
@@ -38,7 +40,11 @@ export class Catalog {
 }
 
 let demo: Catalog | null = null;
+/**
+ * Catálogo do jogo: fictícios + jogadores reais. Os reais vêm DEPOIS, para não mudar a
+ * numeração do álbum nem os jogadores já salvos.
+ */
 export function demoCatalog(): Catalog {
-  if (!demo) demo = new Catalog(getDemoCatalog());
+  if (!demo) demo = new Catalog([...getDemoCatalog(), ...getRealPlayers()]);
   return demo;
 }

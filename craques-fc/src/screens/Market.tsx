@@ -225,9 +225,11 @@ export default function Market() {
                 </p>
                 <p className="text-graphite-300">{open.club}</p>
                 <p>
-                  {open.age} anos · potencial {open.potential}
+                  {open.source === 'real' ? `~${open.age}` : open.age} anos · potencial {open.potential}
                 </p>
-                <p className="text-xs text-graphite-500">Jogador fictício (dados de demonstração)</p>
+                <p className="text-xs text-graphite-500">
+                  {open.source === 'real' ? 'Jogador real · ilustração do jogo · atributos estimados, não oficiais' : 'Jogador fictício (dados de demonstração)'}
+                </p>
               </div>
             </div>
             <AttributeBars attributes={open.attributes} />

@@ -53,7 +53,14 @@ export function CardDetailSheet({ cardId, onClose }: { cardId: string | null; on
                 <span className="text-graphite-300">Clube:</span> {player.club}
               </p>
               <p>
-                <span className="text-graphite-300">Idade:</span> {player.age} · <span className="text-graphite-300">Potencial:</span> {player.potential}
+                {player.category === 'historico' ? (
+                  <span className="text-graphite-300">Lenda do futebol</span>
+                ) : (
+                  <>
+                    <span className="text-graphite-300">Idade:</span> {player.source === 'real' ? `~${player.age}` : player.age}
+                  </>
+                )}{' '}
+                · <span className="text-graphite-300">Potencial:</span> {player.potential}
               </p>
               <p>
                 <span className="text-graphite-300">Origem:</span> {ORIGIN[card.origin]}
@@ -63,6 +70,11 @@ export function CardDetailSheet({ cardId, onClose }: { cardId: string | null; on
               </p>
             </div>
           </div>
+          {player.source === 'real' && (
+            <p className="rounded-2xl bg-cyan-400/10 p-3 text-xs text-cyan-100">
+              ⭐ Jogador real. O desenho é uma ilustração do jogo e o overall e os atributos são estimativas do CRAQUES FC, não dados oficiais nem atualizados.
+            </p>
+          )}
           <div className="rounded-2xl bg-black/25 p-3">
             <div className="mb-1 flex justify-between text-sm font-bold">
               <span>Nível {card.level}</span>
