@@ -70,7 +70,20 @@ quiz também está no aparelho.
   * contagem de uso diário.
 * **Exportação:** a Área do responsável oferece o botão “Exportar dados” (JSON completo).
 * **Exclusão:** “Apagar todos os dados” remove clube, cartas, ledger, partidas, quiz,
-  auditoria, perfil e **a conta de acesso**. Há teste que confere isso.
+  auditoria e perfil do jogo. A **conta de acesso** só é removida se foi criada pelo jogo
+  (`app = 'craques-fc'`). Um login de outro sistema do mesmo projeto nunca é apagado. Há testes
+  dos dois casos.
+* **Projeto compartilhado (situação atual):** o banco do jogo está no mesmo projeto Supabase do
+  CRM da Erbe, isolado no schema `craques`, mas com o **mesmo Auth**. Consequências:
+  * os e-mails dos responsáveis ficam na mesma base de usuários do CRM;
+  * os gatilhos da Erbe em `auth.users` criam, para cada conta do jogo, um perfil "pendente"
+    em `public.perfis` e categorias financeiras padrão. Ao apagar uma conta criada pelo jogo,
+    as próprias chaves estrangeiras da Erbe (`on delete cascade`) removem esse perfil e essas
+    categorias. Se alguém do CRM tiver vinculado clientes, leads ou contratos a essa conta, a
+    Erbe bloqueia a exclusão (`restrict`). Nesse caso o jogo mantém o login e registra
+    `lgpd_login_mantido` na auditoria;
+  * dados de crianças ficam no mesmo banco de uma corretora. Para produção, recomenda-se um
+    projeto Supabase dedicado ao jogo, ou pelo menos registrar essa decisão no relatório de impacto.
 * No modo demonstração, nada sai do aparelho.
 * **Pendente para produção:**
   * política de privacidade e termos escritos por um profissional;

@@ -11,7 +11,7 @@ Execução em 24/12/2026, em contêiner Linux:
 | Tipos (TypeScript estrito) | `npm run typecheck` | ✅ sem erros |
 | Cópia do domínio nas Edge Functions | `npm run check:edge` | ✅ em dia |
 | Unitários + componentes (Vitest) | `npm test` | ✅ **52/52** |
-| Funções SQL, RLS e segurança (Postgres real) | `npm run test:db` | ✅ **46/46** |
+| Funções SQL, RLS e segurança (Postgres real) | `npm run test:db` | ✅ **51/51** |
 | Edge Functions contra o banco (Deno) | `npm run test:db` (com Deno) | ✅ **2/2** |
 | Ponta a ponta no navegador (Playwright) | `npm run test:e2e` | ✅ **7/7** |
 | Build de produção + PWA | `npm run build` | ✅ service worker e manifesto gerados |
@@ -21,7 +21,7 @@ Execução em 24/12/2026, em contêiner Linux:
 **Cadastro e login**
 * Onboarding do responsável (PIN e consentimento) e fundação do clube.
 * Autosave ao recarregar.
-* Perfil criado pelo gatilho de `auth.users`.
+* Perfil do jogo criado sob demanda (sem gatilho em `auth.users`) e convivência com outro sistema no mesmo banco (gatilhos, tabelas e permissões do vizinho intactos).
 * Bloqueio sem login.
 
 **Compra, venda e saldo**
@@ -89,10 +89,13 @@ Execução em 24/12/2026, em contêiner Linux:
 
 ## Não testado / pendente
 
-* **Supabase real:** as migrations e funções foram testadas num PostgreSQL 16 com um stub
-  mínimo de `auth` (`tests/db/supabase-stub.sql`), não num projeto Supabase. Também não foi
-  testado o adaptador `supabase-js` das Edge Functions (`_shared/supabase-db.ts`). O
-  equivalente com SQL direto foi testado.
+* **Supabase real (projeto Erbe, schema `craques`):** migrations e seed aplicados e conferidos
+  por impressão digital (`scripts/seed-fingerprint.sql`): as 11 linhas batem com o banco local.
+  Também foi feito um teste de fumaça das RPCs dentro de uma transação sempre desfeita: criar
+  clube, comprar, bloquear a compra duplicada, vender, negar leitura do gabarito, negar alteração
+  direta do saldo, bloquear nível do quiz e premiar acerto. Depois foi conferido que nada ficou
+  gravado. Ainda não testados: as Edge Functions publicadas (não publicadas) e o adaptador
+  `supabase-js` (`_shared/supabase-db.ts`). O equivalente com SQL direto foi testado.
 * Publicação no Netlify (não realizada).
 * Navegadores além do Chromium (Safari/iOS e Firefox).
 * Balanceamento do motor: simulações de 300 partidas por adversário mostraram progressão

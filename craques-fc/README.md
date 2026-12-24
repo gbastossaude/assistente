@@ -53,38 +53,66 @@ Em seguida abra http://localhost:4173. No Chrome do celular, use “Instalar app
 
 ---
 
-## Modo online (Supabase): o que precisa ser fornecido
+## Modo online (Supabase)
 
-**O Supabase ainda não está conectado neste projeto.** A integração está pronta e testada
-contra um PostgreSQL local, mas nenhum projeto Supabase foi criado ou alterado. Para ativar:
+### Situação atual
 
-1. **Crie um projeto Supabase dedicado ao jogo.** Não reaproveite o banco de outro produto.
-2. Aplique as migrations e o seed, com a [Supabase CLI](https://supabase.com/docs/guides/cli):
-   ```bash
-   cd craques-fc
-   supabase link --project-ref <ref-do-projeto>
-   supabase db push
-   psql "<connection-string>" -f supabase/seed.sql
+O banco do jogo **foi instalado no projeto Supabase já existente "Erbe"** (ref
+`yhzdwghgnobhmfitdzfb`, região sa-east-1), a pedido do dono, sem criar um projeto novo.
+Tudo o que é do jogo fica **isolado no schema `craques`**:
+
+* migrations `0001`–`0003` aplicadas, com tabelas, RLS e funções (54) no schema `craques`;
+* seed com o catálogo demo aplicado: 422 jogadores, 32 adversários, 33 coleções, 96 perguntas
+  do quiz, missões, conquistas, formações e competições;
+* conferência por impressão digital (`scripts/seed-fingerprint.sql`): todas as tabelas e funções
+  batem com o banco de testes local;
+* nada do sistema da Erbe foi alterado: schemas `public`, `besmart` e `atendimento`, triggers
+  de `auth.users` e permissões continuam iguais. O jogo **não** cria trigger em `auth.users`.
+  O perfil do jogo é criado quando a criança monta o clube.
+
+**Ainda não feito:**
+
+1. **Edge Functions** `start-match` e `finish-match` (não publicadas). Sem elas as partidas
+   online não funcionam.
+2. **Expor o schema `craques`** na API, uma ação manual no painel: *Project Settings → Data API →
+   Exposed schemas* → adicionar `craques`. Sem isso o app e as Edge Functions não alcançam as RPCs.
+3. **URLs de redirecionamento** do Auth para o domínio do jogo, quando ele for publicado.
+4. Configurar o app (Netlify ou `.env.local`) **somente com as chaves públicas**:
    ```
-3. Publique as Edge Functions. Elas recalculam as partidas no servidor:
-   ```bash
-   npm run sync:edge
-   supabase functions deploy start-match
-   supabase functions deploy finish-match
-   ```
-   Opcional: `supabase secrets set ALLOWED_ORIGINS=https://seu-dominio` para restringir o CORS.
-4. Em **Authentication**, mantenha a confirmação de e-mail ligada. Quem cria a conta é o **responsável**.
-5. Configure o app (Netlify ou `.env.local`) **somente com as chaves públicas**:
-   ```
-   VITE_SUPABASE_URL=https://<ref>.supabase.co
-   VITE_SUPABASE_ANON_KEY=<anon/publishable key>
+   VITE_SUPABASE_URL=https://yhzdwghgnobhmfitdzfb.supabase.co
+   VITE_SUPABASE_ANON_KEY=<anon/publishable key do projeto>
    ```
    ⚠️ A chave `service_role` **nunca** vai para o app. Ela existe apenas nas Edge Functions,
    onde o Supabase a injeta automaticamente.
 
-Com essas variáveis definidas no build, o app passa para o modo online. A conta do
-responsável é exigida e **todas** as operações (compra, venda, pacotes, missões, quiz e
-partidas) são validadas no servidor.
+### Convivência com o sistema da Erbe (importante)
+
+O projeto compartilha o mesmo **Auth** com o CRM da Erbe. Os triggers da própria Erbe em
+`auth.users` (`trg_ao_criar_usuario` e `on_auth_user_created`) continuam ativos. Por isso, **cada
+conta criada no jogo também gera um perfil "pendente" no CRM** e as categorias financeiras
+padrão. Isso só muda se o dono autorizar ajustar esses triggers. O jogo não mexe neles.
+
+`delete_my_data` (LGPD) apaga os dados do jogo e só remove o login se ele tiver sido criado
+pelo jogo (`raw_user_meta_data.app = 'craques-fc'`). Um login do CRM nunca é apagado pelo jogo.
+
+### Para instalar em outro projeto (do zero)
+
+```bash
+cd craques-fc
+supabase link --project-ref <ref-do-projeto>
+supabase db push
+psql "<connection-string>" -f supabase/seed.sql
+npm run sync:edge
+supabase functions deploy start-match
+supabase functions deploy finish-match
+```
+Depois, exponha o schema `craques` (Data API) e, se quiser restringir o CORS, use
+`supabase secrets set ALLOWED_ORIGINS=https://seu-dominio`. Em **Authentication**, mantenha a
+confirmação de e-mail ligada. Quem cria a conta é o **responsável**.
+
+Com as variáveis definidas no build, o app passa para o modo online. A conta do responsável é
+exigida e **todas** as operações (compra, venda, pacotes, missões, quiz e partidas) são
+validadas no servidor.
 
 ### Publicação (Netlify)
 

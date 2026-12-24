@@ -15,6 +15,7 @@ import { ACHIEVEMENTS, DAILY_MISSIONS, buildCollections } from '../src/domain/pr
 import { listOpponents, opponentSnapshot } from '../src/domain/opponents.ts';
 import { QUIZ_QUESTIONS } from '../src/domain/quiz/bank.ts';
 import type { OwnedCard } from '../src/domain/types.ts';
+import type { TeamSnapshot } from '../src/domain/match/engine.ts';
 
 const q = (v: unknown): string => {
   if (v === null || v === undefined) return 'null';
@@ -36,6 +37,24 @@ export function shortNameOf(name: string): string {
   const initials = words.map((w) => w[0]).join('');
   const s = initials.length >= 3 ? initials : (words[0] ?? 'CLUBE').slice(0, 3);
   return s.slice(0, 4);
+}
+
+/**
+ * O snapshot do adversário repete dados de craques.players. Para o seed ficar pequeno,
+ * ele é montado no banco a partir dos ids (o teste de banco confere que é idêntico ao do app).
+ */
+const SNAP_FN = `create or replace function pg_temp.snap(p_ids text[]) returns jsonb language sql stable as $$
+  select coalesce(jsonb_agg(jsonb_build_object('cardId', 'opp-' || p.id, 'name', p.name, 'position', p.position, 'overall', p.overall,
+    'attributes', jsonb_build_object('velocidade', p.velocidade, 'finalizacao', p.finalizacao, 'passe', p.passe, 'drible', p.drible, 'defesa', p.defesa, 'fisico', p.fisico))
+    order by u.ord), '[]'::jsonb)
+  from unnest(p_ids) with ordinality u(id, ord) join craques.players p on p.id = u.id
+$$;`;
+
+function snapshotSql(s: TeamSnapshot): string {
+  const ids = (list: { cardId: string }[]) => arr(list.map((x) => x.cardId.replace(/^opp-/, '')));
+  const extra = Object.keys(s).filter((k) => !['name', 'formationId', 'strategy', 'chemistry', 'starters', 'bench'].includes(k));
+  if (extra.length) throw new Error(`snapshot com campos não suportados: ${extra.join(', ')}`);
+  return `jsonb_build_object('name', ${q(s.name)}, 'formationId', ${q(s.formationId)}, 'strategy', ${q(s.strategy)}, 'chemistry', ${s.chemistry}, 'starters', pg_temp.snap(${ids(s.starters)}), 'bench', pg_temp.snap(${ids(s.bench)}))`;
 }
 
 /** INSERT de várias linhas com um único ON CONFLICT por lote (seed compacto e idempotente). */
@@ -112,13 +131,14 @@ export function buildSeedSql(): string {
   );
 
   out.push('\n-- Clubes adversários (IA) com o snapshot usado pelo motor de partidas');
+  out.push(SNAP_FN);
   const opponents = listOpponents(catalog);
   if (DEMO_CLUBS.length !== opponents.length) throw new Error('adversários inconsistentes');
   out.push(
     ...upsert(
       'clubs',
       ['is_ai', 'ai_key', 'name', 'short_name', 'primary_color', 'secondary_color', 'formation_id', 'ai_difficulty', 'ai_overall', 'ai_kit', 'ai_strategy', 'ai_snapshot'],
-      opponents.map((o) => ['true', q(o.id), q(o.name), q(shortNameOf(o.name)), q(o.kit[0]), q(o.kit[1]), q(o.formationId), q(o.difficulty), String(o.overall), arr(o.kit), q(o.strategy), j(opponentSnapshot(o, catalog))]),
+      opponents.map((o) => ['true', q(o.id), q(o.name), q(shortNameOf(o.name)), q(o.kit[0]), q(o.kit[1]), q(o.formationId), q(o.difficulty), String(o.overall), arr(o.kit), q(o.strategy), snapshotSql(opponentSnapshot(o, catalog))]),
       '(ai_key)',
       [],
       16,

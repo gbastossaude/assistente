@@ -20,7 +20,7 @@
 
 ## Fase 2: conexão e publicação
 
-* Criar o projeto Supabase dedicado, aplicar migrations e seed, publicar as Edge Functions.
+* ~~Aplicar migrations e seed~~ (feito no projeto Erbe, schema `craques`). Falta: publicar as Edge Functions e expor o schema `craques` na Data API.
 * Publicar no Netlify (domínio próprio) e ajustar a CSP ao domínio do Supabase.
 * Política de privacidade e termos, com revisão jurídica (inclusive sobre pacotes aleatórios).
 * Monitoramento de erros sem dados pessoais.

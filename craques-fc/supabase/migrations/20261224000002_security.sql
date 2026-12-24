@@ -132,3 +132,8 @@ create policy owner_read on craques.match_events for select to authenticated
   using (exists (select 1 from craques.matches m where m.id = match_id and m.club_id = craques.my_club_id()));
 
 -- audit_log, game_config e quiz_questions (gabarito): sem acesso pelo app
+
+-- Edge Functions (service_role, só no servidor) leem o catálogo, adversários e partidas.
+-- Num schema próprio o Supabase não concede isso automaticamente como faz em public.
+grant select on all tables in schema craques to service_role;
+alter default privileges in schema craques grant select on tables to service_role;

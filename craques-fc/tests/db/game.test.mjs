@@ -12,6 +12,8 @@ import { QUIZ_RULES } from '../../src/domain/quiz/quiz.ts';
 import { sellPrice } from '../../src/domain/economy.ts';
 import { DAILY_MISSIONS, ACHIEVEMENTS } from '../../src/domain/progression.ts';
 import { QUIZ_QUESTIONS } from '../../src/domain/quiz/bank.ts';
+import { demoCatalog } from '../../src/domain/catalog/index.ts';
+import { listOpponents, opponentSnapshot } from '../../src/domain/opponents.ts';
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 4 });
 
@@ -455,6 +457,17 @@ describe('Quiz Escolar', () => {
 });
 
 describe('catálogos do seed = app', () => {
+  test('snapshot dos adversários montado no banco = o calculado pelo app', async () => {
+    const catalog = demoCatalog();
+    const opps = listOpponents(catalog);
+    const r = await admin('select ai_key, ai_snapshot from craques.clubs where is_ai order by ai_key');
+    assert.equal(r.rows.length, opps.length);
+    for (const o of opps) {
+      const row = r.rows.find((x) => x.ai_key === o.id);
+      assert.deepEqual(row.ai_snapshot, JSON.parse(JSON.stringify(opponentSnapshot(o, catalog))), o.id);
+    }
+  });
+
   test('missões e conquistas', async () => {
     const m = await admin('select id from craques.missions order by id');
     assert.deepEqual(m.rows.map((r) => r.id), DAILY_MISSIONS.map((x) => x.id).sort());

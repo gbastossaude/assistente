@@ -26,6 +26,11 @@ for f in tests/db/supabase-stub.sql supabase/migrations/*.sql supabase/seed.sql;
   PGOPTIONS='-c client_min_messages=warning' psql "$TEST_URL" -v ON_ERROR_STOP=1 -q -f "$f" >/dev/null
 done
 echo "migrations + seed aplicados"
+if [ -n "${FINGERPRINT_OUT:-}" ]; then
+  # impressão digital para comparar com o banco publicado (ver scripts/seed-fingerprint.sql)
+  psql "$TEST_URL" -At -F ' ' -f scripts/seed-fingerprint.sql > "$FINGERPRINT_OUT"
+  [ -n "${FINGERPRINT_ONLY:-}" ] && exit 0
+fi
 
 DENO_BIN="${DENO_BIN:-$(command -v deno || true)}"
 if [ -n "$DENO_BIN" ]; then

@@ -1,5 +1,10 @@
 # Modelo de dados (Supabase / Postgres)
 
+Todas as tabelas e funções ficam no schema **`craques`**, isolado de outros sistemas do mesmo
+projeto Supabase. O app usa `db: { schema: 'craques' }`, e o schema precisa constar em
+*Data API → Exposed schemas*. O jogo não cria gatilho em `auth.users`: o perfil é criado sob
+demanda (`create_club`).
+
 Migrations em `supabase/migrations/`:
 * `0001_schema`: tabelas, restrições e índices;
 * `0002_security`: RLS, privilégios, gatilhos de imutabilidade;
