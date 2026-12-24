@@ -50,5 +50,4 @@
 ## Fase 6: qualidade e alcance
 
 * Acessibilidade (leitor de tela, contraste e áudio da narração).
-* Modo offline completo no modo online (fila de ações com reconciliação no servidor).
 * Testes E2E também no Safari (iPhone) e no Firefox.
