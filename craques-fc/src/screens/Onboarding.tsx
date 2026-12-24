@@ -29,7 +29,7 @@ const SYMBOLS: { id: ClubIdentity['symbol']; label: string }[] = [
 const LIMITS = [0, 30, 60, 90, 120];
 
 export function Onboarding() {
-  const { guardian, run, mode } = useGame();
+  const { guardian, run } = useGame();
   const [step, setStep] = useState(0);
   const [hasGuardian, setHasGuardian] = useState(false);
   const [consent, setConsent] = useState(false);
@@ -130,7 +130,7 @@ export function Onboarding() {
                 <div className="space-y-1 rounded-2xl bg-black/30 p-3 text-xs text-graphite-300">
                   <p>• Pedimos apenas um <b>apelido</b> para a criança — nunca nome completo, foto, escola ou endereço.</p>
                   <p>• Não há chat, anúncios, rastreadores, contato com desconhecidos ou compras com dinheiro real.</p>
-                  <p>• {mode === 'local' ? 'No modo demonstração tudo fica salvo apenas neste aparelho.' : 'Os dados do jogo ficam no servidor, protegidos por regras de acesso por conta.'}</p>
+                  <p>• Tudo fica salvo apenas neste aparelho. Nada é enviado para a internet.</p>
                   <p>• Você pode exportar ou apagar todos os dados a qualquer momento na área do responsável.</p>
                   <p>• Termo versão {CONSENT_VERSION} (LGPD, art. 14 — tratamento de dados de crianças com consentimento do responsável).</p>
                 </div>

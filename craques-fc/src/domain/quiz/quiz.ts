@@ -9,9 +9,6 @@
  * - um nível abre depois de 2 acertos no nível anterior no mesmo dia;
  * - pedir outra pergunta sem responder conta como tentativa (não dá para "pular" a difícil);
  * - depois do limite de prêmios dá para continuar treinando, sem ganhar cartas.
- *
- * As mesmas regras estão em supabase/migrations (quiz_next / quiz_answer) — no modo online
- * o gabarito nunca chega ao aparelho.
  */
 import type { Catalog } from '../catalog/index.ts';
 import type { Rng } from '../rng.ts';

@@ -13,7 +13,7 @@ const NAV = [
 ];
 
 export function AppShell() {
-  const { state, mode, ledgerOk } = useReadyGame();
+  const { state, ledgerOk } = useReadyGame();
   const location = useLocation();
   return (
     <div className="stadium-bg flex min-h-dvh flex-col">
@@ -32,11 +32,9 @@ export function AppShell() {
             </NavLink>
           </div>
         </div>
-        {(mode === 'local' || !ledgerOk) && (
-          <div className={`px-4 py-1 text-center text-[11px] font-semibold ${ledgerOk ? 'bg-navy-800 text-graphite-300' : 'bg-red-700 text-white'}`}>
-            {ledgerOk ? 'Modo demonstração · progresso salvo neste aparelho · dados de jogadores fictícios' : '⚠️ Os registros de moedas deste aparelho foram alterados fora do jogo.'}
-          </div>
-        )}
+        <div className={`px-4 py-1 text-center text-[11px] font-semibold ${ledgerOk ? 'bg-navy-800 text-graphite-300' : 'bg-red-700 text-white'}`}>
+          {ledgerOk ? 'Progresso salvo neste aparelho · dados de jogadores fictícios' : '⚠️ Os registros de moedas deste aparelho foram alterados fora do jogo.'}
+        </div>
       </header>
 
       <motion.main key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className="mx-auto w-full max-w-2xl flex-1 px-4 pb-28 pt-4">

@@ -9,25 +9,23 @@
   * Partidas (automática e interativa), Missões e conquistas, Histórico;
   * **Quiz Escolar**, Área do responsável.
 * Catálogo demo de 422 jogadores fictícios, importador CSV e interface para API licenciada.
-* Supabase:
-  * schema, RLS e funções RPC transacionais;
-  * Edge Functions de partida;
-  * seed gerado do código.
+* Jogo 100% no aparelho (sem servidor), com PIN dos pais. O modo online com Supabase foi
+  construído e depois retirado a pedido do dono.
 * Testes:
-  * 52 unitários/componentes;
-  * 46 SQL e 2 das Edge Functions no Postgres;
+  * 51 unitários/componentes;
   * 7 E2E no navegador.
 
 ## Fase 2: conexão e publicação
 
-* ~~Aplicar migrations e seed~~ (feito no projeto Erbe, schema `craques`). ~~Publicar as Edge Functions~~ (feito). Falta: expor o schema `craques` na Data API (ação manual no painel) e jogar uma partida completa de verdade.
-* ~~Publicar no Netlify~~ (feito em modo local: craques-fc.netlify.app). Falta: domínio próprio e restaurar backup de dados no modo local.
+* ~~Publicar no Netlify~~ (feito: craques-fc.netlify.app). Falta: domínio próprio.
+* Restaurar um backup baixado em "Baixar meus dados" (hoje só dá para baixar).
+* Jogadores reais: nomes com ilustrações originais e atributos estimados (formato a confirmar).
 * Política de privacidade e termos, com revisão jurídica (inclusive sobre pacotes aleatórios).
 * Monitoramento de erros sem dados pessoais.
 
 ## Fase 3: campeonatos (fictícios)
 
-* Liga nacional com turno e returno, usando a tabela `standings` (já criada).
+* Liga nacional com turno e returno.
 * Copa nacional (mata-mata), Taça continental, Liga dos campeões e Copa mundial de clubes.
 * Calendário, troféus na sala de troféus e prêmios por fase.
 
@@ -53,4 +51,4 @@
 
 * Acessibilidade (leitor de tela, contraste e áudio da narração).
 * Modo offline completo no modo online (fila de ações com reconciliação no servidor).
-* Testes de carga das funções RPC. Testes E2E contra o Supabase real (staging).
+* Testes E2E também no Safari (iPhone) e no Firefox.

@@ -9,9 +9,9 @@ import { CONSENT_VERSION } from '@/services/config.ts';
 
 const LIMITS = [0, 30, 45, 60, 90, 120, 180];
 
-/** Área administrativa do responsável — protegida por PIN. */
+/** Área dos pais — protegida por PIN. */
 export default function Guardian() {
-  const { guardian, backend, mode, setState, signOut } = useGame();
+  const { guardian, backend, setState } = useGame();
   const toast = useToast();
   const [unlocked, setUnlocked] = useState(false);
   // PIN digitado na entrada fica só na memória desta tela (é exigido de novo pelo servidor para mudar limites)
@@ -190,7 +190,7 @@ export default function Guardian() {
       <Panel>
         <SectionTitle>📄 Dados pessoais (LGPD)</SectionTitle>
         <p className="mb-3 text-sm text-graphite-300">
-          {mode === 'local' ? 'Modo demonstração: todos os dados ficam apenas neste aparelho (armazenamento local do navegador).' : 'Modo online: dados guardados no servidor, acessíveis somente pela sua conta.'}
+          Todos os dados ficam apenas neste aparelho (armazenamento local do navegador). Nada é enviado para a internet.
         </p>
         <Button variant="navy" size="sm" onClick={exportData}>
           Baixar meus dados
@@ -221,12 +221,6 @@ export default function Guardian() {
           </Button>
         </div>
       </Panel>
-
-      {mode === 'cloud' && (
-        <Button variant="ghost" className="w-full" onClick={() => void signOut()}>
-          Sair da conta do responsável
-        </Button>
-      )}
     </div>
   );
 }

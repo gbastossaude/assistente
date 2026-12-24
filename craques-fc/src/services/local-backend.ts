@@ -1,10 +1,9 @@
 /**
- * MODO DEMONSTRAÇÃO — executa as regras no aparelho e salva no localStorage.
+ * Executa as regras do jogo no aparelho e salva no localStorage.
  *
  * Limitação conhecida e documentada: sem servidor, alguém com acesso às ferramentas do
  * navegador pode alterar os dados locais. Por isso o ledger é encadeado por hash e
- * conferido a cada carregamento (alterações são detectadas e sinalizadas). A proteção
- * real contra manipulação é o modo online (Supabase), onde TODAS as operações rodam no servidor.
+ * conferido a cada carregamento (alterações são detectadas e sinalizadas, não impedidas).
  */
 import { demoCatalog, type Catalog } from '@/domain/catalog/index.ts';
 import * as game from '@/domain/game.ts';
@@ -18,15 +17,8 @@ import type { QuizLevel, QuizQuestion, QuizSubject } from '@/domain/quiz/questio
 import type { CreateClubInput, FinishedMatch, GameBackend, QuizAnswered, QuizAsked, StartedMatch } from './backend.ts';
 import { clearAll, newId, randomSeed, readJson, removeKey, writeJson } from './storage.ts';
 
-/**
- * Banco do quiz (com gabarito) carregado sob demanda e SÓ no modo demonstração.
- * Quando o Supabase está configurado no build, a condição é constante e o Rollup remove
- * este import: o gabarito não vai para o navegador (fica só no servidor).
- */
+/** Banco do quiz (com gabarito), carregado sob demanda na primeira pergunta. */
 function loadQuizBank(): Promise<QuizQuestion[]> {
-  if (import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY) {
-    return Promise.reject(new GameError('ERRO_SERVIDOR', 'Quiz local indisponível no modo online.'));
-  }
   return import('@/domain/quiz/bank.ts').then((m) => m.QUIZ_QUESTIONS);
 }
 

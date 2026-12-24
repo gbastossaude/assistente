@@ -11,20 +11,15 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:db": "bash scripts/test-db.sh",
     "test:e2e": "playwright test --trace off",
     "icons": "node scripts/generate-icons.mjs",
-    "sync:edge": "node scripts/sync-edge-shared.mjs",
-    "seed:sql": "node --experimental-strip-types scripts/generate-seed-sql.ts",
-    "check:edge": "node scripts/sync-edge-shared.mjs --check",
-    "test:all": "npm run typecheck && npm run check:edge && npm test && npm run test:db && npm run test:e2e"
+    "test:all": "npm run typecheck && npm test && npm run test:e2e"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",
-    "@supabase/supabase-js": "^2.121.0",
     "framer-motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

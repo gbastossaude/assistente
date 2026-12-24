@@ -6,7 +6,7 @@ import { LEDGER_KIND_LABEL, verifyLedger } from '@/domain/ledger.ts';
 import type { LedgerKind } from '@/domain/types.ts';
 
 export default function Wallet() {
-  const { state, mode } = useReadyGame();
+  const { state } = useReadyGame();
   const [kind, setKind] = useState<LedgerKind | ''>('');
   const check = useMemo(() => verifyLedger(state.wallet), [state.wallet]);
   const entries = [...state.wallet.ledger].reverse().filter((e) => !kind || e.kind === kind);
@@ -29,7 +29,7 @@ export default function Wallet() {
           </div>
         </div>
         <p className={`mt-3 text-xs font-semibold ${check.ok ? 'text-pitch-400' : 'text-red-400'}`}>
-          {mode === 'cloud' ? '🔒 Livro-razão no servidor: cada lançamento é imutável e auditado.' : check.ok ? `🔒 Livro-razão íntegro: ${state.wallet.ledger.length} lançamentos conferidos.` : '⚠️ Registros alterados fora do jogo detectados.'}
+          {check.ok ? `🔒 Livro-razão íntegro: ${state.wallet.ledger.length} lançamentos conferidos.` : '⚠️ Registros alterados fora do jogo detectados.'}
         </p>
       </Panel>
       <label className="flex items-center gap-2 text-sm">

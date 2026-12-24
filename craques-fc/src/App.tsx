@@ -10,7 +10,6 @@ import { PlayTimeGuard } from '@/components/layout/PlayTimeGuard.tsx';
 import { Onboarding } from '@/screens/Onboarding.tsx';
 import { Dashboard } from '@/screens/Dashboard.tsx';
 
-const AuthScreen = lazy(() => import('@/screens/Auth.tsx').then((m) => ({ default: m.AuthScreen })));
 const Club = lazy(() => import('@/screens/Club.tsx'));
 const Squad = lazy(() => import('@/screens/Squad.tsx'));
 const LineupScreen = lazy(() => import('@/screens/Lineup.tsx'));
@@ -36,12 +35,6 @@ function Root() {
           Tentar de novo
         </button>
       </Splash>
-    );
-  if (status === 'needs-auth')
-    return (
-      <Suspense fallback={<Splash />}>
-        <AuthScreen />
-      </Suspense>
     );
   if (status === 'needs-club') return <Onboarding />;
   return (

@@ -1,5 +1,5 @@
 /**
- * Testes ponta a ponta (navegador real, celular Pixel 7) no build de produção, modo demonstração.
+ * Testes ponta a ponta (navegador real, celular Pixel 7) no build de produção (dados locais).
  *   npm run test:e2e
  */
 import { expect, test, type Page } from '@playwright/test';
@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
 test('cadastro: responsável cria PIN e a criança funda o clube com 20.000 moedas', async ({ page }) => {
   await onboarding(page);
   expect(await balance(page)).toBe(20000);
-  await expect(page.getByText(/Modo demonstração/)).toBeVisible();
+  await expect(page.getByText(/Progresso salvo neste aparelho/)).toBeVisible();
   // progresso salvo (autosave) após recarregar
   await page.reload();
   await expect(page.getByText('Técnico Gui')).toBeVisible();

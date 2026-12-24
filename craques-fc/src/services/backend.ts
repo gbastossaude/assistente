@@ -16,7 +16,7 @@ export interface FinishedMatch {
   state: GameState;
   result: MatchResult;
   coins: number;
-  /** true quando o servidor reexecutou a partida e confirmou o resultado */
+  /** sempre false: o resultado é calculado neste aparelho (campo mantido no histórico salvo) */
   validated: boolean;
 }
 
@@ -37,12 +37,11 @@ export interface CreateClubInput {
 }
 
 /**
- * Contrato único entre a interface e o "servidor" do jogo.
- * - LocalBackend: modo demonstração (regras executadas no aparelho, salvas no localStorage).
- * - SupabaseBackend: modo online (regras executadas no Postgres/Edge Functions).
+ * Contrato único entre a interface e as regras do jogo.
+ * LocalBackend: regras executadas no aparelho, salvas no localStorage.
  */
 export interface GameBackend {
-  readonly kind: 'local' | 'cloud';
+  readonly kind: 'local';
   readonly catalog: Catalog;
   load(): Promise<GameState | null>;
   createClub(input: CreateClubInput): Promise<GameState>;

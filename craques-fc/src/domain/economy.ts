@@ -1,8 +1,7 @@
 import type { MatchOutcome, PackType, Position, Rarity } from './types.ts';
 
 /**
- * Parâmetros da economia fictícia. As funções SQL do Supabase usam OS MESMOS números
- * (ver supabase/migrations/*_functions.sql) — há teste automatizado garantindo a paridade.
+ * Parâmetros da economia fictícia.
  */
 export const ECONOMY = {
   initialCoins: 20_000,

@@ -37,10 +37,8 @@ export default defineConfig({
       },
       workbox: {
         // Cache seguro: apenas os arquivos estáticos do próprio app (precache versionado).
-        // Chamadas ao Supabase (dados do jogador) NUNCA são cacheadas pelo service worker.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/functions\//, /^\/rest\//, /^\/auth\//],
         cleanupOutdatedCaches: true,
         runtimeCaching: [],
       },

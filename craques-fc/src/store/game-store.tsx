@@ -3,22 +3,19 @@
  * A interface nunca altera o GameState sozinha: chama o backend e exibe o estado devolvido.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Catalog } from '@/domain/catalog/index.ts';
 import { isGameError } from '@/domain/errors.ts';
 import type { GameState } from '@/domain/types.ts';
 import type { GameBackend } from '@/services/backend.ts';
 import { LocalBackend } from '@/services/local-backend.ts';
-import { CloudGuardian, LocalGuardian, type GuardianService } from '@/services/guardian.ts';
-import { isCloudConfigured } from '@/services/config.ts';
+import { LocalGuardian, type GuardianService } from '@/services/guardian.ts';
 import { useToast } from '@/components/ui/Toast.tsx';
 
-type Status = 'booting' | 'needs-auth' | 'needs-club' | 'ready' | 'error';
+type Status = 'booting' | 'needs-club' | 'ready' | 'error';
 
 interface GameContextValue {
   status: Status;
   bootError: string | null;
-  mode: 'local' | 'cloud';
   backend: GameBackend | null;
   guardian: GuardianService;
   catalog: Catalog | null;
@@ -29,39 +26,20 @@ interface GameContextValue {
   run: <T>(action: (b: GameBackend) => Promise<T>, opts?: { success?: string; pick?: (r: T) => GameState | null }) => Promise<T | undefined>;
   setState: (s: GameState | null) => void;
   reboot: () => void;
-  signOut: () => Promise<void>;
 }
 
 const GameContext = createContext<GameContextValue | null>(null);
 
 export function GameProvider({ children, backendOverride }: { children: ReactNode; backendOverride?: GameBackend }) {
   const toast = useToast();
-  const mode: 'local' | 'cloud' = backendOverride ? backendOverride.kind : isCloudConfigured ? 'cloud' : 'local';
-  // supabase-js só é carregado no modo online (bundle menor no modo demonstração)
-  const [sb, setSb] = useState<SupabaseClient | null>(null);
-  const guardian = useMemo<GuardianService>(() => (sb && mode === 'cloud' ? new CloudGuardian(sb) : new LocalGuardian()), [sb, mode]);
+  const guardian = useMemo<GuardianService>(() => new LocalGuardian(), []);
   const [status, setStatus] = useState<Status>('booting');
   const [bootError, setBootError] = useState<string | null>(null);
   const [backend, setBackend] = useState<GameBackend | null>(null);
   const [state, setState] = useState<GameState | null>(null);
   const [busy, setBusy] = useState(false);
   const [bootKey, setBootKey] = useState(0);
-  const [sessionUser, setSessionUser] = useState<string | null>(null);
   const busyRef = useRef(false);
-
-  // modo online: carrega o cliente Supabase e acompanha a sessão do responsável
-  useEffect(() => {
-    if (mode !== 'cloud' || backendOverride) return;
-    let unsub: (() => void) | undefined;
-    void import('@/services/supabase-client.ts').then(({ getSupabase }) => {
-      const client = getSupabase();
-      if (!client) return;
-      setSb(client);
-      const { data } = client.auth.onAuthStateChange((_e, s) => setSessionUser(s?.user.id ?? null));
-      unsub = () => data.subscription.unsubscribe();
-    });
-    return () => unsub?.();
-  }, [mode, backendOverride]);
 
   useEffect(() => {
     let cancelled = false;
@@ -69,18 +47,7 @@ export function GameProvider({ children, backendOverride }: { children: ReactNod
       setStatus('booting');
       setBootError(null);
       try {
-        let b: GameBackend;
-        if (backendOverride) b = backendOverride;
-        else if (mode === 'cloud') {
-          if (!sb) return; // aguardando o cliente carregar
-          const { data } = await sb.auth.getSession();
-          if (!data.session) {
-            if (!cancelled) setStatus('needs-auth');
-            return;
-          }
-          const { SupabaseBackend } = await import('@/services/supabase-backend.ts');
-          b = await SupabaseBackend.create(sb);
-        } else b = new LocalBackend();
+        const b: GameBackend = backendOverride ?? new LocalBackend();
         const loaded = await b.load();
         if (cancelled) return;
         setBackend(b);
@@ -96,7 +63,7 @@ export function GameProvider({ children, backendOverride }: { children: ReactNod
     return () => {
       cancelled = true;
     };
-  }, [backendOverride, mode, sb, bootKey, sessionUser]);
+  }, [backendOverride, bootKey]);
 
   const run = useCallback<GameContextValue['run']>(
     async (action, opts) => {
@@ -127,7 +94,6 @@ export function GameProvider({ children, backendOverride }: { children: ReactNod
   const value: GameContextValue = {
     status,
     bootError,
-    mode,
     backend,
     guardian,
     catalog: backend?.catalog ?? null,
@@ -140,11 +106,6 @@ export function GameProvider({ children, backendOverride }: { children: ReactNod
       setStatus(s ? 'ready' : 'needs-club');
     },
     reboot: () => setBootKey((k) => k + 1),
-    signOut: async () => {
-      if (sb) await sb.auth.signOut();
-      setState(null);
-      setBootKey((k) => k + 1);
-    },
   };
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;

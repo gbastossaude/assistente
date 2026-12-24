@@ -3,7 +3,6 @@ import { LocalBackend } from '@/services/local-backend.ts';
 import { LocalGuardian, minutesLeft } from '@/services/guardian.ts';
 import { readJson, writeJson } from '@/services/storage.ts';
 import { verifyLedger } from '@/domain/ledger.ts';
-import { gameErrorFromMessage } from '@/domain/errors.ts';
 import type { GameState } from '@/domain/types.ts';
 import { QUIZ_QUESTIONS } from '@/domain/quiz/bank.ts';
 import { IDENTITY, cheapest } from './helpers.ts';
@@ -74,7 +73,7 @@ describe('LocalBackend (modo demonstração)', () => {
   });
 });
 
-describe('Responsável (modo demonstração)', () => {
+describe('Responsável (PIN dos pais)', () => {
   it('PIN com hash, verificação e bloqueio após 5 erros', async () => {
     const g = new LocalGuardian();
     await g.setup({ pin: '4821', consentVersion: 'v1', dailyLimitMinutes: 60 });
@@ -101,13 +100,5 @@ describe('Responsável (modo demonstração)', () => {
     await g.setup({ pin: '1357', consentVersion: 'v1', dailyLimitMinutes: 60 });
     const s = await g.addUsage(100000);
     expect(s.usedTodaySeconds).toBe(120);
-  });
-});
-
-describe('erros vindos do servidor', () => {
-  it('converte "CODIGO: mensagem" e mantém detalhe do quiz', () => {
-    expect(gameErrorFromMessage('SALDO_INSUFICIENTE: moedas insuficientes').code).toBe('SALDO_INSUFICIENTE');
-    expect(gameErrorFromMessage('QUIZ_BLOQUEADO: Acerte mais 2').message).toBe('Acerte mais 2');
-    expect(gameErrorFromMessage('qualquer coisa').code).toBe('ERRO_SERVIDOR');
   });
 });

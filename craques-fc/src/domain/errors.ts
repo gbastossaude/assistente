@@ -68,13 +68,3 @@ export class GameError extends Error {
 export function isGameError(e: unknown): e is GameError {
   return e instanceof GameError || (typeof e === 'object' && e !== null && (e as { name?: string }).name === 'GameError');
 }
-
-/** Converte mensagem de erro vinda do Postgres ("SALDO_INSUFICIENTE: ...") em GameError. */
-export function gameErrorFromMessage(message: string): GameError {
-  const idx = message.indexOf(':');
-  const code = (idx >= 0 ? message.slice(0, idx) : message).trim() as GameErrorCode;
-  const detail = idx >= 0 ? message.slice(idx + 1).trim() : '';
-  // mensagens do quiz vindas do servidor trazem detalhes úteis (ex.: quantos acertos faltam)
-  if (code in ERROR_MESSAGES) return new GameError(code, code.startsWith('QUIZ_') && detail ? detail : undefined);
-  return new GameError('ERRO_SERVIDOR', message);
-}

@@ -1,11 +1,9 @@
 /**
- * Controles do responsável: PIN da área administrativa, consentimento e limite diário de uso.
- * - Local: PIN guardado como hash PBKDF2 (WebCrypto) com sal aleatório — nunca em texto puro.
- * - Online: PIN com hash bcrypt (pgcrypto) no Postgres; tentativas limitadas no servidor.
+ * Controles do responsável: PIN da área dos pais, consentimento e limite diário de uso.
+ * Tudo fica salvo neste aparelho. O PIN é guardado como hash PBKDF2 (WebCrypto) com sal
+ * aleatório, nunca em texto puro. Depois de 5 erros, novas tentativas esperam 5 minutos.
  */
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { missionDay } from '@/domain/progression.ts';
-import { gameErrorFromMessage } from '@/domain/errors.ts';
 import { readJson, writeJson } from './storage.ts';
 
 export interface GuardianSettings {
@@ -171,44 +169,6 @@ export class LocalGuardian implements GuardianService {
     d.usage.seconds += Math.max(0, Math.min(120, Math.round(seconds)));
     this.write(d);
     return this.view(d);
-  }
-}
-
-export class CloudGuardian implements GuardianService {
-  private readonly sb: SupabaseClient;
-  constructor(sb: SupabaseClient) {
-    this.sb = sb;
-  }
-  private async rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
-    const { data, error } = await this.sb.rpc(fn, args);
-    if (error) {
-      const ge = gameErrorFromMessage(error.message);
-      throw new Error(ge.code === 'ERRO_SERVIDOR' ? error.message : ge.message);
-    }
-    return data as T;
-  }
-  get() {
-    return this.rpc<GuardianSettings>('guardian_get_settings');
-  }
-  async setup(input: { pin: string; consentVersion: string; dailyLimitMinutes: number }) {
-    assertPin(input.pin);
-    await this.rpc('guardian_setup', { p_pin: input.pin, p_consent_version: input.consentVersion, p_daily_limit: input.dailyLimitMinutes });
-  }
-  verifyPin(pin: string) {
-    return this.rpc<boolean>('guardian_verify_pin', { p_pin: pin });
-  }
-  changePin(oldPin: string, newPin: string) {
-    assertPin(newPin);
-    return this.rpc<boolean>('guardian_change_pin', { p_old_pin: oldPin, p_new_pin: newPin });
-  }
-  async setDailyLimit(pin: string, minutes: number) {
-    return (await this.rpc<GuardianSettings | null>('guardian_set_limit', { p_pin: pin, p_minutes: minutes })) !== null;
-  }
-  async extendToday(pin: string, minutes: number) {
-    return (await this.rpc<GuardianSettings | null>('guardian_extend_today', { p_pin: pin, p_minutes: minutes })) !== null;
-  }
-  addUsage(seconds: number) {
-    return this.rpc<GuardianSettings>('guardian_add_usage', { p_seconds: Math.round(seconds) });
   }
 }
 

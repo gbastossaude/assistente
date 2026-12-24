@@ -3,8 +3,8 @@
  *
  * Nenhuma API real está conectada nesta versão. Para conectar:
  * 1. Contrate uma fonte com licença de uso de nomes/dados de atletas (e, se houver, imagens).
- * 2. Implemente `LicensedPlayerProvider` no servidor (Edge Function `sync-players`),
- *    guardando a chave da API como secret do Supabase — NUNCA no frontend.
+ * 2. Implemente `LicensedPlayerProvider` em um servidor próprio, guardando a chave da API
+ *    como segredo do servidor — NUNCA no frontend.
  * 3. O mapeamento abaixo converte o formato da fonte para o catálogo do jogo,
  *    recalculando overall/raridade/valor pelas regras do CRAQUES FC.
  */
