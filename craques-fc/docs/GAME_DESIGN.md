@@ -57,20 +57,22 @@ acertar 2 perguntas do quiz.
 
 ## Quiz Escolar (Português, Matemática e Ciências, 9 e 10 anos)
 
-* 96 perguntas, 8 por matéria e nível, baseadas na BNCC do 4º e 5º ano.
+* 480 perguntas, 40 por matéria e nível, baseadas na BNCC do 4º e 5º ano.
 * Cada pergunta traz uma explicação curta, mostrada depois da resposta.
 * **Cada acerto vale um jogador**, e quanto mais difícil, mais raro:
 
-| Nível | Carta | Perguntas/dia | Prêmios/dia | Abre com |
-|---|---|---|---|---|
-| Fácil | Comum | 10 | 4 | — |
-| Médio | Raro | 8 | 3 | 2 acertos no Fácil (no dia) |
-| Difícil | Épico | 6 | 2 | 2 acertos no Médio |
-| Desafio | Lendário | 3 | 1 | 2 acertos no Difícil |
+| Nível | Carta | Prêmios/dia |
+|---|---|---|
+| Fácil | Comum | 4 |
+| Médio | Raro | 3 |
+| Difícil | Épico | 2 |
+| Desafio | Lendário | 1 |
 
-* Por que há limites: o quiz deve continuar **educativo**, sem virar uma fábrica de cartas.
-  Os níveis em sequência também evitam que a criança “chute” direto no Desafio.
-* Pular uma pergunta conta como erro. Depois do limite de prêmios dá para continuar treinando.
+* **Liberado a qualquer momento:** todos os níveis ficam abertos desde o começo e as perguntas
+  não acabam. Só o número de jogadores ganhos por dia é limitado, para o quiz continuar
+  **educativo** sem virar uma fábrica de cartas; depois disso dá para treinar à vontade.
+* O quiz continua contando no tempo de jogo definido pelo responsável.
+* Pular uma pergunta conta como erro.
 * Se a criança já tem o jogador ou o elenco está cheio, a carta vai para as **repetidas** do
   álbum. Repetidas podem ser trocadas por moedas ou por XP.
 * **Para adicionar perguntas:** edite `src/domain/quiz/bank.ts` e rode `npm run seed:sql`.

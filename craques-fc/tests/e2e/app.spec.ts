@@ -68,10 +68,10 @@ test('pacote de boas-vindas: abre com animação e as cartas vão para o álbum'
   await expect(page.getByText(/4\s*\/\s*\d+|figurinhas/).first()).toBeVisible();
 });
 
-test('quiz escolar: acerto no Fácil dá um jogador e libera o Médio com 2 acertos', async ({ page }) => {
+test('quiz escolar: acerto dá um jogador e todos os níveis ficam abertos', async ({ page }) => {
   await onboarding(page);
   await page.goto('/quiz');
-  await expect(page.getByTestId('quiz-start-medio')).toBeDisabled();
+  for (const lvl of ['medio', 'dificil', 'desafio']) await expect(page.getByTestId(`quiz-start-${lvl}`)).toBeEnabled();
   for (let i = 0; i < 2; i++) {
     await page.getByTestId('quiz-start-facil').click();
     const prompt = (await page.getByTestId('quiz-prompt').textContent())!.trim();

@@ -96,14 +96,12 @@ describe('regras do quiz', () => {
     expect(r.state.cards.length).toBe(s.cards.length);
   });
 
-  it('níveis abrem com 2 acertos no anterior', () => {
-    let s = newGame();
-    expect(code(() => ask(s, 'medio'))).toBe('QUIZ_BLOQUEADO');
-    s = answerRight(s, 'facil').state;
-    expect(code(() => ask(s, 'medio'))).toBe('QUIZ_BLOQUEADO');
-    s = answerRight(s, 'facil').state;
-    expect(code(() => ask(s, 'medio'))).toBeNull();
-    expect(quizLevelStatus(quizOf(s, makeCtx().now)).find((x) => x.level === 'medio')!.unlocked).toBe(true);
+  it('todos os níveis ficam abertos desde o começo', () => {
+    const s = newGame();
+    for (const lvl of ['facil', 'medio', 'dificil', 'desafio'] as const) expect(code(() => ask(s, lvl))).toBeNull();
+    const r = answerRight(s, 'desafio');
+    expect(r.result.reward).not.toBeNull();
+    expect(catalog.get(r.result.reward!.playerId)!.rarity).toBe('lendario');
   });
 
   it('não responde duas vezes; pular conta como erro', () => {
@@ -117,7 +115,7 @@ describe('regras do quiz', () => {
     expect(c.state.quiz!.totalAnswered).toBe(2);
   });
 
-  it('limite diário de prêmios e de perguntas; renova no dia seguinte', () => {
+  it('perguntas ilimitadas; limite diário só de prêmios, renovado no dia seguinte', () => {
     let s = newGame();
     for (let i = 0; i < QUIZ_RULES.facil.prizes; i++) s = answerRight(s, 'facil').state;
     const extra = answerRight(s, 'facil');
@@ -125,13 +123,15 @@ describe('regras do quiz', () => {
     expect(extra.result.reward).toBeNull();
     expect(extra.result.prizeLimitReached).toBe(true);
     s = extra.state;
-    while (s.quiz!.levels.facil.attempts < QUIZ_RULES.facil.attempts) {
+    for (let i = 0; i < 60; i++) {
       const q = ask(s, 'facil');
       s = reply(q.state, q.attemptId, 0).state;
     }
-    expect(code(() => ask(s, 'facil'))).toBe('QUIZ_LIMITE');
+    expect(code(() => ask(s, 'facil'))).toBeNull();
+    expect(quizLevelStatus(quizOf(s, makeCtx().now)).find((x) => x.level === 'facil')!.prizesLeft).toBe(0);
     const tomorrow = makeCtx(new Date('2026-12-25T15:00:00Z'));
-    expect(code(() => ask(s, 'facil', tomorrow))).toBeNull();
+    const next = answerRight(s, 'facil', tomorrow);
+    expect(next.result.reward).not.toBeNull();
   });
 
   it('conquista "Craque da escola" com 20 acertos', () => {

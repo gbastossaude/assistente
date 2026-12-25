@@ -67,12 +67,12 @@ foram retiradas junto com o modo online.
 * Conquistas.
 
 **Quiz Escolar**
-* Estrutura do banco: 96 perguntas, ids únicos, 4 alternativas distintas.
+* Estrutura do banco: 480 perguntas, ids únicos, 4 alternativas distintas.
 * Respostas de Matemática recalculadas.
 * Raridade por nível (Comum, Raro, Épico, Lendário).
-* Desbloqueio com 2 acertos.
+* Todos os níveis abertos desde o começo.
 * Resposta única; pular conta como erro.
-* Limites diários de prêmios e perguntas; renovação no dia seguinte.
+* Perguntas ilimitadas; limite diário só de prêmios, renovado no dia seguinte.
 * Repetidas; missão; conquista.
 
 **Responsável**

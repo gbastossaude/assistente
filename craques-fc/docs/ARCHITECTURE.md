@@ -19,7 +19,7 @@ como um app e também sem internet.
   mesmo código roda no app e nos testes.
 * **Contrato único `GameBackend`** (`src/services/backend.ts`). As telas só falam com ele;
   um servidor poderia voltar a ser ligado no futuro sem mudar as telas.
-* **Erros com código estável** (`SALDO_INSUFICIENTE`, `QUIZ_BLOQUEADO`…) e mensagens amigáveis.
+* **Erros com código estável** (`SALDO_INSUFICIENTE`, `QUIZ_INVALIDO`…) e mensagens amigáveis.
 * **Responsável** (`src/services/guardian.ts`): PIN da área dos pais, consentimento e limite
   diário de uso, salvos no aparelho.
 

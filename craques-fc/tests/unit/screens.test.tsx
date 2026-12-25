@@ -41,7 +41,7 @@ describe('tela do Quiz', () => {
     const user = userEvent.setup();
     await setup('/quiz', <Quiz />);
     expect(await screen.findByText('Quiz Escolar')).toBeInTheDocument();
-    expect(screen.getByTestId('quiz-start-medio')).toBeDisabled();
+    expect(screen.getByTestId('quiz-start-desafio')).toBeEnabled();
     await user.click(screen.getByTestId('quiz-start-facil'));
     const prompt = await screen.findByTestId('quiz-prompt');
     const q = QUIZ_QUESTIONS.find((x) => x.prompt === prompt.textContent)!;

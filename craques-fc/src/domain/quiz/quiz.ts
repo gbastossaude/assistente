@@ -18,24 +18,19 @@ import type { QuizLevel, QuizQuestion, QuizSubject } from './questions.ts';
 
 export interface QuizLevelRule {
   rarity: Rarity;
-  /** tentativas por dia */
-  attempts: number;
-  /** cartas ganhas por dia */
+  /** cartas ganhas por dia (as perguntas são ilimitadas e todos os níveis ficam sempre abertos) */
   prizes: number;
-  /** nível que precisa ter `unlockCorrect` acertos hoje para abrir este */
-  unlockFrom: QuizLevel | null;
 }
 
 export const QUIZ_LEVELS: QuizLevel[] = ['facil', 'medio', 'dificil', 'desafio'];
 export const QUIZ_SUBJECTS: QuizSubject[] = ['portugues', 'matematica', 'ciencias'];
-export const QUIZ_UNLOCK_CORRECT = 2;
 export const QUIZ_RECENT_LIMIT = 150;
 
 export const QUIZ_RULES: Record<QuizLevel, QuizLevelRule> = {
-  facil: { rarity: 'comum', attempts: 10, prizes: 4, unlockFrom: null },
-  medio: { rarity: 'raro', attempts: 8, prizes: 3, unlockFrom: 'facil' },
-  dificil: { rarity: 'epico', attempts: 6, prizes: 2, unlockFrom: 'medio' },
-  desafio: { rarity: 'lendario', attempts: 3, prizes: 1, unlockFrom: 'dificil' },
+  facil: { rarity: 'comum', prizes: 4 },
+  medio: { rarity: 'raro', prizes: 3 },
+  dificil: { rarity: 'epico', prizes: 2 },
+  desafio: { rarity: 'lendario', prizes: 1 },
 };
 
 const zero = (): QuizLevelDay => ({ attempts: 0, correct: 0, prizes: 0 });
@@ -56,10 +51,6 @@ export interface QuizLevelStatus {
   level: QuizLevel;
   rule: QuizLevelRule;
   today: QuizLevelDay;
-  unlocked: boolean;
-  /** quantos acertos faltam no nível anterior para abrir este */
-  needsToUnlock: number;
-  attemptsLeft: number;
   prizesLeft: number;
 }
 
@@ -67,15 +58,10 @@ export function quizLevelStatus(q: QuizState): QuizLevelStatus[] {
   return QUIZ_LEVELS.map((level) => {
     const rule = QUIZ_RULES[level];
     const today = q.levels[level];
-    const prev = rule.unlockFrom ? q.levels[rule.unlockFrom].correct : QUIZ_UNLOCK_CORRECT;
-    const needsToUnlock = Math.max(0, QUIZ_UNLOCK_CORRECT - prev);
     return {
       level,
       rule,
       today,
-      unlocked: needsToUnlock === 0,
-      needsToUnlock,
-      attemptsLeft: Math.max(0, rule.attempts - today.attempts),
       prizesLeft: Math.max(0, rule.prizes - today.prizes),
     };
   });

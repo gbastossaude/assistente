@@ -17,7 +17,7 @@ import { RARITY_LABEL } from './rarity.ts';
 import type { MatchResult, TeamSnapshot } from './match/engine.ts';
 import { getOpponent } from './opponents.ts';
 import { PENALTY_RULES, emptyPenaltyState, penaltyTeam, playKick, shootoutStatus, type PenaltyKick, type PenaltySession, type PenaltyState, type ShootoutStatus } from './penalty.ts';
-import { QUIZ_RULES, QUIZ_RECENT_LIMIT, getQuestion, pickQuestion, pickRewardPlayer, quizLevelStatus, quizOf } from './quiz/quiz.ts';
+import { QUIZ_RULES, QUIZ_RECENT_LIMIT, getQuestion, pickQuestion, pickRewardPlayer, quizOf } from './quiz/quiz.ts';
 import { QUIZ_LEVEL_LABEL, QUIZ_SUBJECT_LABEL, toPrompt, type QuizLevel, type QuizPrompt, type QuizQuestion, type QuizSubject } from './quiz/questions.ts';
 import type {
   ClubIdentity,
@@ -450,9 +450,6 @@ export function quizNext(s: GameState, subject: QuizSubject | null, level: QuizL
   if (!QUIZ_RULES[level]) throw new GameError('VALOR_INVALIDO', 'Nível inválido.');
   if (subject !== null && !QUIZ_SUBJECT_LABEL[subject]) throw new GameError('VALOR_INVALIDO', 'Matéria inválida.');
   const quiz = quizOf(s, ctx.now);
-  const status = quizLevelStatus(quiz).find((x) => x.level === level)!;
-  if (!status.unlocked) throw new GameError('QUIZ_BLOQUEADO', `Acerte mais ${status.needsToUnlock} pergunta(s) do nível ${QUIZ_LEVEL_LABEL[QUIZ_RULES[level].unlockFrom!]} hoje para abrir este nível.`);
-  if (status.attemptsLeft <= 0) throw new GameError('QUIZ_LIMITE', `As perguntas do nível ${QUIZ_LEVEL_LABEL[level]} acabaram por hoje. Volte amanhã!`);
   const q = pickQuestion(subject, level, quiz.recent, rng, bank);
   const attemptId = ctx.newId();
   const levels = { ...quiz.levels, [level]: { ...quiz.levels[level], attempts: quiz.levels[level].attempts + 1 } };

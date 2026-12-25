@@ -5,7 +5,7 @@ import { PageHeader, Panel, SectionTitle } from '@/components/ui/Panel.tsx';
 import { Button } from '@/components/ui/Button.tsx';
 import { PlayerCard, RarityTag } from '@/components/PlayerCard.tsx';
 import type { QuizAnswerResult } from '@/domain/game.ts';
-import { QUIZ_LEVELS, QUIZ_RULES, QUIZ_SUBJECTS, QUIZ_UNLOCK_CORRECT, quizLevelStatus, quizOf } from '@/domain/quiz/quiz.ts';
+import { QUIZ_LEVELS, QUIZ_RULES, QUIZ_SUBJECTS, quizLevelStatus, quizOf } from '@/domain/quiz/quiz.ts';
 import { QUIZ_LEVEL_LABEL, QUIZ_SUBJECT_ICON, QUIZ_SUBJECT_LABEL, type QuizLevel, type QuizPrompt, type QuizSubject } from '@/domain/quiz/questions.ts';
 
 const LEVEL_STYLE: Record<QuizLevel, string> = {
@@ -49,7 +49,6 @@ export default function Quiz() {
   if (round) {
     const res = round.result;
     const reward = res?.reward ? catalog.get(res.reward.playerId) : undefined;
-    const status = levels.find((l) => l.level === round.level)!;
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
@@ -120,8 +119,8 @@ export default function Quiz() {
                 <Button variant="navy" onClick={() => setRound(null)}>
                   Escolher nível
                 </Button>
-                <Button variant="green" disabled={busy || !status.unlocked || status.attemptsLeft <= 0} onClick={() => void ask(round.level)}>
-                  {status.attemptsLeft > 0 ? 'Próxima ›' : 'Acabou por hoje'}
+                <Button variant="green" disabled={busy} onClick={() => void ask(round.level)}>
+                  Próxima ›
                 </Button>
               </div>
             </motion.div>
@@ -156,7 +155,7 @@ export default function Quiz() {
         {QUIZ_LEVELS.map((lvl) => {
           const st = levels.find((l) => l.level === lvl)!;
           return (
-            <div key={lvl} className={`rounded-3xl border bg-gradient-to-br p-4 ${LEVEL_STYLE[lvl]} ${st.unlocked ? '' : 'opacity-60'}`}>
+            <div key={lvl} className={`rounded-3xl border bg-gradient-to-br p-4 ${LEVEL_STYLE[lvl]}`}>
               <div className="flex items-center gap-3">
                 <div className="flex-1">
                   <p className="font-display text-2xl font-extrabold uppercase leading-none">
@@ -166,13 +165,11 @@ export default function Quiz() {
                     <span>Prêmio:</span> <RarityTag rarity={QUIZ_RULES[lvl].rarity} />
                   </div>
                   <p className="mt-1 text-xs text-graphite-300">
-                    {st.unlocked
-                      ? `Hoje: ${st.today.correct} acerto(s) · ${st.prizesLeft} jogador(es) para ganhar · ${st.attemptsLeft} pergunta(s) restante(s)`
-                      : `🔒 Acerte ${st.needsToUnlock} pergunta(s) do nível ${QUIZ_LEVEL_LABEL[QUIZ_RULES[lvl].unlockFrom!]} hoje para abrir`}
+                    {`Hoje: ${st.today.correct} acerto(s) · ${st.prizesLeft > 0 ? `${st.prizesLeft} jogador(es) para ganhar` : 'prêmios de hoje já ganhos, siga treinando'}`}
                   </p>
                 </div>
-                <Button size="sm" disabled={busy || !st.unlocked || st.attemptsLeft <= 0} onClick={() => void ask(lvl)} data-testid={`quiz-start-${lvl}`}>
-                  {st.attemptsLeft <= 0 ? 'Amanhã' : 'Jogar'}
+                <Button size="sm" disabled={busy} onClick={() => void ask(lvl)} data-testid={`quiz-start-${lvl}`}>
+                  Jogar
                 </Button>
               </div>
             </div>
@@ -184,9 +181,9 @@ export default function Quiz() {
         <SectionTitle>Como funciona</SectionTitle>
         <ul className="list-disc space-y-1 pl-5 text-sm text-graphite-300">
           <li>Cada acerto vale um jogador: Fácil → Comum, Médio → Raro, Difícil → Épico, Desafio → Lendário.</li>
-          <li>O próximo nível abre com {QUIZ_UNLOCK_CORRECT} acertos no nível anterior, no mesmo dia.</li>
+          <li>Todos os níveis ficam abertos e as perguntas não acabam: jogue quando quiser.</li>
           <li>Errou? Sem problema: veja a explicação e tente outra pergunta.</li>
-          <li>Há um limite diário de prêmios. Depois dele, dá para continuar treinando.</li>
+          <li>Há um limite diário de jogadores ganhos por nível. Depois dele, dá para continuar treinando à vontade.</li>
           <li>Pular uma pergunta conta como erro.</li>
         </ul>
         <p className="mt-3 text-xs text-graphite-400">
