@@ -83,6 +83,16 @@ describe('Responsável (PIN dos pais)', () => {
     await expect(g.verifyPin('4821')).rejects.toThrow(/Aguarde/);
   });
 
+  it('quiz sempre liberado por padrão; mudar exige o PIN', async () => {
+    const g = new LocalGuardian();
+    await g.setup({ pin: '1357', consentVersion: 'v1', dailyLimitMinutes: 60 });
+    expect((await g.get()).quizAlwaysOpen).toBe(true);
+    expect(await g.setQuizAlwaysOpen('0000', false)).toBe(false);
+    expect((await g.get()).quizAlwaysOpen).toBe(true);
+    expect(await g.setQuizAlwaysOpen('1357', false)).toBe(true);
+    expect((await g.get()).quizAlwaysOpen).toBe(false);
+  });
+
   it('mudar limite e liberar tempo exigem o PIN', async () => {
     const g = new LocalGuardian();
     await g.setup({ pin: '1357', consentVersion: 'v1', dailyLimitMinutes: 60 });

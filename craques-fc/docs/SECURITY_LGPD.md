@@ -12,7 +12,8 @@ pela internet. Tudo fica no armazenamento local do navegador (`localStorage`).
   * o PIN é guardado como hash PBKDF2 com sal aleatório, nunca em texto puro;
   * bloqueio de 5 minutos após 5 erros;
   * mudar o limite diário, liberar mais tempo, trocar o PIN e apagar os dados exigem o PIN.
-* **Limite diário de uso**, opcional, com tela de “Hora do intervalo”. Só um adulto, com o
+* **Limite diário de uso**, opcional, com tela de “Hora do intervalo” (o quiz fica fora do limite, a
+  não ser que o responsável desligue “Quiz sempre liberado”). Só um adulto, com o
   PIN, libera mais tempo.
 * **Não existe:** chat, contato com outras pessoas, perfis públicos, anúncios, compras com
   dinheiro real ou apostas.

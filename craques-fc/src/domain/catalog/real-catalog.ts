@@ -62,7 +62,7 @@ export const EXTRA_NATIONS: Record<string, { name: string; flag: string; region:
   ROU: { name: 'Romênia', flag: '🇷🇴', region: 'europa' },
   RUS: { name: 'Rússia', flag: '🇷🇺', region: 'europa' },
   IRL: { name: 'Irlanda', flag: '🇮🇪', region: 'europa' },
-  NIR: { name: 'Irlanda do Norte', flag: '🏴', region: 'europa' },
+  NIR: { name: 'Irlanda do Norte', flag: '🇬🇧', region: 'europa' },
   SCO: { name: 'Escócia', flag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿', region: 'europa' },
   WAL: { name: 'País de Gales', flag: '🏴󠁧󠁢󠁷󠁬󠁳󠁿', region: 'europa' },
   CRC: { name: 'Costa Rica', flag: '🇨🇷', region: 'outras' },

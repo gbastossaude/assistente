@@ -7,7 +7,7 @@ prefixo `craques-fc:v1:` (`src/services/storage.ts`).
 |---|---|
 | `state` | `GameState` completo (`src/domain/types.ts`): clube, cartas, escalação, carteira e ledger, álbum, missões, conquistas, coleções, partidas, quiz e histórico |
 | `pending-match` | partida em andamento (seed, times e modo). Uma partida abandonada vira W.O. ao começar outra |
-| `guardian` | hash e sal do PIN, tentativas erradas, consentimento (versão e data), limite diário e uso do dia |
+| `guardian` | hash e sal do PIN, tentativas erradas, consentimento (versão e data), limite diário, uso do dia e `quizAlwaysOpen` |
 
 ## Regras de consistência
 

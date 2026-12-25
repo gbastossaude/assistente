@@ -123,6 +123,28 @@ export default function Guardian() {
                 </button>
               ))}
             </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.quizAlwaysOpen}
+              onClick={async () => {
+                const open = !settings.quizAlwaysOpen;
+                if (!(await guardian.setQuizAlwaysOpen(sessionPin, open))) {
+                  setUnlocked(false);
+                  toast.show({ kind: 'error', text: 'PIN alterado ou incorreto. Digite o PIN de novo.' });
+                  return;
+                }
+                await reload();
+                toast.show({ kind: 'success', text: open ? 'Quiz sempre liberado.' : 'O quiz agora conta no tempo de jogo.' });
+              }}
+              className="mt-3 flex w-full items-center gap-3 rounded-2xl bg-white/5 p-3 text-left"
+            >
+              <span className="flex-1">
+                <span className="block text-sm font-semibold">🧠 Quiz sempre liberado</span>
+                <span className="block text-xs text-graphite-300">Não gasta o tempo de jogo e continua aberto quando ele acaba.</span>
+              </span>
+              <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${settings.quizAlwaysOpen ? 'bg-pitch-400 text-navy-950' : 'bg-white/10'}`}>{settings.quizAlwaysOpen ? 'Ligado' : 'Desligado'}</span>
+            </button>
             {settings.dailyLimitMinutes > 0 && (
               <Button
                 size="sm"

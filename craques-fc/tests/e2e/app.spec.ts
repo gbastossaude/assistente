@@ -83,6 +83,35 @@ test('quiz escolar: acerto dá um jogador e todos os níveis ficam abertos', asy
   await expect(page.getByTestId('quiz-start-medio')).toBeEnabled();
 });
 
+test('tempo esgotado: bloqueia o jogo, mas o quiz continua liberado', async ({ page }) => {
+  await onboarding(page);
+  await page.evaluate(() => {
+    const k = 'craques-fc:v1:guardian';
+    const g = JSON.parse(localStorage.getItem(k)!);
+    g.dailyLimitMinutes = 30;
+    g.usage.seconds = 99_999;
+    localStorage.setItem(k, JSON.stringify(g));
+  });
+  await page.goto('/mercado');
+  const lock = page.getByRole('dialog', { name: 'Tempo de jogo esgotado' });
+  await expect(lock).toBeVisible();
+  await page.getByRole('button', { name: /Jogar o Quiz/ }).click();
+  await expect(lock).toBeHidden();
+  await page.getByTestId('quiz-start-desafio').click();
+  await expect(page.getByTestId('quiz-prompt')).toBeVisible();
+  // fora do quiz, o bloqueio volta
+  await page.goto('/partidas');
+  await expect(lock).toBeVisible();
+  // o responsável pode desligar: aí o quiz também para
+  await page.evaluate(() => {
+    const k = 'craques-fc:v1:guardian';
+    localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)!), quizAlwaysOpen: false }));
+  });
+  await page.goto('/quiz');
+  await expect(lock).toBeVisible();
+  await expect(page.getByRole('button', { name: /Jogar o Quiz/ })).toHaveCount(0);
+});
+
 test('partida automática: termina, mostra placar e paga o prêmio', async ({ page }) => {
   await onboarding(page);
   await page.goto('/partidas');

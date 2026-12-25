@@ -78,7 +78,7 @@ export const NATIONS: Record<string, { name: string; flag: string; pool: keyof t
   POR: { name: 'Portugal', flag: '🇵🇹', pool: 'pt', region: 'europa' },
   FRA: { name: 'França', flag: '🇫🇷', pool: 'fr', region: 'europa' },
   GER: { name: 'Alemanha', flag: '🇩🇪', pool: 'de', region: 'europa' },
-  ENG: { name: 'Inglaterra', flag: '🏴', pool: 'en', region: 'europa' },
+  ENG: { name: 'Inglaterra', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', pool: 'en', region: 'europa' },
   ITA: { name: 'Itália', flag: '🇮🇹', pool: 'it', region: 'europa' },
   NED: { name: 'Holanda', flag: '🇳🇱', pool: 'nl', region: 'europa' },
   JPN: { name: 'Japão', flag: '🇯🇵', pool: 'ja', region: 'outras' },

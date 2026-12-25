@@ -15,6 +15,8 @@ export interface GuardianSettings {
   usedTodaySeconds: number;
   /** minutos extras liberados hoje pelo responsável */
   extraTodayMinutes: number;
+  /** quiz liberado mesmo com o tempo esgotado, sem gastar tempo de jogo (padrão: sim) */
+  quizAlwaysOpen: boolean;
 }
 
 export interface GuardianService {
@@ -25,6 +27,7 @@ export interface GuardianService {
   /** exigem o PIN; devolvem false se o PIN estiver errado (o erro conta para o bloqueio) */
   setDailyLimit(pin: string, minutes: number): Promise<boolean>;
   extendToday(pin: string, minutes: number): Promise<boolean>;
+  setQuizAlwaysOpen(pin: string, open: boolean): Promise<boolean>;
   addUsage(seconds: number): Promise<GuardianSettings>;
 }
 
@@ -40,6 +43,8 @@ interface LocalGuardianData {
   dailyLimitMinutes: number;
   usage: { day: string; seconds: number; extraMinutes: number };
   failed: { count: number; lockedUntil: number };
+  /** ausente em aparelhos antigos = liberado */
+  quizAlwaysOpen?: boolean;
 }
 
 const KEY = 'guardian';
@@ -103,6 +108,7 @@ export class LocalGuardian implements GuardianService {
       dailyLimitMinutes: d.dailyLimitMinutes,
       usedTodaySeconds: d.usage.seconds,
       extraTodayMinutes: d.usage.extraMinutes,
+      quizAlwaysOpen: d.quizAlwaysOpen ?? true,
     };
   }
 
@@ -160,6 +166,14 @@ export class LocalGuardian implements GuardianService {
     if (!(await this.verifyPin(pin))) return false;
     const d = this.read();
     d.usage.extraMinutes = Math.min(600, d.usage.extraMinutes + minutes);
+    this.write(d);
+    return true;
+  }
+
+  async setQuizAlwaysOpen(pin: string, open: boolean) {
+    if (!(await this.verifyPin(pin))) return false;
+    const d = this.read();
+    d.quizAlwaysOpen = open;
     this.write(d);
     return true;
   }

@@ -77,7 +77,8 @@ Cada pacote traz jogadores do seu nível. Com sorte, uma carta vem um nível aci
 * **Liberado a qualquer momento e sem limites** (pedido do responsável): todos os níveis ficam
   abertos desde o começo, as perguntas não acabam e todo acerto vale um jogador, sem limite
   diário.
-* O quiz continua contando no tempo de jogo definido pelo responsável.
+* Por padrão, o quiz não gasta o tempo de jogo e continua aberto quando ele acaba. O responsável
+  pode mudar isso na área dos pais (exige o PIN).
 * Pular uma pergunta conta como erro.
 * Se a criança já tem o jogador ou o elenco está cheio, a carta vai para as **repetidas** do
   álbum. Repetidas podem ser trocadas por moedas ou por XP.
