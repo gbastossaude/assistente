@@ -8,7 +8,7 @@ Matemática e Ciências.
 > **Jogadores fictícios e reais.** Valores, moedas e os clubes adversários das partidas são
 > **fictícios**; os jogadores inventados têm o selo **DEMO**. Os **800 jogadores reais** têm o
 > selo **REAL** e só o nome (e o clube, quando há) é real: o desenho é uma ilustração original do
-> jogo e o overall, os atributos e a idade são **estimativas** do CRAQUES FC, não dados oficiais.
+> jogo, com traços simples que lembram o jogador (`src/domain/catalog/real-looks.ts`), e o overall, os atributos e a idade são **estimativas** do CRAQUES FC, não dados oficiais.
 > Não há fotos, escudos, uniformes oficiais ou marcas.
 > * 65 craques em atividade ("Estrelas do Mundo") e 70 lendas ("Lendas Reais"), sem clube
 >   (ver `src/domain/catalog/real-catalog.ts`);

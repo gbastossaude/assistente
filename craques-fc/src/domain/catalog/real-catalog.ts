@@ -19,6 +19,7 @@ import { ATTRIBUTE_KEYS } from '../types.ts';
 import type { AvatarLook, CatalogPlayer, PlayerCategory, Position, Region } from '../types.ts';
 import { NATIONS, generateAttributes } from './demo-catalog.ts';
 import { CLUB_SQUADS } from './club-squads.ts';
+import { REAL_LOOKS, neutralLook } from './real-looks.ts';
 import { WORLD_GROUPS, WORLD_LEGENDS, WORLD_LEGENDS_CLUB } from './world-stars.ts';
 
 /** Ano de referência das idades aproximadas. */
@@ -302,6 +303,9 @@ function build(rng: Rng, a: { id: string; name: string; nationality: string; pos
   const overall = computeOverall(a.position, attributes);
   const growth = a.category === 'historico' ? 0 : a.age <= 21 ? 4 : a.age <= 24 ? 2 : 0;
   const legend = a.category === 'historico';
+  // sorteia sempre (não muda a sequência do RNG) e troca pela aparência definida à mão, se houver
+  const random = makeLook(rng, a.kit ?? (legend ? LEGENDS_KIT : STARS_KIT));
+  const chosen = REAL_LOOKS.get(a.id);
   return {
     id: a.id,
     name: a.name,
@@ -318,7 +322,7 @@ function build(rng: Rng, a: { id: string; name: string; nationality: string; pos
     marketValue: marketValue(overall, a.position, a.age),
     category: a.category,
     source: 'real',
-    look: makeLook(rng, a.kit ?? (legend ? LEGENDS_KIT : STARS_KIT)),
+    look: chosen ? { ...chosen, kit: random.kit } : neutralLook(random),
   };
 }
 

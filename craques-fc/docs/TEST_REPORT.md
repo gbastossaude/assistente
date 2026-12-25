@@ -10,7 +10,7 @@ foram retiradas junto com o modo online.
 | Suíte | Comando | Resultado |
 |---|---|---|
 | Tipos (TypeScript estrito) | `npm run typecheck` | ✅ sem erros |
-| Unitários + componentes (Vitest) | `npm test` | ✅ **61/61** |
+| Unitários + componentes (Vitest) | `npm test` | ✅ **62/62** |
 | Ponta a ponta no navegador (Playwright) | `npm run test:e2e` | ✅ **8/8** |
 | Build de produção + PWA | `npm run build` | ✅ service worker e manifesto gerados |
 

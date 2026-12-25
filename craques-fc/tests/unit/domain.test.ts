@@ -3,6 +3,7 @@ import { createRng } from '@/domain/rng.ts';
 import { RARITY_RANGES, rarityFromOverall } from '@/domain/rarity.ts';
 import { STARTER_PLAYER_IDS } from '@/domain/catalog/demo-catalog.ts';
 import { nationInfo } from '@/domain/catalog/real-catalog.ts';
+import { REAL_LOOKS } from '@/domain/catalog/real-looks.ts';
 import { buildCollections } from '@/domain/progression.ts';
 import { parsePlayersCsv, CSV_HEADER } from '@/domain/catalog/csv-import.ts';
 import { postEntry, verifyLedger } from '@/domain/ledger.ts';
@@ -113,6 +114,16 @@ describe('raridade e catálogo demo', () => {
     // ninguém repetido: mesmo nome só para pessoas diferentes (outra seleção ou outra posição)
     const keys = catalog.players.filter((p) => p.source === 'real').map((p) => `${p.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()}|${p.nationality}|${p.position}`);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('aparência definida à mão: todo id existe e os grupos famosos estão completos', () => {
+    for (const [id, look] of REAL_LOOKS) {
+      const { kit: _kit, ...rest } = catalog.require(id).look;
+      expect(rest).toEqual(look);
+    }
+    const famous = catalog.players.filter((p) => p.source === 'real' && !p.league.includes('referência'));
+    expect(famous.filter((p) => !REAL_LOOKS.has(p.id)).map((p) => p.id)).toEqual([]);
+    expect(catalog.players.filter((p) => p.club === 'Flamengo' && !REAL_LOOKS.has(p.id))).toEqual([]);
   });
 
   it('elenco inicial: 18 jogadores com média perto de 65', () => {

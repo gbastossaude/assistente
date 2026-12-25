@@ -27,11 +27,15 @@ export const ATTRIBUTE_KEYS = ['velocidade', 'finalizacao', 'passe', 'drible', '
 export type AttributeKey = (typeof ATTRIBUTE_KEYS)[number];
 
 /** Aparência da ilustração original da carta (SVG gerado pelo app — sem fotos). */
+/** acessório do desenho */
+export type AvatarExtra = 'faixa' | 'oculos' | 'capacete' | 'boina' | 'mascara';
+
 export interface AvatarLook {
   skin: number; // índice da paleta de tons de pele
-  hair: number; // estilo de cabelo
+  hair: number; // estilo de cabelo (0–6 sorteados; 7–15 só em real-looks.ts)
   hairColor: number;
-  beard: number; // 0 = sem barba
+  beard: number; // 0 sem · 1 rala · 2 cheia · 3 cavanhaque · 4 bigode
+  extra?: AvatarExtra;
   kit: [string, string]; // cores do uniforme (hex)
 }
 

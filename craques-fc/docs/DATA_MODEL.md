@@ -28,6 +28,8 @@ O catálogo fica no código (`src/domain/catalog/`):
   ano de nascimento). Os reais vêm depois dos fictícios, para não mudar a numeração do álbum;
 * 364 jogadores reais em `world-stars.ts`: 245 atuais ("Craques da Europa", "Craques das
   Américas", "Craques da África e da Ásia", à venda) e 119 lendas ("Lendas do Mundo");
+* aparência dos reais em `real-looks.ts`: definida à mão para todos os craques, lendas, o Flamengo
+  e os mais conhecidos dos outros clubes; os demais têm um desenho neutro. Sem fotos;
 * 301 jogadores de clubes (selo REAL, à venda no mercado): Flamengo em `real-catalog.ts` e os
   outros 19 clubes da Série A e 13 da Libertadores em `club-squads.ts`, todos como elenco de
   referência 2025/26 (só os mais conhecidos; pode ter mudado);
