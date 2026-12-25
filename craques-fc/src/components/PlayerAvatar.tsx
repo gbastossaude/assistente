@@ -161,7 +161,7 @@ export function PlayerAvatar({ look, size = 96, className = '' }: { look: Avatar
   // barba de quem descolore o cabelo continua escura
   const beard = look.hairColor === 5 ? HAIR[0]! : hair;
   const masked = look.extra === 'mascara';
-  // em peles escuras, o branco dos olhos e a boca mais escura mantêm o rosto legível
+  // em peles escuras, sobrancelha e boca mais escuras mantêm o contraste; os olhos são iguais para todos
   const dark = look.skin % SKIN.length >= 4;
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} className={className} aria-hidden="true">
@@ -181,14 +181,12 @@ export function PlayerAvatar({ look, size = 96, className = '' }: { look: Avatar
       {masked && <Extra kind="mascara" accent={kit2} />}
       {/* sobrancelhas, olhos, sorriso */}
       {!masked && <path d="M39 39h7M54 39h7" stroke={dark ? '#120a06' : '#2a1a10'} strokeWidth="2.4" strokeLinecap="round" />}
-      {(masked || dark) && (
-        <g fill="#fff">
-          <ellipse cx="42.5" cy="45" rx="4" ry="3.2" />
-          <ellipse cx="57.5" cy="45" rx="4" ry="3.2" />
-        </g>
-      )}
-      <circle cx="42.5" cy="45" r="2.6" fill="#1a1a1a" />
-      <circle cx="57.5" cy="45" r="2.6" fill="#1a1a1a" />
+      <g fill="#fff">
+        <ellipse cx="42.5" cy="45" rx="3.7" ry="2.9" />
+        <ellipse cx="57.5" cy="45" rx="3.7" ry="2.9" />
+      </g>
+      <circle cx="42.5" cy="45" r="2.5" fill="#1a1a1a" />
+      <circle cx="57.5" cy="45" r="2.5" fill="#1a1a1a" />
       <circle cx="43.3" cy="44.2" r="0.8" fill="#fff" />
       <circle cx="58.3" cy="44.2" r="0.8" fill="#fff" />
       <path d="M50 47v5" stroke="#00000033" strokeWidth="2" strokeLinecap="round" />
