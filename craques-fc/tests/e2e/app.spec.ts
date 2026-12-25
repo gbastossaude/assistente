@@ -159,6 +159,121 @@ test('subir de nível: a partida mostra a figurinha ganha e ela entra no elenco'
   await expect(page.getByText(/O clube subiu para o nível 2 e ganhou/)).toBeVisible();
 });
 
+test('treinamento: escolhe jogador e atributo, treina e o jogador descansa', async ({ page }) => {
+  await onboarding(page);
+  await page.goto('/treinamento');
+  await expect(page.getByTestId('training-left')).toHaveText('5 de 5 hoje');
+  await page.getByRole('button', { name: 'Treinar', exact: true }).first().click();
+  const option = page.getByRole('button', { name: /Finalização/ });
+  const before = Number((await option.innerText()).match(/\d+$/)![0]);
+  await option.click();
+  await page.getByTestId('training-stop').click({ force: true });
+  await expect(page.getByTestId('training-result')).toContainText(/Finalização \+[12]/i);
+  const gain = Number((await page.getByTestId('training-result').innerText()).match(/\+([12])/)![1]);
+  await expect(page.getByTestId('training-result')).toContainText(new RegExp(`FIN\\s*${before + gain}`));
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByTestId('training-left')).toHaveText('4 de 5 hoje');
+  await expect(page.getByRole('button', { name: 'Descansa' })).toHaveCount(1);
+});
+
+test('estádio: melhora de nível com o saldo e troca o nome', async ({ page }) => {
+  await onboarding(page);
+  await page.goto('/estadio');
+  await page.getByTestId('stadium-upgrade').click();
+  await page.getByRole('dialog', { name: 'Melhorar estádio' }).getByRole('button', { name: 'Confirmar' }).click();
+  await expect(page.getByText('Nível 2: Estádio pequeno')).toBeVisible();
+  expect(await balance(page)).toBe(10000);
+  await expect(page.getByTestId('stadium-upgrade')).toBeDisabled();
+  await page.getByRole('button', { name: /Nome/ }).click();
+  await page.getByRole('textbox', { name: 'Nome do estádio' }).fill('Arena do Gui');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.getByRole('heading', { name: 'Arena do Gui' })).toBeVisible();
+});
+
+test('campeonatos: disputa a Liga Nacional inteira até a classificação final', async ({ page }) => {
+  await onboarding(page);
+  await page.goto('/campeonatos');
+  await page.getByTestId('champ-liga').click();
+  await page.getByTestId('champ-start').click();
+  for (let round = 1; round <= 7; round++) {
+    await expect(page.getByText(`${round}ª rodada ·`)).toBeVisible();
+    await page.getByTestId('champ-play').click();
+    await page.getByRole('button', { name: /Fim/ }).click({ force: true });
+    await expect(page.getByTestId('champ-outcome')).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: 'Campeonato' }).click();
+  }
+  await expect(page.getByTestId('champ-final')).toBeVisible();
+  await expect(page.getByTestId('league-table').getByRole('row')).toHaveCount(9);
+  await expect(page.getByTestId('champ-start')).toHaveText('Jogar nova edição');
+});
+
+test('mata-mata: empate leva aos pênaltis e volta para o campeonato', async ({ page }) => {
+  await onboarding(page);
+  await page.goto('/campeonatos?c=bairro');
+  await page.getByTestId('champ-start').click();
+  await expect(page.getByTestId('champ-play')).toBeVisible();
+  // nova edição até sair um empate (os jogos são sorteados)
+  for (let i = 0; i < 40; i++) {
+    await page.getByTestId('champ-play').click();
+    await page.getByRole('button', { name: /Fim/ }).click({ force: true });
+    await expect(page.getByTestId('champ-outcome')).toBeVisible({ timeout: 20_000 });
+    if (await page.getByText('Vai para os pênaltis!').isVisible()) break;
+    await page.getByRole('button', { name: 'Campeonato' }).click();
+    const again = page.getByTestId('champ-start');
+    await expect(again.or(page.getByTestId('champ-play'))).toBeVisible();
+    if (await again.isVisible()) await again.click();
+  }
+  await page.getByRole('button', { name: /Pênaltis/ }).click();
+  await expect(page.getByText(/Desempate · Copa do Bairro/)).toBeVisible();
+  for (let i = 0; i < 40; i++) {
+    const shoot = page.getByRole('button', { name: 'Chutar embaixo, à esquerda' });
+    const dive = page.getByRole('button', { name: 'Pular para a esquerda' });
+    const end = page.getByRole('link', { name: 'Voltar ao campeonato' });
+    await expect(shoot.or(dive).or(end)).toBeVisible({ timeout: 10_000 });
+    if (await end.isVisible()) break;
+    await ((await shoot.isVisible()) ? shoot : dive).click();
+    await page.waitForTimeout(1600);
+  }
+  await expect(page.getByTestId('champ-outcome')).toBeVisible();
+  await page.getByRole('link', { name: 'Voltar ao campeonato' }).click();
+  await expect(page.getByText(/pên\. \d+-\d+/).first()).toBeVisible();
+});
+
+test('no celular: salva o progresso em arquivo e restaura em um aparelho novo e com PIN', async ({ page }) => {
+  await onboarding(page);
+  await page.goto('/celular');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('backup-save').click()]);
+  expect(download.suggestedFilename()).toMatch(/^craques-fc-.*\.json$/);
+  const path = (await download.path())!;
+  // muda algo depois de salvar; restaurar volta ao ponto salvo, só com o PIN certo
+  await page.goto('/estadio');
+  await page.getByTestId('stadium-upgrade').click();
+  await page.getByRole('button', { name: 'Confirmar' }).click();
+  await expect(page.getByText('Nível 2: Estádio pequeno')).toBeVisible();
+  await page.goto('/celular');
+  await page.getByLabel('Arquivo de progresso').setInputFiles(path);
+  await expect(page.getByTestId('backup-info')).toContainText('Gui');
+  for (const d of '1111') await page.getByRole('button', { name: d, exact: true }).click();
+  await page.getByRole('button', { name: 'OK', exact: true }).click();
+  await expect(page.getByText('PIN incorreto.')).toBeVisible();
+  for (const d of '2468') await page.getByRole('button', { name: d, exact: true }).click();
+  await page.getByRole('button', { name: 'OK', exact: true }).click();
+  await expect(page.getByText('Progresso restaurado!')).toBeVisible();
+  expect(await balance(page)).toBe(20000);
+  // aparelho novo: restaura já no cadastro
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  await page.locator('input[type=password]').nth(0).fill('1357');
+  await page.locator('input[type=password]').nth(1).fill('1357');
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByText('Já tenho um progresso salvo').click();
+  await page.getByLabel('Arquivo de progresso').setInputFiles(path);
+  await page.getByRole('button', { name: 'Continuar com este clube' }).click();
+  await expect(page.getByText('Técnico Gui')).toBeVisible();
+});
+
 test('área do responsável: exige PIN e bloqueia PIN errado', async ({ page }) => {
   await onboarding(page);
   await page.goto('/responsavel');

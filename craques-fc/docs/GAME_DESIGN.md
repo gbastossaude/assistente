@@ -71,6 +71,36 @@ Cada pacote traz jogadores do seu nível. Com sorte, uma carta vem um nível aci
   Épica; do 10 em diante, Lendária. O sorteio prefere quem ainda não está no álbum.
 * Vale para as subidas daqui em diante; níveis alcançados antes desta regra não dão figurinha.
 
+## Campeonatos (fictícios, todos liberados)
+
+| Campeonato | Formato | Campeão | Vice | 3º / semifinalista |
+|---|---|---|---|---|
+| Copa do Bairro | mata-mata, 8 times | 3.000 + Bronze | 1.500 | 500 |
+| Liga Nacional | 8 times, 7 rodadas | 10.000 + Prata | 5.000 + Bronze | 2.500 |
+| Taça das Américas | mata-mata, 8 times | 12.000 + Ouro | 6.000 + Prata | 2.500 |
+| Copa das Estrelas | mata-mata, 8 times | 20.000 + Ouro | 10.000 + Prata | 4.000 |
+| Mundial dos Craques | mata-mata, 16 times | 40.000 + Lendário | 20.000 + Ouro | 8.000 + Prata |
+
+* Os prêmios se somam aos da partida. Dá para jogar vários ao mesmo tempo e repetir em novas edições.
+* Empate no mata-mata: a criança bate e defende os pênaltis. Final em campo neutro.
+* Desempate da liga: pontos, vitórias, saldo e gols feitos.
+* Os jogos dos outros times são sorteados pela força de cada um ao fim da rodada.
+* Sair no meio não é derrota: o mesmo jogo recomeça, com o mesmo sorteio e a mesma escalação. No modo
+  interativo, ordens diferentes podem mudar o resultado.
+* Dificuldade medida com o time inicial: vitória em cerca de 40% dos jogos na Copa do Bairro e 9% no Mundial.
+
+## Treinamento
+
+* 5 treinos por dia; cada jogador treina uma vez por dia.
+* Minijogo de mira: perfeito (+2 no atributo e 60 XP), bom (+1 e 40 XP), regular (+1 e 20 XP).
+* Até +6 por atributo de cada carta (máximo 99). Vale nas partidas; a finalização vale também nos pênaltis.
+  O overall da carta só sobe pelo nível.
+
+## Estádio
+
+* 8 níveis, de 5.000 a 90.000 lugares. Custos: 10.000, 25.000, 50.000, 100.000, 200.000, 350.000 e 600.000.
+* Cada nível acima do 1º dá +150 moedas de bilheteria e +0,5% de força, só nos jogos em casa (e nos amistosos).
+
 ## Quiz Escolar (Português, Matemática e Ciências, 9 e 10 anos)
 
 * 480 perguntas, 40 por matéria e nível, baseadas na BNCC do 4º e 5º ano.

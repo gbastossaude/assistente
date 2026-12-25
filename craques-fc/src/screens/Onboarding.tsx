@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button.tsx';
 import { Crest } from '@/components/Crest.tsx';
 import { PIN_REGEX } from '@/services/guardian.ts';
 import { CONSENT_VERSION } from '@/services/config.ts';
+import { RestoreBackup } from '@/components/RestoreBackup.tsx';
 import type { ClubIdentity } from '@/domain/types.ts';
 
 const PALETTES: [string, string][] = [
@@ -207,6 +208,11 @@ export function Onboarding() {
                   {saving ? 'Fundando…' : 'Fundar clube'}
                 </Button>
               </div>
+              <details className="rounded-2xl bg-black/25 p-3">
+                <summary className="cursor-pointer text-sm font-bold text-gold-400">Já tenho um progresso salvo</summary>
+                <p className="my-2 text-xs text-graphite-300">Escolha o arquivo salvo em outro aparelho para continuar com o mesmo clube.</p>
+                <RestoreBackup needsPin={false} />
+              </details>
             </motion.div>
           )}
         </AnimatePresence>

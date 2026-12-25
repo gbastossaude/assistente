@@ -6,6 +6,8 @@ import { PageHeader, Panel } from '@/components/ui/Panel.tsx';
 import { Button } from '@/components/ui/Button.tsx';
 import { Coins } from '@/components/ui/Coins.tsx';
 import { listOpponents } from '@/domain/opponents.ts';
+import { ChampionshipOutcome } from '@/components/ChampionshipOutcome.tsx';
+import { getCompetition } from '@/domain/championship.ts';
 import { DIFFICULTY_LABEL, type Difficulty } from '@/domain/economy.ts';
 import { penaltyOf, type PenaltyKickResult } from '@/domain/game.ts';
 import { DIVE_LABEL, PENALTY_RULES, ZONE_LABEL, penaltyTeam, shootoutStatus, type DiveSide, type PenaltyKick, type PenaltySession, type ShotZone } from '@/domain/penalty.ts';
@@ -141,8 +143,8 @@ export default function Penalty() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <Link to="/partidas" className="text-sm font-bold text-gold-400">‹ Partidas</Link>
-        <span className="rounded-full bg-black/30 px-3 py-1 text-xs font-bold">🥅 Pênaltis · {DIFFICULTY_LABEL[session.difficulty]}</span>
+        <Link to={session.tie ? `/campeonatos?c=${session.tie}` : '/partidas'} className="text-sm font-bold text-gold-400">{session.tie ? '‹ Campeonato' : '‹ Partidas'}</Link>
+        <span className="rounded-full bg-black/30 px-3 py-1 text-xs font-bold">🥅 {session.tie ? `Desempate · ${getCompetition(session.tie)?.name ?? ''}` : `Pênaltis · ${DIFFICULTY_LABEL[session.difficulty]}`}</span>
       </div>
 
       <Panel>
@@ -231,7 +233,13 @@ export default function Penalty() {
           <p className="mt-1 text-center text-sm">
             {session.home.name} {final.status.homeGoals} x {final.status.awayGoals} {session.away.name}
           </p>
-          {final.status.outcome === 'vitoria' && (
+          {final.championship && (
+            <div className="mt-3">
+              {final.status.outcome === 'empate' && <p className="mb-2 text-center text-sm">Empate até o fim! A vaga foi decidida no sorteio.</p>}
+              <ChampionshipOutcome update={final.championship} />
+            </div>
+          )}
+          {!final.championship && final.status.outcome === 'vitoria' && (
             <p className="mt-2 text-center text-sm">
               {final.coins > 0 ? (
                 <>
@@ -242,6 +250,11 @@ export default function Penalty() {
               )}
             </p>
           )}
+          {final.championship ? (
+            <Link to={`/campeonatos?c=${final.championship.competitionId}`} className="mt-3 grid place-items-center rounded-xl bg-pitch-500 py-2.5 font-display font-bold uppercase">
+              Voltar ao campeonato
+            </Link>
+          ) : (
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Button variant="green" onClick={() => setFinal(null)}>
               Jogar de novo
@@ -250,6 +263,7 @@ export default function Penalty() {
               Sair
             </Link>
           </div>
+          )}
         </Panel>
       ) : anim ? (
         <Panel>

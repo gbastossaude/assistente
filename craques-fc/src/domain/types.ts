@@ -71,6 +71,8 @@ export interface OwnedCard {
   xp: number;
   /** preço pago (0 quando veio de pacote/recompensa) */
   pricePaid: number;
+  /** pontos ganhos no centro de treinamento, por atributo */
+  training?: Partial<Attributes>;
 }
 
 export interface Lineup {
@@ -93,7 +95,9 @@ export type LedgerKind =
   | 'conquista'
   | 'repetida'
   | 'colecao'
-  | 'penaltis';
+  | 'penaltis'
+  | 'estadio'
+  | 'campeonato';
 
 /** Lançamento imutável do livro-razão de moedas. */
 export interface LedgerEntry {
@@ -140,7 +144,8 @@ export type MissionMetric =
   | 'pacotes'
   | 'mercado'
   | 'escalacao'
-  | 'quiz';
+  | 'quiz'
+  | 'treinos';
 
 export interface MissionProgress {
   missionId: string;
@@ -180,10 +185,12 @@ export interface MatchRecord {
   outcome: MatchOutcome;
   coins: number;
   mvpName: string;
+  /** nome do campeonato (ausente em amistosos) */
+  competition?: string;
   validated: boolean; // true quando o resultado foi revalidado no servidor
 }
 
-export type HistoryKind = 'clube' | 'compra' | 'venda' | 'pacote' | 'partida' | 'missao' | 'conquista' | 'evolucao' | 'colecao' | 'quiz' | 'penaltis';
+export type HistoryKind = 'clube' | 'compra' | 'venda' | 'pacote' | 'partida' | 'missao' | 'conquista' | 'evolucao' | 'colecao' | 'quiz' | 'penaltis' | 'treino' | 'estadio' | 'campeonato';
 
 export interface HistoryEvent {
   id: string;
@@ -238,6 +245,53 @@ export interface GameState {
   quiz?: QuizState;
   /** Disputa de pênaltis (opcional para compatibilidade com saves antigos) */
   penalty?: PenaltyState;
+  /** Treinos do dia (opcional para compatibilidade com saves antigos) */
+  training?: TrainingState;
+  /** Última edição de cada campeonato (opcional para compatibilidade com saves antigos) */
+  championships?: Partial<Record<CompetitionId, Championship>>;
+  /** Taças conquistadas, da mais recente para a mais antiga */
+  trophies?: Trophy[];
+}
+
+export interface TrainingState {
+  /** dia de referência (fuso de Brasília) */
+  day: string;
+  /** cartas que já treinaram hoje */
+  trained: string[];
+  /** treinos feitos desde o início */
+  total: number;
+}
+
+export type CompetitionId = 'bairro' | 'liga' | 'americas' | 'estrelas' | 'mundial';
+
+export interface ChampFixture {
+  round: number;
+  /** id do adversário ou 'eu' */
+  home: string;
+  away: string;
+  /** gols (null = ainda não jogado) */
+  hg: number | null;
+  ag: number | null;
+  /** placar dos pênaltis [casa, fora], quando houve */
+  pens?: [number, number];
+}
+
+export interface Championship {
+  id: CompetitionId;
+  edition: number;
+  startedAt: string;
+  round: number;
+  fixtures: ChampFixture[];
+  finished: boolean;
+  /** colocação final da criança (no mata-mata: 2 = vice, 3 = semifinal, 5 = quartas, 9 = oitavas) */
+  position: number | null;
+  champion: string | null;
+}
+
+export interface Trophy {
+  competitionId: CompetitionId;
+  edition: number;
+  at: string;
 }
 
 export type QuizLevelKey = 'facil' | 'medio' | 'dificil' | 'desafio';

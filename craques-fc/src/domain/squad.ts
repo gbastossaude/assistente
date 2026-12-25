@@ -5,6 +5,7 @@ import { positionFit, POSITION_GROUP } from './positions.ts';
 import { ECONOMY, MAX_CARD_LEVEL } from './economy.ts';
 import { GameError } from './errors.ts';
 import type { Catalog } from './catalog/index.ts';
+import { ATTRIBUTE_KEYS, type Attributes } from './types.ts';
 import type { CatalogPlayer, Lineup, OwnedCard, Position } from './types.ts';
 
 export interface FormationSlot {
@@ -74,6 +75,14 @@ export function getFormation(id: string): Formation {
 export function cardOverall(player: CatalogPlayer, card: Pick<OwnedCard, 'level'>): number {
   const bonus = Math.min(card.level, MAX_CARD_LEVEL) - 1;
   return Math.min(Math.max(player.potential, player.overall), player.overall + bonus);
+}
+
+/** Atributos que valem em campo: jogador + bônus de nível + treino, no máximo 99. */
+export function cardAttributes(player: CatalogPlayer, card: Pick<OwnedCard, 'level' | 'training'>): Attributes {
+  const bonus = cardOverall(player, card) - player.overall;
+  const out = { ...player.attributes };
+  for (const k of ATTRIBUTE_KEYS) out[k] = Math.max(player.attributes[k], Math.min(99, player.attributes[k] + bonus + (card.training?.[k] ?? 0)));
+  return out;
 }
 
 export interface ResolvedCard {

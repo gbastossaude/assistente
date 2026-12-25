@@ -15,6 +15,9 @@ pela internet. Tudo fica no armazenamento local do navegador (`localStorage`).
 * **Limite diário de uso**, opcional, com tela de “Hora do intervalo” (o quiz fica fora do limite, a
   não ser que o responsável desligue “Quiz sempre liberado”). Só um adulto, com o
   PIN, libera mais tempo.
+* **Progresso em arquivo:** é criado só quando alguém toca em “Salvar progresso” e fica no aparelho (no
+  iPhone, a própria tela de compartilhar pergunta onde guardar). Tem o apelido e os dados do jogo, sem o PIN.
+  Trocar o progresso de um aparelho que já tem clube exige o PIN.
 * **Não existe:** chat, contato com outras pessoas, perfis públicos, anúncios, compras com
   dinheiro real ou apostas.
 * **Pacotes:** ganhos com atividades ou comprados com as moedas do jogo, que não podem ser

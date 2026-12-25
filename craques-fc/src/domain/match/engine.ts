@@ -28,6 +28,8 @@ export interface TeamSnapshot {
   strategy: Strategy;
   /** 0–100 */
   chemistry: number;
+  /** força da torcida: multiplica a força do time (ausente = 1) */
+  boost?: number;
   starters: SnapPlayer[];
   bench: SnapPlayer[];
   captainId?: string | null;
@@ -101,6 +103,7 @@ interface LiveSide {
   formationId: string;
   strategy: Strategy;
   chemistry: number;
+  boost: number;
   onField: LivePlayer[];
   bench: SnapPlayer[];
   used: LivePlayer[]; // quem já saiu
@@ -157,6 +160,7 @@ function initSide(t: TeamSnapshot): LiveSide {
     formationId: t.formationId,
     strategy: t.strategy,
     chemistry: clamp(t.chemistry, 0, 100),
+    boost: clamp(t.boost ?? 1, 1, 1.05),
     onField,
     bench: [...t.bench],
     used: [],
@@ -233,7 +237,7 @@ function strength(side: LiveSide): Strength {
     acc.def[1] += w[2]!;
   }
   const avg = (x: number[]) => (x[1]! > 0 ? x[0]! / x[1]! : 30);
-  const k = chem * captain;
+  const k = chem * captain * side.boost;
   return {
     attack: avg(acc.att) * style.attack * mod.att * k,
     midfield: avg(acc.mid) * style.midfield * mod.mid * k,

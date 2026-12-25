@@ -12,7 +12,7 @@
 import type { Catalog } from './catalog/index.ts';
 import type { Difficulty } from './economy.ts';
 import { createRng, type Rng } from './rng.ts';
-import type { OwnedCard } from './types.ts';
+import type { CompetitionId, OwnedCard } from './types.ts';
 
 /** 0 esquerda-alto · 1 meio-alto · 2 direita-alto · 3 esquerda-baixo · 4 meio-baixo · 5 direita-baixo */
 export type ShotZone = 0 | 1 | 2 | 3 | 4 | 5;
@@ -71,6 +71,8 @@ export interface PenaltySession {
   home: PenaltyTeam;
   away: PenaltyTeam;
   kicks: PenaltyKick[];
+  /** desempate de um jogo de campeonato (sem prêmio próprio e sem contar nas disputas avulsas) */
+  tie?: CompetitionId;
 }
 
 export interface PenaltyState {
@@ -178,8 +180,13 @@ export function playKick(session: PenaltySession, choice: number): PenaltyKick {
 }
 
 /** Monta o time de pênaltis a partir de cartas: 5 melhores finalizadores e o melhor goleiro. */
-export function penaltyTeam(name: string, kit: [string, string], cards: Pick<OwnedCard, 'playerId'>[], catalog: Catalog): PenaltyTeam {
-  const players = cards.map((c) => catalog.get(c.playerId)).filter((p): p is NonNullable<typeof p> => !!p);
+export function penaltyTeam(name: string, kit: [string, string], cards: Pick<OwnedCard, 'playerId' | 'training'>[], catalog: Catalog): PenaltyTeam {
+  const players = cards.flatMap((c) => {
+    const p = catalog.get(c.playerId);
+    if (!p) return [];
+    const finalizacao = Math.max(p.attributes.finalizacao, Math.min(99, p.attributes.finalizacao + (c.training?.finalizacao ?? 0)));
+    return [{ ...p, attributes: { ...p.attributes, finalizacao } }];
+  });
   const takers = players
     .filter((p) => p.position !== 'GOL')
     .sort((a, b) => b.attributes.finalizacao - a.attributes.finalizacao || b.overall - a.overall)

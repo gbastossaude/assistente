@@ -69,4 +69,6 @@ export const LEDGER_KIND_LABEL: Record<LedgerKind, string> = {
   conquista: 'Conquista',
   repetida: 'Repetida',
   colecao: 'Coleção',
+  estadio: 'Estádio',
+  campeonato: 'Campeonato',
 };

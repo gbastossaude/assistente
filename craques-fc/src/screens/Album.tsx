@@ -8,13 +8,12 @@ import { Coins } from '@/components/ui/Coins.tsx';
 import { PlayerCard, flagOf, nationName } from '@/components/PlayerCard.tsx';
 import { PackArt } from '@/components/PackArt.tsx';
 import { PackOpening } from '@/components/PackOpening.tsx';
-import { PACKS } from '@/domain/packs.ts';
+import { PACKS, rewardText } from '@/domain/packs.ts';
 import { RARITY_LABEL, RARITY_ORDER } from '@/domain/rarity.ts';
 import { ECONOMY } from '@/domain/economy.ts';
 import { newRequestId } from '@/hooks/useDerived.ts';
 import { Sheet } from '@/components/ui/Sheet.tsx';
 import type { CatalogPlayer, OpenedPack, PackType } from '@/domain/types.ts';
-import type { Reward } from '@/domain/progression.ts';
 
 type Tab = 'colecoes' | 'selecoes' | 'pacotes' | 'repetidas' | 'lendas';
 const TABS: { id: Tab; label: string }[] = [
@@ -24,10 +23,6 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'pacotes', label: 'Pacotes' },
   { id: 'repetidas', label: 'Repetidas' },
 ];
-
-function rewardText(r: Reward) {
-  return [r.coins ? `${r.coins.toLocaleString('pt-BR')} moedas` : '', r.pack ? PACKS[r.pack].name : ''].filter(Boolean).join(' + ');
-}
 
 function Sticker({ player, have, number }: { player: CatalogPlayer; have: boolean; number: number }) {
   if (have) return <PlayerCard player={player} size="xs" />;

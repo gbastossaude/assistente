@@ -3,7 +3,7 @@ import { useReadyGame } from '@/store/game-store.tsx';
 import { PageHeader, Panel, SectionTitle, EmptyState } from '@/components/ui/Panel.tsx';
 import type { HistoryKind } from '@/domain/types.ts';
 
-const KIND_LABEL: Record<HistoryKind, string> = { clube: '🏠 Clube', compra: '🟢 Compras', venda: '🔴 Vendas', pacote: '🎁 Pacotes', partida: '⚽ Partidas', missao: '✅ Missões', conquista: '🏆 Conquistas', evolucao: '⬆️ Evolução', colecao: '📒 Coleção', quiz: '🧠 Quiz', penaltis: '🥅 Pênaltis' };
+const KIND_LABEL: Record<HistoryKind, string> = { clube: '🏠 Clube', compra: '🟢 Compras', venda: '🔴 Vendas', pacote: '🎁 Pacotes', partida: '⚽ Partidas', missao: '✅ Missões', conquista: '🎖️ Conquistas', evolucao: '⬆️ Evolução', colecao: '📒 Coleção', quiz: '🧠 Quiz', penaltis: '🥅 Pênaltis', campeonato: '🏆 Campeonatos', treino: '🏋️ Treinos', estadio: '🏟️ Estádio' };
 
 export default function History() {
   const { state } = useReadyGame();
@@ -22,7 +22,7 @@ export default function History() {
                 <span className="font-display text-lg font-bold">
                   {m.goalsFor}x{m.goalsAgainst}
                 </span>
-                <span className="min-w-0 flex-1 truncate">{m.opponentName}</span>
+                <span className="min-w-0 flex-1 truncate">{m.opponentName}{m.competition ? ` · ${m.competition}` : ''}</span>
                 <span className="text-[11px] text-graphite-500">{new Date(m.playedAt).toLocaleDateString('pt-BR')}</span>
                 {m.validated && <span title="Validado no servidor">✓</span>}
               </li>

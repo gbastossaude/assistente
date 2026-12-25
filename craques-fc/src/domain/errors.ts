@@ -24,6 +24,10 @@ export type GameErrorCode =
   | 'NAO_AUTENTICADO'
   | 'QUIZ_INVALIDO'
   | 'PENALTI_INVALIDO'
+  | 'TREINO_INDISPONIVEL'
+  | 'ESTADIO_MAXIMO'
+  | 'CAMPEONATO_INVALIDO'
+  | 'ARQUIVO_INVALIDO'
   | 'ERRO_SERVIDOR';
 
 export const ERROR_MESSAGES: Record<GameErrorCode, string> = {
@@ -51,6 +55,10 @@ export const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   NAO_AUTENTICADO: 'Entre com a conta do responsável.',
   QUIZ_INVALIDO: 'Esta pergunta já foi respondida ou expirou. Peça uma nova!',
   PENALTI_INVALIDO: 'Esta disputa de pênaltis já terminou. Comece outra!',
+  TREINO_INDISPONIVEL: 'Este jogador já treinou hoje. Deixe ele descansar!',
+  ESTADIO_MAXIMO: 'Seu estádio já está no nível máximo.',
+  CAMPEONATO_INVALIDO: 'Este campeonato não tem jogo para disputar agora.',
+  ARQUIVO_INVALIDO: 'Este arquivo não é um progresso salvo do CRAQUES FC.',
   ERRO_SERVIDOR: 'Algo deu errado. Tente de novo.',
 };
 

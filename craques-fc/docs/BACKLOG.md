@@ -18,24 +18,20 @@
 ## Fase 2: conexão e publicação
 
 * ~~Publicar no Netlify~~ (feito: craques-fc.netlify.app). Falta: domínio próprio.
-* Restaurar um backup baixado em "Baixar meus dados" (hoje só dá para baixar).
+* ~~Restaurar um backup~~ (feito: tela "No celular").
 * ~~Jogadores reais~~ (feito: 800, só nomes, ilustrações do jogo e atributos estimados). Revisar a lista e os overalls de tempos em tempos.
 * Política de privacidade e termos, com revisão jurídica (inclusive sobre pacotes aleatórios).
 * Monitoramento de erros sem dados pessoais.
 
-## Fase 3: campeonatos (fictícios)
+## ✅ Fase 3: campeonatos (fictícios)
 
-* Liga nacional com turno e returno.
-* Copa nacional (mata-mata), Taça continental, Liga dos campeões e Copa mundial de clubes.
-* Calendário, troféus na sala de troféus e prêmios por fase.
+* Feito: Copa do Bairro, Liga Nacional, Taça das Américas, Copa das Estrelas e Mundial dos Craques, com taças.
+* Ideias: turno e returno, artilharia e calendário.
 
 ## Fase 4: progressão
 
-* Centro de treinamento (`training_sessions`): treinos que dão XP por atributo, com
-  descanso e cansaço.
-* Potencial: cartas evoluem até o potencial com treino e jogos.
-* Academia de jovens: revelação de talentos (categoria `academia`).
-* Estádio: níveis, capacidade e bônus de torcida (`stadiums`).
+* Feito: centro de treinamento (minijogo) e estádio com 8 níveis.
+* Falta: academia de jovens, com revelação de talentos (categoria `academia`).
 
 ## Fase 5: conteúdo e dados
 

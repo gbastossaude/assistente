@@ -29,6 +29,7 @@ export const DAILY_MISSIONS: MissionDef[] = [
   { id: 'm-mercado', title: 'Faça 1 negócio no mercado', metric: 'mercado', target: 1, reward: { coins: 250 }, icon: '🔁' },
   { id: 'm-escalacao', title: 'Salve sua escalação', metric: 'escalacao', target: 1, reward: { coins: 150 }, icon: '📋' },
   { id: 'm-quiz', title: 'Acerte 2 perguntas do Quiz Escolar', metric: 'quiz', target: 2, reward: { coins: 200 }, icon: '🧠' },
+  { id: 'm-treino', title: 'Treine 2 jogadores', metric: 'treinos', target: 2, reward: { coins: 200 }, icon: '🏋️' },
 ];
 
 export function getMission(id: string): MissionDef | undefined {
@@ -61,6 +62,10 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'negociante', title: 'Negociante', description: 'Faça 10 negócios no mercado.', icon: '🤝', reward: { coins: 1_500 }, check: (s) => s.stats.bought + s.stats.sold >= 10 },
   { id: 'estudioso', title: 'Craque da escola', description: 'Acerte 20 perguntas do Quiz Escolar.', icon: '🎓', reward: { pack: 'prata' }, check: (s) => (s.quiz?.totalCorrect ?? 0) >= 20 },
   { id: 'time-forte', title: 'Time forte', description: 'Chegue a overall 75 no time titular.', icon: '💪', reward: { pack: 'prata' }, check: (_s, ctx) => ctx.teamOverall >= 75 },
+  { id: 'primeira-taca', title: 'É campeão!', description: 'Vença um campeonato.', icon: '🏆', reward: { pack: 'prata' }, check: (s) => (s.trophies?.length ?? 0) >= 1 },
+  { id: 'campeao-mundial', title: 'Dono do mundo', description: 'Vença o Mundial dos Craques.', icon: '🌍', reward: { pack: 'ouro' }, check: (s) => !!s.trophies?.some((t) => t.competitionId === 'mundial') },
+  { id: 'preparador', title: 'Preparador físico', description: 'Faça 25 treinos.', icon: '🏋️', reward: { coins: 2_000 }, check: (s) => (s.training?.total ?? 0) >= 25 },
+  { id: 'grande-arena', title: 'Grande arena', description: 'Leve seu estádio ao nível 5.', icon: '🏟️', reward: { pack: 'ouro' }, check: (s) => s.stadium.level >= 5 },
 ];
 
 export interface CollectionDef {

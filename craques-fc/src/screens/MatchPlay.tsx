@@ -6,11 +6,13 @@ import { useToast } from '@/components/ui/Toast.tsx';
 import { Button } from '@/components/ui/Button.tsx';
 import { Sheet } from '@/components/ui/Sheet.tsx';
 import { Coins } from '@/components/ui/Coins.tsx';
+import { ChampionshipOutcome } from '@/components/ChampionshipOutcome.tsx';
 import { LevelUpPrize } from '@/components/LevelUpPrize.tsx';
 import { Crest } from '@/components/Crest.tsx';
 import { advance, applyDecision, createMatch, liveView, STRATEGIES, STRATEGY_LABEL, type MatchEvent, type MatchResult } from '@/domain/match/engine.ts';
 import { FORMATIONS } from '@/domain/squad.ts';
 import type { StartedMatch } from '@/services/backend.ts';
+import type { ChampionshipUpdate } from '@/domain/game.ts';
 import type { LevelUp, Strategy } from '@/domain/types.ts';
 
 const PAUSES = [15, 30, 45, 60, 75];
@@ -39,7 +41,7 @@ function StatRow({ label, home, away, suffix = '' }: { label: string; home: numb
   );
 }
 
-function ResultView({ result, coins, levelUps, validated, started, onExit }: { result: MatchResult; coins: number; levelUps: LevelUp[]; validated: boolean; started: StartedMatch; onExit: (to: string) => void }) {
+function ResultView({ result, coins, gate, championship, levelUps, validated, started, onExit }: { result: MatchResult; coins: number; gate: number; championship?: ChampionshipUpdate; levelUps: LevelUp[]; validated: boolean; started: StartedMatch; onExit: (to: string) => void }) {
   const { state } = useReadyGame();
   const outcome = result.homeGoals > result.awayGoals ? 'VITÓRIA!' : result.homeGoals === result.awayGoals ? 'EMPATE' : 'DERROTA';
   const color = result.homeGoals > result.awayGoals ? 'text-gold-gradient' : result.homeGoals === result.awayGoals ? 'text-white' : 'text-red-400';
@@ -57,11 +59,22 @@ function ResultView({ result, coins, levelUps, validated, started, onExit }: { r
         <p className="text-sm text-graphite-300">
           {state.club.name} x {started.opponent.name}
         </p>
+        {started.competition && (
+          <p className="text-xs font-bold text-gold-300">
+            {started.competition.name} · {started.competition.round}
+          </p>
+        )}
         <p className="mt-2 text-2xl text-gold-300">
           + <Coins value={coins} size={22} />
         </p>
+        {gate > 0 && (
+          <p className="text-sm text-gold-200">
+            🎟️ Bilheteria: + <Coins value={gate} size={14} />
+          </p>
+        )}
         <p className={`mt-1 text-xs font-semibold ${validated ? 'text-pitch-400' : 'text-graphite-500'}`}>{validated ? '✓ Resultado validado no servidor' : 'Modo demonstração: resultado calculado neste aparelho'}</p>
       </div>
+      {championship && <ChampionshipOutcome update={championship} />}
       {levelUps.map((l) => (
         <LevelUpPrize key={l.level} levelUp={l} />
       ))}
@@ -104,9 +117,15 @@ function ResultView({ result, coins, levelUps, validated, started, onExit }: { r
         <Button variant="navy" onClick={() => onExit('/')}>
           Início
         </Button>
-        <Button variant="green" onClick={() => onExit('/partidas')}>
-          Jogar de novo
-        </Button>
+        {championship ? (
+          <Button variant="green" onClick={() => onExit(championship.status === 'penaltis' ? '/penaltis' : `/campeonatos?c=${championship.competitionId}`)}>
+            {championship.status === 'penaltis' ? '🥅 Pênaltis' : 'Campeonato'}
+          </Button>
+        ) : (
+          <Button variant="green" onClick={() => onExit('/partidas')}>
+            Jogar de novo
+          </Button>
+        )}
       </div>
     </motion.div>
   );
@@ -129,7 +148,7 @@ function MatchPlayInner({ started }: { started: StartedMatch }) {
   const [speed, setSpeed] = useState(1);
   const [subOpen, setSubOpen] = useState(false);
   const [subOut, setSubOut] = useState<string | null>(null);
-  const [final, setFinal] = useState<{ result: MatchResult; coins: number; levelUps: LevelUp[]; validated: boolean } | null>(null);
+  const [final, setFinal] = useState<{ result: MatchResult; coins: number; gate: number; championship?: ChampionshipUpdate; levelUps: LevelUp[]; validated: boolean } | null>(null);
   const [sending, setSending] = useState(false);
   const interactive = started.mode === 'interativo';
   const view = liveView(live.current);
@@ -140,7 +159,7 @@ function MatchPlayInner({ started }: { started: StartedMatch }) {
     if (sending) return;
     setSending(true);
     const r = await run((b) => b.finishMatch(started.matchId, live.current.decisions), { pick: (x) => x.state });
-    if (r) setFinal({ result: r.result, coins: r.coins, levelUps: r.levelUps, validated: r.validated });
+    if (r) setFinal({ result: r.result, coins: r.coins, gate: r.gate, championship: r.championship, levelUps: r.levelUps, validated: r.validated });
     setSending(false);
   }, [run, sending, started.matchId]);
 
@@ -174,7 +193,7 @@ function MatchPlayInner({ started }: { started: StartedMatch }) {
     return (
       <div className="stadium-bg min-h-dvh px-4 py-6">
         <div className="mx-auto max-w-md">
-          <ResultView result={final.result} coins={final.coins} levelUps={final.levelUps} validated={final.validated} started={started} onExit={(to) => navigate(to, { replace: true })} />
+          <ResultView result={final.result} coins={final.coins} gate={final.gate} championship={final.championship} levelUps={final.levelUps} validated={final.validated} started={started} onExit={(to) => navigate(to, { replace: true })} />
         </div>
       </div>
     );

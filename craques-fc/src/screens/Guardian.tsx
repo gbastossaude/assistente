@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useEffect, useState } from 'react';
 import { useGame } from '@/store/game-store.tsx';
 import { useToast } from '@/components/ui/Toast.tsx';
@@ -217,6 +218,9 @@ export default function Guardian() {
         <Button variant="navy" size="sm" onClick={exportData}>
           Baixar meus dados
         </Button>
+        <p className="mt-2 text-xs text-graphite-300">
+          Para levar o clube para outro celular, use <Link to="/celular" className="font-bold text-gold-400 underline">Salvar progresso</Link>.
+        </p>
         <div className="mt-4 rounded-2xl border border-red-500/40 bg-red-500/10 p-3">
           <p className="text-sm font-bold text-red-300">Apagar tudo</p>
           <p className="mb-2 text-xs text-graphite-300">Remove clube, cartas, moedas, histórico e configurações. Não dá para desfazer. Digite APAGAR para confirmar.</p>

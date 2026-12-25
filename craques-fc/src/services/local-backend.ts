@@ -12,9 +12,11 @@ import { verifyLedger } from '@/domain/ledger.ts';
 import { createMatch, simulateMatch, type Decision, type MatchInput } from '@/domain/match/engine.ts';
 import { getOpponent, opponentSnapshot, type Opponent } from '@/domain/opponents.ts';
 import { createRng } from '@/domain/rng.ts';
-import type { GameState, Lineup, MatchMode, PackType } from '@/domain/types.ts';
+import { fixtureVenue, getCompetition, myFixture, roundName } from '@/domain/championship.ts';
+import type { Attributes, CompetitionId, GameState, Lineup, MatchMode, PackType } from '@/domain/types.ts';
 import type { QuizLevel, QuizQuestion, QuizSubject } from '@/domain/quiz/questions.ts';
-import type { CreateClubInput, FinishedMatch, GameBackend, QuizAnswered, QuizAsked, StartedMatch } from './backend.ts';
+import type { CreateClubInput, FinishedMatch, GameBackend, MatchCompetition, QuizAnswered, QuizAsked, StartedMatch } from './backend.ts';
+import { createBackup, parseBackup } from './backup.ts';
 import { clearAll, newId, randomSeed, readJson, removeKey, writeJson } from './storage.ts';
 
 /** Banco do quiz (com gabarito), carregado sob demanda na primeira pergunta. */
@@ -24,6 +26,10 @@ function loadQuizBank(): Promise<QuizQuestion[]> {
 
 const STATE_KEY = 'state';
 const PENDING_KEY = 'pending-match';
+/** jogos de campeonato em andamento, um por competição */
+const PENDING_CHAMP_KEY = 'pending-champ';
+
+type PendingChamps = Partial<Record<CompetitionId, PendingMatch>>;
 
 interface PendingMatch {
   matchId: string;
@@ -31,6 +37,8 @@ interface PendingMatch {
   opponent: Opponent;
   input: MatchInput;
   startedAt: string;
+  competition?: MatchCompetition;
+  edition?: number;
 }
 
 export class LocalBackend implements GameBackend {
@@ -128,20 +136,53 @@ export class LocalBackend implements GameBackend {
     return { matchId: pending.matchId, mode, opponent, input };
   }
 
+  async startChampionship(id: CompetitionId) {
+    return this.commit(game.startChampionship(this.current(), id, createRng(randomSeed()), this.ctx()));
+  }
+
+  async startChampionshipMatch(id: CompetitionId, mode: MatchMode): Promise<StartedMatch> {
+    const c = getCompetition(id);
+    const ch = this.current().championships?.[id];
+    const fixture = ch && myFixture(ch);
+    if (!c || !ch || !fixture || fixture.hg !== null) throw new GameError('CAMPEONATO_INVALIDO');
+    const pendings = readJson<PendingChamps>(PENDING_CHAMP_KEY) ?? {};
+    const round = roundName(c, ch.round);
+    const opponentId = game.championshipOpponent(ch)!;
+    const saved = pendings[id];
+    // saiu no meio: o MESMO jogo recomeça (mesmo sorteio e times), então fechar o app não troca o resultado
+    if (saved && saved.opponent.id === opponentId && saved.competition?.round === round && saved.edition === ch.edition) {
+      return { matchId: saved.matchId, mode, opponent: saved.opponent, input: saved.input, competition: saved.competition };
+    }
+    const opponent = getOpponent(opponentId, this.catalog);
+    if (!opponent) throw new GameError('PARTIDA_INVALIDA', 'Adversário não encontrado.');
+    const venue = fixtureVenue(c, fixture);
+    const input: MatchInput = { seed: randomSeed(), home: game.buildHomeSnapshot(this.current(), this.catalog, venue === 'casa'), away: opponentSnapshot(opponent, this.catalog) };
+    createMatch(input); // valida os times
+    const pending: PendingMatch = { matchId: newId(), mode, opponent, input, startedAt: this.clock().toISOString(), competition: { id, name: c.name, round, venue }, edition: ch.edition };
+    writeJson(PENDING_CHAMP_KEY, { ...pendings, [id]: pending });
+    return { matchId: pending.matchId, mode, opponent, input, competition: pending.competition };
+  }
+
   async finishMatch(matchId: string, decisions: Decision[]): Promise<FinishedMatch> {
-    const pending = readJson<PendingMatch>(PENDING_KEY);
+    const champs = readJson<PendingChamps>(PENDING_CHAMP_KEY) ?? {};
+    const pending = Object.values(champs).find((p) => p.matchId === matchId) ?? readJson<PendingMatch>(PENDING_KEY);
     if (!pending || pending.matchId !== matchId) throw new GameError('PARTIDA_INVALIDA', 'Esta partida não está em andamento.');
     // reexecuta o motor com o seed guardado no início (mesma lógica do servidor)
     const result = simulateMatch(pending.input, decisions);
-    removeKey(PENDING_KEY);
+    const comp = pending.competition;
     const applied = game.applyMatchResult(
       this.current(),
-      { matchId, mode: pending.mode, opponentId: pending.opponent.id, opponentName: pending.opponent.name, difficulty: pending.opponent.difficulty, result, validated: false },
+      { matchId, mode: pending.mode, opponentId: pending.opponent.id, opponentName: pending.opponent.name, difficulty: pending.opponent.difficulty, result, validated: false, ...(comp ? { atHome: comp.venue === 'casa', competition: comp.name } : {}) },
       createRng(randomSeed()),
       this.ctx(),
     );
-    const state = this.commit(applied.state);
-    return { state, result, coins: state.matches[0]!.coins, levelUps: applied.levelUps, validated: false };
+    const champ = comp ? game.applyChampionshipScore(applied.state, comp.id, result.homeGoals, result.awayGoals, createRng(randomSeed()), this.ctx()) : null;
+    const state = this.commit(champ?.state ?? applied.state);
+    if (comp) {
+      const { [comp.id]: _done, ...rest } = champs;
+      writeJson(PENDING_CHAMP_KEY, rest);
+    } else removeKey(PENDING_KEY);
+    return { state, result, coins: state.matches[0]!.coins, levelUps: applied.levelUps, gate: applied.gate, ...(champ ? { championship: champ.update } : {}), validated: false };
   }
 
   async quizNext(subject: QuizSubject | null, level: QuizLevel): Promise<QuizAsked> {
@@ -163,6 +204,32 @@ export class LocalBackend implements GameBackend {
   async penaltyKick(sessionId: string, choice: number) {
     const r = game.penaltyKick(this.current(), sessionId, choice, this.ctx());
     return { state: this.commit(r.state), result: r.result };
+  }
+
+  async trainCard(cardId: string, attribute: keyof Attributes, accuracy: number) {
+    const r = game.trainCard(this.current(), cardId, attribute, accuracy, this.ctx());
+    return { state: this.commit(r.state), result: r.result };
+  }
+
+  async upgradeStadium(requestId: string) {
+    return this.commit(game.upgradeStadium(this.current(), requestId, this.ctx()));
+  }
+
+  async renameStadium(name: string) {
+    return this.commit(game.renameStadium(this.current(), name, this.ctx()));
+  }
+
+  async createBackup() {
+    return createBackup(this.current(), this.clock());
+  }
+
+  async restoreBackup(text: string) {
+    const { state } = parseBackup(text);
+    this.commit(state);
+    // partidas que estavam em andamento são do progresso antigo
+    removeKey(PENDING_KEY);
+    removeKey(PENDING_CHAMP_KEY);
+    return (await this.load())!;
   }
 
   async exportData() {

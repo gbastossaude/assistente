@@ -7,7 +7,14 @@ prefixo `craques-fc:v1:` (`src/services/storage.ts`).
 |---|---|
 | `state` | `GameState` completo (`src/domain/types.ts`): clube, cartas, escalação, carteira e ledger, álbum, missões, conquistas, coleções, partidas, quiz e histórico |
 | `pending-match` | partida em andamento (seed, times e modo). Uma partida abandonada vira W.O. ao começar outra |
+| `pending-champ` | jogos de campeonato em andamento, um por competição. Sair no meio não vira W.O.: o mesmo jogo recomeça |
 | `guardian` | hash e sal do PIN, tentativas erradas, consentimento (versão e data), limite diário, uso do dia e `quizAlwaysOpen` |
+
+## Progresso em arquivo
+
+`src/services/backup.ts` cria um JSON com `app`, `version`, `savedAt`, `checksum` e o `GameState`. O PIN
+não vai junto. Ao restaurar, o formato, o checksum e o ledger são conferidos. O checksum detecta arquivo
+cortado ou editado por engano; não é uma proteção contra fraude.
 
 ## Regras de consistência
 
@@ -39,3 +46,6 @@ O catálogo fica no código (`src/domain/catalog/`):
 
 `GameState.penalty` guarda a disputa de pênaltis em andamento (seed, times e cobranças) e os
 contadores do dia.
+
+Campos opcionais (ausentes em saves antigos): `training` (treinos do dia), `championships` (última edição
+de cada campeonato), `trophies` (taças) e `cards[].training` (pontos de treino por atributo).

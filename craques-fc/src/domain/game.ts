@@ -11,18 +11,25 @@ import { GameError } from './errors.ts';
 import { postEntry } from './ledger.ts';
 import { PACKS, isLuckyCard, rollPack } from './packs.ts';
 import { ACHIEVEMENTS, DAILY_MISSIONS, buildCollections, getMission, missionDay, type Reward } from './progression.ts';
-import type { Rng } from './rng.ts';
-import { autoLineup, computeChemistry, getFormation, removeFromLineup, resolveCards, teamOverall, validateLineup } from './squad.ts';
+import { createRng, type Rng } from './rng.ts';
+import { stadiumLevel, nextStadiumLevel } from './stadium.ts';
+import { ATTRIBUTE_LABEL, TRAINING_EFFECT, TRAINING_RULES, trainingOf, trainingQuality, type TrainingResult } from './training.ts';
+import { ME, awaitingPenalties, createChampionship, getCompetition, myFixture, positionLabel, prizeFor, recordMyPenalties, recordMyScore, roundName, type Competition } from './championship.ts';
+import { autoLineup, cardAttributes, computeChemistry, getFormation, removeFromLineup, resolveCards, teamOverall, validateLineup } from './squad.ts';
 import { RARITY_LABEL } from './rarity.ts';
 import type { MatchResult, TeamSnapshot } from './match/engine.ts';
-import { getOpponent } from './opponents.ts';
+import { getOpponent, listOpponents, type Opponent } from './opponents.ts';
 import { PENALTY_RULES, emptyPenaltyState, penaltyTeam, playKick, shootoutStatus, type PenaltyKick, type PenaltySession, type PenaltyState, type ShootoutStatus } from './penalty.ts';
 import { QUIZ_RULES, QUIZ_RECENT_LIMIT, getQuestion, pickQuestion, pickPrizePlayer, pickRewardPlayer, quizOf } from './quiz/quiz.ts';
 import { QUIZ_LEVEL_LABEL, QUIZ_SUBJECT_LABEL, toPrompt, type QuizLevel, type QuizPrompt, type QuizQuestion, type QuizSubject } from './quiz/questions.ts';
+import { ATTRIBUTE_KEYS } from './types.ts';
 import type {
+  Attributes,
   CardOrigin,
   CardPrize,
+  Championship,
   ClubIdentity,
+  CompetitionId,
   GameState,
   HistoryEvent,
   LedgerKind,
@@ -368,30 +375,21 @@ export function giveCardXp(s: GameState, ctx: Ctx, cardId: string, xp: number): 
 // Partidas
 // ---------------------------------------------------------------------------
 
-/** Snapshot do time do usuário para o motor (titulares + reservas). */
-export function buildHomeSnapshot(s: GameState, catalog: Catalog): TeamSnapshot {
+/** Snapshot do time do usuário para o motor (titulares + reservas). Em casa, a torcida empurra (nível do estádio). */
+export function buildHomeSnapshot(s: GameState, catalog: Catalog, atHome = true): TeamSnapshot {
   const resolved = resolveCards(s.cards, catalog);
   if (s.lineup.starters.some((x) => x === null || !resolved.has(x))) throw new GameError('ESCALACAO_INVALIDA', 'Complete os 11 titulares antes de jogar.');
   getFormation(s.lineup.formationId);
   const snap = (id: string) => {
     const rc = resolved.get(id)!;
-    // bônus de nível: +1 em cada atributo por nível (limitado a 99)
-    const bonus = rc.overall - rc.player.overall;
-    const a = rc.player.attributes;
-    const up = (v: number) => Math.min(99, v + bonus);
-    return {
-      cardId: id,
-      name: rc.player.name,
-      position: rc.player.position,
-      overall: rc.overall,
-      attributes: { velocidade: up(a.velocidade), finalizacao: up(a.finalizacao), passe: up(a.passe), drible: up(a.drible), defesa: up(a.defesa), fisico: up(a.fisico) },
-    };
+    return { cardId: id, name: rc.player.name, position: rc.player.position, overall: rc.overall, attributes: cardAttributes(rc.player, rc.card) };
   };
   return {
     name: s.club.name,
     formationId: s.lineup.formationId,
     strategy: 'equilibrado',
     chemistry: computeChemistry(s.lineup, resolved).total,
+    boost: atHome ? stadiumLevel(s.stadium.level).boost : 1,
     starters: s.lineup.starters.map((id) => snap(id!)),
     bench: s.lineup.bench.filter((id) => resolved.has(id)).map(snap),
     captainId: s.lineup.captainId,
@@ -412,10 +410,10 @@ export function matchCoins(difficulty: Difficulty, goalsFor: number, goalsAgains
 
 export function applyMatchResult(
   s: GameState,
-  args: { matchId: string; mode: MatchMode; opponentId: string; opponentName: string; difficulty: Difficulty; result: MatchResult; validated: boolean },
+  args: { matchId: string; mode: MatchMode; opponentId: string; opponentName: string; difficulty: Difficulty; result: MatchResult; validated: boolean; /** padrão: em casa */ atHome?: boolean; competition?: string },
   rng: Rng,
   ctx: Ctx,
-): { state: GameState; levelUps: LevelUp[] } {
+): { state: GameState; levelUps: LevelUp[]; gate: number } {
   if (s.matches.some((m) => m.id === args.matchId)) throw new GameError('REQUISICAO_DUPLICADA');
   const { result } = args;
   const gf = result.homeGoals;
@@ -434,7 +432,9 @@ export function applyMatchResult(
     coins,
     mvpName: result.mvp.name,
     validated: args.validated,
+    ...(args.competition ? { competition: args.competition } : {}),
   };
+  const gate = (args.atHome ?? true) ? stadiumLevel(s.stadium.level).gate : 0;
   let next: GameState = {
     ...s,
     matches: [record, ...s.matches].slice(0, MATCHES_LIMIT),
@@ -450,6 +450,7 @@ export function applyMatchResult(
   };
   const label = outcome === 'vitoria' ? 'Vitória' : outcome === 'empate' ? 'Empate' : 'Derrota';
   next = credit(next, ctx, coins, 'partida', `${label} ${gf}x${ga} contra ${args.opponentName}`, args.matchId);
+  next = credit(next, ctx, gate, 'estadio', `Bilheteria: ${s.stadium.name}`, args.matchId);
   // XP para quem jogou + bônus pelos gols
   const xp = MATCH_XP[outcome];
   for (const line of result.players) {
@@ -465,7 +466,7 @@ export function applyMatchResult(
   next = addHistory(next, ctx, { kind: 'partida', text: `${label}: ${s.club.name} ${gf} x ${ga} ${args.opponentName} (+${coins} moedas)` });
   // XP do clube (subir de nível dá figurinha)
   const leveled = giveClubXp(next, xp, rng, ctx);
-  return { state: evaluateAchievements(leveled.state, ctx), levelUps: leveled.levelUps };
+  return { state: evaluateAchievements(leveled.state, ctx), levelUps: leveled.levelUps, gate };
 }
 
 // ---------------------------------------------------------------------------
@@ -576,6 +577,8 @@ export function penaltyOf(s: GameState, now: Date): PenaltyState {
 }
 
 export interface PenaltyKickResult {
+  /** desempate de campeonato: o que aconteceu com a criança na competição */
+  championship?: ChampionshipUpdate;
   kick: PenaltyKick;
   /** disputa como ficou depois da cobrança (também quando terminou) */
   session: PenaltySession;
@@ -584,11 +587,7 @@ export interface PenaltyKickResult {
   coins: number;
 }
 
-/** Começa uma disputa. Uma disputa anterior sem terminar conta como derrota. */
-export function penaltyStart(s: GameState, opponentId: string, seed: number, ctx: Ctx): GameState {
-  const opp = getOpponent(opponentId, ctx.catalog);
-  if (!opp) throw new GameError('PARTIDA_INVALIDA', 'Adversário não encontrado.');
-  const p = penaltyOf(s, ctx.now);
+function newPenaltySession(s: GameState, opp: Opponent, seed: number, ctx: Ctx, tie?: CompetitionId): PenaltySession {
   const away = penaltyTeam(
     opp.name,
     opp.kit,
@@ -596,7 +595,16 @@ export function penaltyStart(s: GameState, opponentId: string, seed: number, ctx
     ctx.catalog,
   );
   const home = penaltyTeam(s.club.name, [s.club.primary, s.club.secondary], s.cards, ctx.catalog);
-  const session: PenaltySession = { id: ctx.newId(), startedAt: iso(ctx), opponentId: opp.id, difficulty: opp.difficulty, seed: seed >>> 0, home, away, kicks: [] };
+  return { id: ctx.newId(), startedAt: iso(ctx), opponentId: opp.id, difficulty: opp.difficulty, seed: seed >>> 0, home, away, kicks: [], ...(tie ? { tie } : {}) };
+}
+
+/** Começa uma disputa. Uma disputa anterior sem terminar conta como derrota. */
+export function penaltyStart(s: GameState, opponentId: string, seed: number, ctx: Ctx): GameState {
+  const opp = getOpponent(opponentId, ctx.catalog);
+  if (!opp) throw new GameError('PARTIDA_INVALIDA', 'Adversário não encontrado.');
+  const p = penaltyOf(s, ctx.now);
+  if (p.pending?.tie) throw new GameError('PENALTI_INVALIDO', 'Termine primeiro os pênaltis do campeonato!');
+  const session = newPenaltySession(s, opp, seed, ctx);
   let next: GameState = { ...s, penalty: { ...p, played: p.played + (p.pending ? 1 : 0), pending: session } };
   if (p.pending) {
     next = addHistory(next, ctx, { kind: 'penaltis', text: `Disputa de pênaltis contra ${p.pending.away.name} abandonada (contou como derrota)` });
@@ -619,6 +627,13 @@ export function penaltyKick(s: GameState, sessionId: string, choice: number, ctx
   if (!status.finished) {
     return { state: { ...s, penalty: { ...p, pending: updated } }, result: { kick, session: updated, status, coins: 0 } };
   }
+  if (session.tie) {
+    // empate depois de todas as cobranças: sorteio já definido pelo seed da disputa
+    const tied = status.homeGoals === status.awayGoals;
+    const extra = tied ? (session.seed % 2 === 0 ? [1, 0] : [0, 1]) : [0, 0];
+    const settled = settleChampionshipPenalties({ ...s, penalty: { ...p, pending: null } }, session.tie, status.homeGoals + extra[0]!, status.awayGoals + extra[1]!, createRng(session.seed), ctx);
+    return { state: settled.state, result: { kick, session: updated, status, coins: 0, championship: settled.update } };
+  }
   const won = status.outcome === 'vitoria';
   const coins = won && p.rewardedToday < PENALTY_RULES.rewardedWinsPerDay ? PENALTY_RULES.winCoins : 0;
   let next: GameState = {
@@ -637,4 +652,140 @@ export function penaltyKick(s: GameState, sessionId: string, choice: number, ctx
           : `Empate sem fim contra ${updated.away.name} nos pênaltis (${score})`,
   });
   return { state: next, result: { kick, session: updated, status, coins } };
+}
+
+// ---------------------------------------------------------------------------
+// Centro de treinamento
+// ---------------------------------------------------------------------------
+
+/** Treina uma carta. `accuracy` (0–100) é a mira no minijogo: quanto mais perto do centro, melhor. */
+export function trainCard(s: GameState, cardId: string, attribute: keyof Attributes, accuracy: number, ctx: Ctx): { state: GameState; result: TrainingResult } {
+  const card = s.cards.find((c) => c.id === cardId);
+  if (!card) throw new GameError('CARTA_INEXISTENTE');
+  if (!ATTRIBUTE_KEYS.includes(attribute)) throw new GameError('VALOR_INVALIDO', 'Escolha um atributo para treinar.');
+  if (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > 100) throw new GameError('VALOR_INVALIDO', 'Treino inválido.');
+  const t = trainingOf(s, ctx.now);
+  if (t.trained.length >= TRAINING_RULES.perDay) throw new GameError('TREINO_INDISPONIVEL', 'Os treinos de hoje acabaram. Volte amanhã!');
+  if (t.trained.includes(cardId)) throw new GameError('TREINO_INDISPONIVEL');
+  const player = ctx.catalog.require(card.playerId);
+  const quality = trainingQuality(accuracy);
+  const effect = TRAINING_EFFECT[quality];
+  const before = card.training?.[attribute] ?? 0;
+  const points = Math.min(effect.points, TRAINING_RULES.maxPerAttribute - before);
+  if (points <= 0) throw new GameError('TREINO_INDISPONIVEL', `${player.name} já chegou ao máximo de treino neste atributo. Escolha outro!`);
+  let next: GameState = {
+    ...s,
+    training: { day: t.day, trained: [...t.trained, cardId], total: t.total + 1 },
+    cards: s.cards.map((c) => (c.id === cardId ? { ...c, training: { ...c.training, [attribute]: before + points } } : c)),
+  };
+  next = giveCardXp(next, ctx, cardId, effect.xp);
+  next = bumpMission(next, 'treinos', 1);
+  next = addHistory(next, ctx, { kind: 'treino', text: `${player.name} treinou ${ATTRIBUTE_LABEL[attribute]} e ganhou +${points}`, cardId, playerId: player.id });
+  const levelAfter = next.cards.find((c) => c.id === cardId)!.level;
+  return { state: evaluateAchievements(next, ctx), result: { cardId, attribute, quality, xp: effect.xp, points, levelBefore: card.level, levelAfter } };
+}
+
+// ---------------------------------------------------------------------------
+// Estádio
+// ---------------------------------------------------------------------------
+
+export function upgradeStadium(s: GameState, requestId: string, ctx: Ctx): GameState {
+  const target = nextStadiumLevel(s.stadium.level);
+  if (!target) throw new GameError('ESTADIO_MAXIMO');
+  if (s.wallet.balance < target.cost) throw new GameError('SALDO_INSUFICIENTE');
+  let next = guardRequest(s, requestId);
+  next = credit(next, ctx, -target.cost, 'estadio', `Obra no estádio: nível ${target.level}`);
+  next = { ...next, stadium: { ...next.stadium, level: target.level, capacity: target.capacity } };
+  next = addHistory(next, ctx, { kind: 'estadio', text: `${s.stadium.name} chegou ao nível ${target.level} (${target.title}), com ${target.capacity.toLocaleString('pt-BR')} lugares` });
+  return evaluateAchievements(next, ctx);
+}
+
+export function renameStadium(s: GameState, name: string, ctx: Ctx): GameState {
+  const clean = name.trim().replace(/\s+/g, ' ');
+  if (clean.length < 3 || clean.length > 30) throw new GameError('VALOR_INVALIDO', 'O nome do estádio precisa ter de 3 a 30 letras.');
+  if (clean === s.stadium.name) return s;
+  return addHistory({ ...s, stadium: { ...s.stadium, name: clean } }, ctx, { kind: 'estadio', text: `O estádio agora se chama ${clean}` });
+}
+
+// ---------------------------------------------------------------------------
+// Campeonatos
+// ---------------------------------------------------------------------------
+
+export interface ChampionshipUpdate {
+  competitionId: CompetitionId;
+  /** fase que acabou de ser jogada */
+  round: string;
+  /** penaltis: empate no mata-mata, falta decidir · segue: tem próximo jogo · fim: acabou para a criança */
+  status: 'penaltis' | 'segue' | 'fim';
+  position: number | null;
+  /** prêmio pago ao terminar */
+  reward: Reward | null;
+}
+
+function competitionOrThrow(id: string): Competition {
+  const c = getCompetition(id);
+  if (!c) throw new GameError('CAMPEONATO_INVALIDO', 'Campeonato não encontrado.');
+  return c;
+}
+
+function setChampionship(s: GameState, ch: Championship): GameState {
+  return { ...s, championships: { ...s.championships, [ch.id]: ch } };
+}
+
+/** Força de cada adversário para sortear os jogos dos outros times. */
+function strengthTable(catalog: Catalog): (team: string) => number {
+  const map = new Map(listOpponents(catalog).map((o) => [o.id, o.overall]));
+  return (team) => map.get(team) ?? 70;
+}
+
+export function startChampionship(s: GameState, id: string, rng: Rng, ctx: Ctx): GameState {
+  const c = competitionOrThrow(id);
+  const prev = s.championships?.[c.id];
+  if (prev && !prev.finished) throw new GameError('CAMPEONATO_INVALIDO', 'Termine a edição atual antes de começar outra.');
+  const ch = createChampionship(c, (prev?.edition ?? 0) + 1, iso(ctx), rng);
+  return addHistory(setChampionship(s, ch), ctx, { kind: 'campeonato', text: `${s.club.name} entrou na ${ch.edition}ª edição: ${c.name}` });
+}
+
+/** Paga o prêmio e registra a taça quando o campeonato termina. */
+function afterChampionshipMatch(s: GameState, c: Competition, round: string, ch: Championship, ctx: Ctx): { state: GameState; update: ChampionshipUpdate } {
+  let next = setChampionship(s, ch);
+  if (!ch.finished) return { state: next, update: { competitionId: c.id, round, status: 'segue', position: null, reward: null } };
+  const reward = prizeFor(c, ch.position);
+  const label = positionLabel(c, ch.position!);
+  if (ch.position === 1) next = { ...next, trophies: [{ competitionId: c.id, edition: ch.edition, at: iso(ctx) }, ...(next.trophies ?? [])] };
+  if (reward) next = grantReward(next, ctx, reward, 'campeonato', `${c.name}: ${label}`);
+  next = addHistory(next, ctx, { kind: 'campeonato', text: `${ch.position === 1 ? '🏆 ' : ''}${c.name} (${ch.edition}ª edição): ${label}` });
+  return { state: evaluateAchievements(next, ctx), update: { competitionId: c.id, round, status: 'fim', position: ch.position, reward } };
+}
+
+/** Lança o placar do jogo da criança no campeonato. Empate no mata-mata abre a disputa de pênaltis. */
+export function applyChampionshipScore(s: GameState, id: CompetitionId, goalsFor: number, goalsAgainst: number, rng: Rng, ctx: Ctx): { state: GameState; update: ChampionshipUpdate } {
+  const c = competitionOrThrow(id);
+  const ch = s.championships?.[id];
+  const f = ch && myFixture(ch);
+  if (!ch || !f || f.hg !== null) throw new GameError('CAMPEONATO_INVALIDO');
+  const round = roundName(c, ch.round);
+  const updated = recordMyScore(c, ch, goalsFor, goalsAgainst, strengthTable(ctx.catalog), rng);
+  if (!awaitingPenalties(c, updated)) return afterChampionshipMatch(s, c, round, updated, ctx);
+  const opp = getOpponent(championshipOpponent(ch)!, ctx.catalog)!;
+  const p = penaltyOf(s, ctx.now);
+  // uma disputa avulsa em aberto é cancelada sem contar como derrota
+  const session = newPenaltySession(s, opp, Math.floor(rng.next() * 4294967296), ctx, id);
+  return { state: { ...setChampionship(s, updated), penalty: { ...p, pending: session } }, update: { competitionId: id, round, status: 'penaltis', position: null, reward: null } };
+}
+
+function settleChampionshipPenalties(s: GameState, id: CompetitionId, mine: number, theirs: number, rng: Rng, ctx: Ctx): { state: GameState; update: ChampionshipUpdate } {
+  const c = competitionOrThrow(id);
+  const ch = s.championships?.[id];
+  if (!ch || !awaitingPenalties(c, ch)) throw new GameError('PENALTI_INVALIDO');
+  const round = roundName(c, ch.round);
+  const opp = getOpponent(championshipOpponent(ch)!, ctx.catalog)!;
+  const next = addHistory(s, ctx, { kind: 'penaltis', text: `${mine > theirs ? 'Venceu' : 'Perdeu para'} ${opp.name} nos pênaltis por ${mine} x ${theirs} (${c.name})` });
+  return afterChampionshipMatch(next, c, round, recordMyPenalties(c, ch, mine, theirs, strengthTable(ctx.catalog), rng), ctx);
+}
+
+/** Adversário da criança na rodada atual. */
+export function championshipOpponent(ch: Championship): string | null {
+  const f = myFixture(ch);
+  return f ? (f.home === ME ? f.away : f.home) : null;
 }

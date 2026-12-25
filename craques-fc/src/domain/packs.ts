@@ -6,6 +6,7 @@
  *   Lendário → Lendário). Com sorte, uma carta vem um nível acima. As chances aparecem no app.
  */
 import type { Rng } from './rng.ts';
+import type { Reward } from './progression.ts';
 import type { Catalog } from './catalog/index.ts';
 import type { CatalogPlayer, PackType, Rarity } from './types.ts';
 
@@ -76,4 +77,9 @@ export function rollPack(type: PackType, catalog: Catalog, rng: Rng): CatalogPla
   // revela da menor para a maior (a carta da sorte por último)
   const rank = (p: CatalogPlayer) => ORDER.indexOf(p.rarity) * 2 + (isLuckyCard(type, p) ? 1 : 0);
   return result.sort((a, b) => rank(a) - rank(b) || a.overall - b.overall);
+}
+
+/** Texto de um prêmio: "3.000 moedas + Pacote Bronze". */
+export function rewardText(r: Reward): string {
+  return [r.coins ? `${r.coins.toLocaleString('pt-BR')} moedas` : '', r.pack ? PACKS[r.pack].name : ''].filter(Boolean).join(' + ');
 }

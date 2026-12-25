@@ -1,6 +1,9 @@
 import { Link, useNavigate } from 'react-router';
 import { clubXpForLevel, levelUpRarity } from '@/domain/economy.ts';
 import { RARITY_LABEL } from '@/domain/rarity.ts';
+import { COMPETITIONS } from '@/domain/championship.ts';
+import { TRAINING_RULES, trainingOf } from '@/domain/training.ts';
+import { useInstall } from '@/services/install.ts';
 import { motion } from 'framer-motion';
 import { useReadyGame } from '@/store/game-store.tsx';
 import { useSquadInfo } from '@/hooks/useDerived.ts';
@@ -29,6 +32,9 @@ export function Dashboard() {
   const albumCount = Object.keys(state.album).length;
   const albumTotal = catalog.collectible.length;
   const last = state.matches[0];
+  const activeChamps = COMPETITIONS.filter((c) => state.championships?.[c.id]?.finished === false);
+  const trainingsLeft = Math.max(0, TRAINING_RULES.perDay - trainingOf(state, new Date()).trained.length);
+  const install = useInstall();
 
   return (
     <div className="space-y-4">
@@ -61,6 +67,12 @@ export function Dashboard() {
           ⚽ Jogar partida
         </Button>
       </motion.section>
+
+      {!install.standalone && !install.justInstalled && (
+        <Link to="/celular" className="block rounded-2xl bg-pitch-500/20 px-4 py-3 text-center text-sm font-bold text-pitch-300" data-testid="dashboard-instalar">
+          📲 Baixar o jogo no celular ›
+        </Link>
+      )}
 
       {/* Pacotes */}
       {state.packs.length > 0 && (
@@ -103,6 +115,34 @@ export function Dashboard() {
           </div>
         </Panel>
       </Link>
+
+      {/* Campeonatos, treino e estádio */}
+      <Link to="/campeonatos" className="block" data-testid="dashboard-campeonatos">
+        <Panel className="border-gold-500/40 bg-gradient-to-br from-gold-500/20 to-navy-800/60">
+          <div className="flex items-center gap-4">
+            <span className="text-5xl" aria-hidden>🏆</span>
+            <div className="flex-1">
+              <p className="font-display text-2xl font-extrabold uppercase leading-none">Campeonatos</p>
+              <p className="text-sm text-graphite-300">
+                {activeChamps.length > 0 ? `Em andamento: ${activeChamps.map((c) => c.name).join(', ')}` : 'Copa do Bairro, Liga Nacional, Mundial e mais!'}
+              </p>
+            </div>
+            <span className="font-display text-3xl text-gold-400" aria-hidden>›</span>
+          </div>
+        </Panel>
+      </Link>
+      <div className="grid grid-cols-2 gap-3">
+        <Link to="/treinamento" className="panel rounded-3xl p-4">
+          <p className="text-3xl">🏋️</p>
+          <p className="font-display text-xl font-extrabold uppercase">Treinamento</p>
+          <p className="text-xs text-graphite-300">{trainingsLeft > 0 ? `${trainingsLeft} treinos hoje` : 'Volte amanhã'}</p>
+        </Link>
+        <Link to="/estadio" className="panel rounded-3xl p-4">
+          <p className="text-3xl">🏟️</p>
+          <p className="font-display text-xl font-extrabold uppercase">Estádio</p>
+          <p className="text-xs text-graphite-300">Nível {state.stadium.level} · {state.stadium.capacity.toLocaleString('pt-BR')} lugares</p>
+        </Link>
+      </div>
 
       {/* Missões */}
       <Panel>
@@ -184,23 +224,6 @@ export function Dashboard() {
         </Panel>
       )}
 
-      {/* Próximas fases */}
-      <Panel>
-        <SectionTitle>Em breve no CRAQUES FC</SectionTitle>
-        <ul className="grid grid-cols-3 gap-2 text-center text-xs" aria-label="Funcionalidades em desenvolvimento">
-          {[
-            ['🏆', 'Campeonatos'],
-            ['🏋️', 'Treinamento'],
-            ['🏟️', 'Estádio'],
-          ].map(([icon, label]) => (
-            <li key={label} className="rounded-2xl bg-black/25 p-2 opacity-70">
-              <p className="text-2xl">{icon}</p>
-              <p className="font-bold">{label}</p>
-              <p className="text-[10px] text-graphite-500">Em construção</p>
-            </li>
-          ))}
-        </ul>
-      </Panel>
       <p className="text-center text-[11px] text-graphite-500">{ACHIEVEMENTS.length} conquistas para desbloquear · clubes e ligas fictícios · jogadores reais com atributos estimados</p>
     </div>
   );

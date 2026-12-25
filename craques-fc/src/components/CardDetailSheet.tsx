@@ -9,6 +9,7 @@ import { ComparePlayers } from './ComparePlayers.tsx';
 import { useReadyGame } from '@/store/game-store.tsx';
 import { useSquadInfo, newRequestId } from '@/hooks/useDerived.ts';
 import { cardSellPrice } from '@/domain/game.ts';
+import { cardAttributes } from '@/domain/squad.ts';
 import { POSITION_LABEL } from '@/domain/positions.ts';
 import { ECONOMY, xpForLevel, MAX_CARD_LEVEL } from '@/domain/economy.ts';
 
@@ -40,7 +41,7 @@ export function CardDetailSheet({ cardId, onClose }: { cardId: string | null; on
       {mode === 'info' && (
         <div className="space-y-4">
           <div className="flex gap-4">
-            <PlayerCard player={player} overall={overall} level={card.level} size="md" />
+            <PlayerCard player={{ ...player, attributes: cardAttributes(player, card) }} overall={overall} level={card.level} size="md" />
             <div className="min-w-0 flex-1 space-y-1 text-sm">
               <RarityTag rarity={player.rarity} />
               <p>
@@ -84,9 +85,9 @@ export function CardDetailSheet({ cardId, onClose }: { cardId: string | null; on
             <div className="h-2 overflow-hidden rounded-full bg-black/40">
               <div className="h-full bg-gradient-to-r from-pitch-400 to-gold-400" style={{ width: card.level >= MAX_CARD_LEVEL ? '100%' : `${(card.xp / xpForLevel(card.level)) * 100}%` }} />
             </div>
-            <p className="mt-1 text-xs text-graphite-300">Ganha XP jogando partidas e com figurinhas repetidas. Cada nível dá +1 de overall (até o potencial).</p>
+            <p className="mt-1 text-xs text-graphite-300">Ganha XP jogando partidas, treinando e com figurinhas repetidas. Cada nível dá +1 de overall (até o potencial).</p>
           </div>
-          <AttributeBars attributes={player.attributes} />
+          <AttributeBars attributes={cardAttributes(player, card)} trained={card.training} />
           {history.length > 0 && (
             <div>
               <p className="mb-1 text-sm font-bold text-gold-400">Histórico da carta</p>

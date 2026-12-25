@@ -23,6 +23,10 @@ const History = lazy(() => import('@/screens/History.tsx'));
 const Guardian = lazy(() => import('@/screens/Guardian.tsx'));
 const More = lazy(() => import('@/screens/More.tsx'));
 const Quiz = lazy(() => import('@/screens/Quiz.tsx'));
+const Training = lazy(() => import('@/screens/Training.tsx'));
+const Stadium = lazy(() => import('@/screens/Stadium.tsx'));
+const Championships = lazy(() => import('@/screens/Championships.tsx'));
+const Phone = lazy(() => import('@/screens/Phone.tsx'));
 const Penalty = lazy(() => import('@/screens/Penalty.tsx'));
 
 function Root() {
@@ -54,6 +58,10 @@ function Root() {
             <Route path="missoes" element={<Missions />} />
             <Route path="quiz" element={<Quiz />} />
             <Route path="penaltis" element={<Penalty />} />
+            <Route path="campeonatos" element={<Championships />} />
+            <Route path="treinamento" element={<Training />} />
+            <Route path="estadio" element={<Stadium />} />
+            <Route path="celular" element={<Phone />} />
             <Route path="historico" element={<History />} />
             <Route path="responsavel" element={<Guardian />} />
             <Route path="mais" element={<More />} />

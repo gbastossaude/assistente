@@ -40,6 +40,13 @@ export default function Matches() {
           <p className="text-sm">Sua escalação está incompleta. <Link to="/escalacao" className="font-bold text-gold-400 underline">Complete os 11 titulares</Link> para jogar.</p>
         </Panel>
       )}
+      <Link to="/campeonatos" className="mb-3 block">
+        <Panel className="flex items-center gap-3 border-gold-500/40">
+          <span className="text-3xl" aria-hidden>🏆</span>
+          <p className="flex-1 text-sm"><b className="font-display text-lg uppercase">Campeonatos</b><br />Dispute copas e ligas e ganhe taças.</p>
+          <span className="font-display text-2xl text-gold-400" aria-hidden>›</span>
+        </Panel>
+      </Link>
       <Link to="/penaltis" className="mb-4 block">
         <Panel className="flex items-center gap-3 border-pitch-500/40">
           <span className="text-3xl" aria-hidden>🥅</span>
@@ -97,7 +104,7 @@ export default function Matches() {
           </section>
         );
       })}
-      <p className="text-center text-[11px] text-graphite-500">Adversários fictícios. Campeonatos (nacional, copas e torneios) chegam na próxima fase.</p>
+      <p className="text-center text-[11px] text-graphite-500">Amistosos contra adversários fictícios.</p>
     </div>
   );
 }

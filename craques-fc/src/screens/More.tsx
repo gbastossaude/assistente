@@ -9,18 +9,19 @@ const LINKS = [
   ['/mercado', '🔁', 'Mercado'],
   ['/carteira', '💰', 'Carteira'],
   ['/partidas', '⚽', 'Partidas'],
+  ['/campeonatos', '🏆', 'Campeonatos'],
+  ['/treinamento', '🏋️', 'Treinamento'],
+  ['/estadio', '🏟️', 'Estádio'],
   ['/quiz', '🧠', 'Quiz Escolar'],
   ['/penaltis', '🥅', 'Pênaltis'],
   ['/missoes', '✅', 'Missões e conquistas'],
   ['/historico', '📜', 'Histórico'],
+  ['/celular', '📲', 'Baixar no celular'],
   ['/responsavel', '🛡️', 'Área do responsável'],
 ] as const;
 
 const SOON = [
-  ['🏆', 'Campeonatos', 'Nacional, copas, continentais e mundial (fictícios)'],
-  ['🏋️', 'Centro de treinamento', 'Treinos e evolução de atributos'],
   ['🌱', 'Academia de jovens', 'Revele novos talentos'],
-  ['🏟️', 'Melhorias no estádio', 'Mais capacidade e bônus'],
 ] as const;
 
 export default function More() {
@@ -36,7 +37,7 @@ export default function More() {
         ))}
       </div>
       <div>
-        <p className="mb-2 font-display text-lg font-extrabold uppercase text-gold-400">Em construção (próximas fases)</p>
+        <p className="mb-2 font-display text-lg font-extrabold uppercase text-gold-400">Em construção</p>
         <ul className="space-y-2" aria-label="Funcionalidades em desenvolvimento">
           {SOON.map(([icon, title, text]) => (
             <li key={title} className="flex items-center gap-3 rounded-2xl border border-dashed border-white/15 p-3 opacity-70">
@@ -49,7 +50,7 @@ export default function More() {
           ))}
         </ul>
       </div>
-      <p className="text-center text-[11px] text-graphite-500">CRAQUES FC v0.1 · Fase 1 · Sem anúncios, sem chat, sem compras com dinheiro real.</p>
+      <p className="text-center text-[11px] text-graphite-500">CRAQUES FC · Sem anúncios, sem chat, sem compras com dinheiro real.</p>
     </div>
   );
 }

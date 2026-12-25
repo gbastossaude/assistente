@@ -10,8 +10,8 @@ foram retiradas junto com o modo online.
 | Suíte | Comando | Resultado |
 |---|---|---|
 | Tipos (TypeScript estrito) | `npm run typecheck` | ✅ sem erros |
-| Unitários + componentes (Vitest) | `npm test` | ✅ **67/67** |
-| Ponta a ponta no navegador (Playwright) | `npm run test:e2e` | ✅ **11/11** |
+| Unitários + componentes (Vitest) | `npm test` | ✅ **81/81** |
+| Ponta a ponta no navegador (Playwright) | `npm run test:e2e` | ✅ **16/16** |
 | Build de produção + PWA | `npm run build` | ✅ service worker e manifesto gerados |
 
 ## O que está coberto
@@ -63,6 +63,9 @@ foram retiradas junto com o modo online.
 * Decisões inválidas e repetição da mesma partida são rejeitadas.
 
 **Recompensas**
+* Campeonatos: 300 edições simuladas de cada um terminam com campeão e colocação coerentes; pênaltis decidem empates; prêmio pago uma vez.
+* Treino e estádio: limites, custos, efeito em campo e bilheteria só em casa.
+* Progresso em arquivo: sem PIN; arquivo errado, cortado ou alterado é recusado sem perder o progresso atual.
 * Subir de nível: uma figurinha por nível, com a raridade certa; repetida quando o elenco está cheio.
 * Loja de pacotes: desconta o saldo, sem saldo negativo nem compra dupla, e revender dá prejuízo na média.
 * Pacotes: cartas do nível do pacote, sorte de um nível acima perto da chance anunciada; não abre duas vezes.

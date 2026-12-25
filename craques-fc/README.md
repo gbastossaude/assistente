@@ -30,6 +30,9 @@ Matemática e Ciências.
 O jogo roda **só no aparelho**: sem conta e sem servidor. A área dos pais é protegida por PIN.
 O progresso fica salvo no navegador e nada é enviado para a internet.
 
+Também dá para jogar **campeonatos**, fazer **treinos**, melhorar o **estádio** e, em **Menu → Baixar no
+celular**, instalar o app e **salvar ou restaurar o progresso em arquivo**.
+
 **Instalar no celular**
 * Android (Chrome): abra o site → menu ⋮ → **Instalar app** (ou "Adicionar à tela inicial").
 * iPhone (Safari): abra o site → botão **Compartilhar** → **Adicionar à Tela de Início**.
