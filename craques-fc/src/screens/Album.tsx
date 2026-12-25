@@ -14,9 +14,10 @@ import { ECONOMY } from '@/domain/economy.ts';
 import type { CatalogPlayer, OpenedPack } from '@/domain/types.ts';
 import type { Reward } from '@/domain/progression.ts';
 
-type Tab = 'colecoes' | 'selecoes' | 'pacotes' | 'repetidas';
+type Tab = 'colecoes' | 'selecoes' | 'pacotes' | 'repetidas' | 'lendas';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'colecoes', label: 'Coleções' },
+  { id: 'lendas', label: 'Lendas' },
   { id: 'selecoes', label: 'Seleções' },
   { id: 'pacotes', label: 'Pacotes' },
   { id: 'repetidas', label: 'Repetidas' },
@@ -29,9 +30,10 @@ function rewardText(r: Reward) {
 function Sticker({ player, have, number }: { player: CatalogPlayer; have: boolean; number: number }) {
   if (have) return <PlayerCard player={player} size="xs" />;
   return (
-    <div className="flex h-[96px] w-[68px] flex-col items-center justify-center rounded-[14px] border-2 border-dashed border-white/15 bg-black/30 text-graphite-500" aria-label={`Figurinha ${number} não coletada`}>
-      <span className="text-2xl">?</span>
-      <span className="font-display text-sm font-bold">#{number}</span>
+    <div className="flex h-[96px] w-[68px] flex-col items-center justify-center rounded-[14px] border-2 border-dashed border-white/15 bg-black/30 text-graphite-500" aria-label={`Figurinha ${number}: ${player.name}, não coletada`}>
+      <span className="font-display text-[10px] font-bold">#{number}</span>
+      <span className="text-xl leading-tight">?</span>
+      <span className="line-clamp-2 w-full break-words px-1 text-center text-[9px] font-bold leading-tight text-graphite-300">{player.name}</span>
     </div>
   );
 }
@@ -74,9 +76,18 @@ export default function Album() {
         ))}
       </div>
 
-      {tab === 'colecoes' && (
+      {tab === 'lendas' && (
+        <Panel className="mb-3 p-3">
+          <p className="font-display text-lg font-extrabold uppercase text-gold-400">🏆 Lendas do futebol</p>
+          <p className="mt-1 text-xs text-graphite-300">
+            Toque em uma coleção para ver quem falta. As lendas Épicas saem no Pacote Ouro e no quiz Difícil; as Lendárias, como Pelé, Zico e Maradona, no quiz Desafio e na carta da sorte dos pacotes Ouro e Lendário. Elas não são vendidas no Mercado.
+          </p>
+        </Panel>
+      )}
+
+      {(tab === 'colecoes' || tab === 'lendas') && (
         <div className="space-y-2">
-          {collections.map((c) => {
+          {(tab === 'lendas' ? collections.filter((c) => c.id.startsWith('col-lendas')) : collections).map((c) => {
             const got = c.playerIds.filter(have).length;
             const done = got === c.playerIds.length;
             const claimed = state.collectionsClaimed.includes(c.id);

@@ -57,7 +57,8 @@ export function rollPack(type: PackType, catalog: Catalog, rng: Rng): CatalogPla
   const d = PACKS[type];
   const pool = catalog.collectible;
   const result: CatalogPlayer[] = [];
-  const baseList = pool.filter((p) => p.rarity === d.base && p.category !== 'historico');
+  // no Lendário, as lendas históricas são a carta da sorte; no Ouro, as lendas épicas são do nível do pacote
+  const baseList = pool.filter((p) => p.rarity === d.base && (d.base !== 'lendario' || p.category !== 'historico'));
   const up = ORDER[ORDER.indexOf(d.base) + 1];
   const luckList = up ? pool.filter((p) => p.rarity === up) : pool.filter((p) => p.rarity === 'lendario' && p.category === 'historico');
   for (let i = 0; i < d.cards; i++) {

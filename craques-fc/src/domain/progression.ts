@@ -4,6 +4,7 @@
 import type { Catalog } from './catalog/index.ts';
 import { DEMO_CLUBS } from './catalog/demo-catalog.ts';
 import { FLAMENGO_CLUB, REAL_LEGENDS_CLUB, REAL_STARS_CLUB } from './catalog/real-catalog.ts';
+import { WORLD_GROUPS, WORLD_LEGENDS_CLUB } from './catalog/world-stars.ts';
 import type { GameState, MissionMetric, PackType } from './types.ts';
 
 export interface Reward {
@@ -73,6 +74,7 @@ export interface CollectionDef {
 export function buildCollections(catalog: Catalog): CollectionDef[] {
   const out: CollectionDef[] = [];
   const clubNames = new Set(DEMO_CLUBS.map((c) => c.name));
+  const worldGroups = new Set(WORLD_GROUPS.map((g) => g.club));
   const byClub = new Map<string, string[]>();
   for (const p of catalog.collectible) {
     if (p.category !== 'atual') continue;
@@ -81,14 +83,16 @@ export function buildCollections(catalog: Catalog): CollectionDef[] {
     byClub.set(p.club, list);
   }
   for (const [club, ids] of byClub) {
-    const reward: Reward = club === REAL_STARS_CLUB ? { coins: 10_000, pack: 'lendario' } : club === FLAMENGO_CLUB ? { coins: 5_000, pack: 'ouro' } : clubNames.has(club) ? { coins: 2_000, pack: 'prata' } : { coins: 1_000 };
+    const reward: Reward = club === REAL_STARS_CLUB || worldGroups.has(club) ? { coins: 10_000, pack: 'lendario' } : club === FLAMENGO_CLUB ? { coins: 5_000, pack: 'ouro' } : clubNames.has(club) ? { coins: 2_000, pack: 'prata' } : { coins: 1_000 };
     out.push({ id: `col-${slug(club)}`, title: club, playerIds: ids, reward });
   }
   const historic = catalog.collectible.filter((p) => p.category === 'historico');
   const legends = historic.filter((p) => p.source !== 'real').map((p) => p.id);
-  if (legends.length) out.push({ id: 'col-lendas', title: 'Lendas do Futebol', playerIds: legends, reward: { pack: 'lendario' } });
-  const realLegends = historic.filter((p) => p.source === 'real').map((p) => p.id);
-  if (realLegends.length) out.push({ id: 'col-lendas-reais', title: REAL_LEGENDS_CLUB, playerIds: realLegends, reward: { coins: 10_000, pack: 'lendario' } });
+  for (const club of [REAL_LEGENDS_CLUB, WORLD_LEGENDS_CLUB]) {
+    const ids = historic.filter((p) => p.source === 'real' && p.club === club).map((p) => p.id);
+    if (ids.length) out.push({ id: `col-${slug(club)}`, title: club, playerIds: ids, reward: { coins: 10_000, pack: 'lendario' } });
+  }
+  if (legends.length) out.push({ id: 'col-lendas', title: 'Lendas Fictícias', playerIds: legends, reward: { pack: 'lendario' } });
   return out;
 }
 

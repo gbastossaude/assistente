@@ -76,7 +76,7 @@ describe('raridade e catálogo demo', () => {
     expect(catalog.players.slice(0, firstReal).every((p) => p.source === 'demo')).toBe(true);
     for (const p of real) {
       expect(p.club.length).toBeGreaterThan(2);
-      expect(p.category === 'atual' ? p.club !== 'Lendas Reais' : p.club === 'Lendas Reais').toBe(true);
+      expect(p.category === 'historico').toBe(['Lendas Reais', 'Lendas do Mundo'].includes(p.club));
       expect(nationInfo(p.nationality)).toBeDefined();
     }
     expect(catalog.require('real-vinicius-jr').overall).toBe(91);
@@ -95,6 +95,24 @@ describe('raridade e catálogo demo', () => {
     expect(stars.playerIds.every((id) => catalog.require(id).source === 'real')).toBe(true);
     expect(realLegends.playerIds.every((id) => catalog.require(id).category === 'historico')).toBe(true);
     expect(fictional.playerIds.every((id) => catalog.require(id).source === 'demo')).toBe(true);
+  });
+
+  it('mais craques e lendas do mundo em coleções próprias, sem mudar as antigas', () => {
+    const cols = new Map(buildCollections(catalog).map((c) => [c.id, c.playerIds.length]));
+    expect(cols.get('col-estrelas-do-mundo')).toBe(65);
+    expect(cols.get('col-lendas-reais')).toBe(70);
+    expect(cols.get('col-craques-da-europa')).toBeGreaterThan(100);
+    expect(cols.get('col-craques-das-americas')).toBeGreaterThan(60);
+    expect(cols.get('col-craques-da-africa-e-da-asia')).toBeGreaterThan(45);
+    expect(cols.get('col-lendas-do-mundo')).toBeGreaterThan(110);
+    for (const id of ['lenda-real-pele', 'lenda-real-zico', 'lenda-real-diego-maradona']) {
+      expect(catalog.require(id).rarity).toBe('lendario');
+    }
+    expect(catalog.market.some((p) => p.id === 'real-mundo-michael-olise')).toBe(true);
+    expect(catalog.market.some((p) => p.id === 'lenda-mundo-lev-yashin')).toBe(false);
+    // ninguém repetido: mesmo nome só para pessoas diferentes (outra seleção ou outra posição)
+    const keys = catalog.players.filter((p) => p.source === 'real').map((p) => `${p.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()}|${p.nationality}|${p.position}`);
+    expect(new Set(keys).size).toBe(keys.length);
   });
 
   it('elenco inicial: 18 jogadores com média perto de 65', () => {
@@ -304,7 +322,7 @@ describe('pacotes', () => {
             else expect(diff).toBe(1);
           } else {
             expect(diff).toBe(0);
-            expect(p.category).not.toBe('historico');
+            if (def.base === 'lendario') expect(p.category).not.toBe('historico');
           }
         }
         // a carta da sorte aparece por último

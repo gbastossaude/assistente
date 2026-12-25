@@ -30,7 +30,7 @@ acertar 2 perguntas do quiz.
 
 **Conquistas:** 8, entre elas “Craque da escola”, por 20 acertos no quiz.
 
-**Coleções:** uma por clube fictício, mais Lendas do Futebol (fictícias), Estrelas do Mundo e Lendas Reais (jogadores reais; prêmio de 10.000 moedas + Pacote Lendário cada).
+**Coleções:** uma por clube fictício, mais Lendas Fictícias, Estrelas do Mundo, Lendas Reais, Craques da Europa, das Américas, da África e da Ásia e Lendas do Mundo (jogadores reais; prêmio de 10.000 moedas + Pacote Lendário cada). A aba **Lendas** do Álbum reúne as coleções de lendas, e as figurinhas que faltam mostram o nome do jogador.
 
 ## Pacotes (só ganhos jogando; chances visíveis no app)
 
@@ -44,7 +44,8 @@ Cada pacote traz jogadores do seu nível. Com sorte, uma carta vem um nível aci
 | Lendário | 5 | Lendário (craques atuais) | 12% de vir uma Lenda do futebol |
 
 * A carta da sorte é revelada por último, com o aviso “🍀 Que sorte!”.
-* Fora da sorte, as lendas históricas não saem nos pacotes.
+* As lendas Épicas (e as poucas Raras) saem nos pacotes do seu nível; as Lendárias, só na sorte do
+  Ouro e do Lendário (ou no quiz Desafio).
 
 ## Partidas
 

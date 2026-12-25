@@ -19,6 +19,7 @@ import { ATTRIBUTE_KEYS } from '../types.ts';
 import type { AvatarLook, CatalogPlayer, PlayerCategory, Position, Region } from '../types.ts';
 import { NATIONS, generateAttributes } from './demo-catalog.ts';
 import { CLUB_SQUADS } from './club-squads.ts';
+import { WORLD_GROUPS, WORLD_LEGENDS, WORLD_LEGENDS_CLUB } from './world-stars.ts';
 
 /** Ano de referência das idades aproximadas. */
 export const REAL_REFERENCE_YEAR = 2026;
@@ -50,6 +51,34 @@ export const EXTRA_NATIONS: Record<string, { name: string; flag: string; region:
   ANG: { name: 'Angola', flag: '🇦🇴', region: 'outras' },
   PAN: { name: 'Panamá', flag: '🇵🇦', region: 'outras' },
   HAI: { name: 'Haiti', flag: '🇭🇹', region: 'outras' },
+  SVN: { name: 'Eslovênia', flag: '🇸🇮', region: 'europa' },
+  SVK: { name: 'Eslováquia', flag: '🇸🇰', region: 'europa' },
+  SUI: { name: 'Suíça', flag: '🇨🇭', region: 'europa' },
+  SRB: { name: 'Sérvia', flag: '🇷🇸', region: 'europa' },
+  TUR: { name: 'Turquia', flag: '🇹🇷', region: 'europa' },
+  UKR: { name: 'Ucrânia', flag: '🇺🇦', region: 'europa' },
+  CZE: { name: 'Tchéquia', flag: '🇨🇿', region: 'europa' },
+  ROU: { name: 'Romênia', flag: '🇷🇴', region: 'europa' },
+  RUS: { name: 'Rússia', flag: '🇷🇺', region: 'europa' },
+  IRL: { name: 'Irlanda', flag: '🇮🇪', region: 'europa' },
+  NIR: { name: 'Irlanda do Norte', flag: '🏴', region: 'europa' },
+  SCO: { name: 'Escócia', flag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿', region: 'europa' },
+  WAL: { name: 'País de Gales', flag: '🏴󠁧󠁢󠁷󠁬󠁳󠁿', region: 'europa' },
+  CRC: { name: 'Costa Rica', flag: '🇨🇷', region: 'outras' },
+  JAM: { name: 'Jamaica', flag: '🇯🇲', region: 'outras' },
+  ALG: { name: 'Argélia', flag: '🇩🇿', region: 'outras' },
+  MLI: { name: 'Mali', flag: '🇲🇱', region: 'outras' },
+  GUI: { name: 'Guiné', flag: '🇬🇳', region: 'outras' },
+  COD: { name: 'RD Congo', flag: '🇨🇩', region: 'outras' },
+  BFA: { name: 'Burkina Faso', flag: '🇧🇫', region: 'outras' },
+  GAB: { name: 'Gabão', flag: '🇬🇦', region: 'outras' },
+  RSA: { name: 'África do Sul', flag: '🇿🇦', region: 'outras' },
+  IRN: { name: 'Irã', flag: '🇮🇷', region: 'outras' },
+  KSA: { name: 'Arábia Saudita', flag: '🇸🇦', region: 'outras' },
+  QAT: { name: 'Catar', flag: '🇶🇦', region: 'outras' },
+  UZB: { name: 'Uzbequistão', flag: '🇺🇿', region: 'outras' },
+  AUS: { name: 'Austrália', flag: '🇦🇺', region: 'outras' },
+  NZL: { name: 'Nova Zelândia', flag: '🇳🇿', region: 'outras' },
 };
 
 /** Nome e bandeira de qualquer seleção usada no jogo. */
@@ -315,6 +344,15 @@ function generate(): CatalogPlayer[] {
     for (const [name, nationality, position, born, target] of squad.players) {
       out.push(build(rng, { id: `real-${squad.code}-${slug(name)}`, name, nationality, position, age: REAL_REFERENCE_YEAR - born, target, category: 'atual', club: squad.club, kit: squad.kit, league }));
     }
+  }
+  // mais craques do mundo e mais lendas (sempre depois dos clubes)
+  for (const group of WORLD_GROUPS) {
+    for (const [name, nationality, position, born, target] of group.players) {
+      out.push(build(rng, { id: `real-mundo-${slug(name)}`, name, nationality, position, age: REAL_REFERENCE_YEAR - born, target, category: 'atual', club: group.club, kit: group.kit }));
+    }
+  }
+  for (const [name, nationality, position, target] of WORLD_LEGENDS) {
+    out.push(build(rng, { id: `lenda-mundo-${slug(name)}`, name, nationality, position, age: 30, target, category: 'historico', club: WORLD_LEGENDS_CLUB }));
   }
   return out;
 }

@@ -26,11 +26,13 @@ O catálogo fica no código (`src/domain/catalog/`):
   à venda no mercado) e 70 lendas ("Lendas Reais", só em pacotes, quiz e álbum). Só o nome é
   real; overall e atributos são estimativas, e a idade dos atuais é aproximada (2026 menos o
   ano de nascimento). Os reais vêm depois dos fictícios, para não mudar a numeração do álbum;
+* 364 jogadores reais em `world-stars.ts`: 245 atuais ("Craques da Europa", "Craques das
+  Américas", "Craques da África e da Ásia", à venda) e 119 lendas ("Lendas do Mundo");
 * 301 jogadores de clubes (selo REAL, à venda no mercado): Flamengo em `real-catalog.ts` e os
   outros 19 clubes da Série A e 13 da Libertadores em `club-squads.ts`, todos como elenco de
   referência 2025/26 (só os mais conhecidos; pode ter mudado);
 * 32 adversários (fictícios), uma coleção por clube (Série A, Libertadores e fictícios), mais
-  Lendas do Futebol, Estrelas do Mundo e Lendas Reais; missões, conquistas, formações e 480
+  Lendas Fictícias, Estrelas do Mundo e Lendas Reais; missões, conquistas, formações e 480
   perguntas do quiz.
 
 `GameState.penalty` guarda a disputa de pênaltis em andamento (seed, times e cobranças) e os

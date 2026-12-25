@@ -10,7 +10,7 @@ foram retiradas junto com o modo online.
 | Suíte | Comando | Resultado |
 |---|---|---|
 | Tipos (TypeScript estrito) | `npm run typecheck` | ✅ sem erros |
-| Unitários + componentes (Vitest) | `npm test` | ✅ **60/60** |
+| Unitários + componentes (Vitest) | `npm test` | ✅ **61/61** |
 | Ponta a ponta no navegador (Playwright) | `npm run test:e2e` | ✅ **8/8** |
 | Build de produção + PWA | `npm run build` | ✅ service worker e manifesto gerados |
 
@@ -37,6 +37,7 @@ foram retiradas junto com o modo online.
 * 40 perguntas por matéria e nível (480), sem enunciados repetidos; ids antigos preservados.
 
 **Elencos**
+* Craques e lendas do mundo em coleções próprias, sem mudar as antigas e sem repetir ninguém.
 * 20 clubes da Série A e clubes da Libertadores, todos à venda e com seleção conhecida.
 
 **Compra, venda e saldo**

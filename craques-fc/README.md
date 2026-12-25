@@ -6,12 +6,14 @@ jogadores, partidas automáticas e interativas e um **Quiz Escolar** de Portugu�
 Matemática e Ciências.
 
 > **Jogadores fictícios e reais.** Valores, moedas e os clubes adversários das partidas são
-> **fictícios**; os jogadores inventados têm o selo **DEMO**. Os **436 jogadores reais** têm o
+> **fictícios**; os jogadores inventados têm o selo **DEMO**. Os **800 jogadores reais** têm o
 > selo **REAL** e só o nome (e o clube, quando há) é real: o desenho é uma ilustração original do
 > jogo e o overall, os atributos e a idade são **estimativas** do CRAQUES FC, não dados oficiais.
 > Não há fotos, escudos, uniformes oficiais ou marcas.
 > * 65 craques em atividade ("Estrelas do Mundo") e 70 lendas ("Lendas Reais"), sem clube
 >   (ver `src/domain/catalog/real-catalog.ts`);
+> * mais 245 craques do mundo, agrupados por continente da seleção, e mais 119 lendas ("Lendas do
+>   Mundo"), também sem clube (ver `src/domain/catalog/world-stars.ts`);
 > * **Brasileirão e Libertadores:** 301 jogadores de 33 clubes (os 20 da Série A e 13
 >   estrangeiros da Libertadores), com os mais conhecidos de cada elenco de referência da
 >   temporada 2025/26. Não é uma fonte oficial: elencos mudam e a lista pode estar desatualizada;

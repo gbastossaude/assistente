@@ -79,7 +79,7 @@ export function Onboarding() {
               <p className="text-lg text-white/90">Monte seu time, colecione figurinhas e transforme seu clube no maior do mundo!</p>
               <ul className="space-y-1 text-left text-sm text-graphite-300">
                 <li>⚽ 18 jogadores da academia esperando por você</li>
-                <li>📒 Álbum com mais de 800 figurinhas: Brasileirão, Libertadores, craques e lendas</li>
+                <li>📒 Álbum com mais de 1.200 figurinhas: Brasileirão, Libertadores, craques do mundo e lendas</li>
                 <li>🏆 Partidas, missões e conquistas</li>
                 <li>🛡️ Sem anúncios, sem chat e sem compras com dinheiro</li>
               </ul>
