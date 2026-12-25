@@ -17,9 +17,8 @@ import { missionDay } from '../progression.ts';
 import type { QuizLevel, QuizQuestion, QuizSubject } from './questions.ts';
 
 export interface QuizLevelRule {
+  /** raridade do jogador ganho em cada acerto (sem limite diário; todos os níveis sempre abertos) */
   rarity: Rarity;
-  /** cartas ganhas por dia (as perguntas são ilimitadas e todos os níveis ficam sempre abertos) */
-  prizes: number;
 }
 
 export const QUIZ_LEVELS: QuizLevel[] = ['facil', 'medio', 'dificil', 'desafio'];
@@ -27,10 +26,10 @@ export const QUIZ_SUBJECTS: QuizSubject[] = ['portugues', 'matematica', 'ciencia
 export const QUIZ_RECENT_LIMIT = 150;
 
 export const QUIZ_RULES: Record<QuizLevel, QuizLevelRule> = {
-  facil: { rarity: 'comum', prizes: 4 },
-  medio: { rarity: 'raro', prizes: 3 },
-  dificil: { rarity: 'epico', prizes: 2 },
-  desafio: { rarity: 'lendario', prizes: 1 },
+  facil: { rarity: 'comum' },
+  medio: { rarity: 'raro' },
+  dificil: { rarity: 'epico' },
+  desafio: { rarity: 'lendario' },
 };
 
 const zero = (): QuizLevelDay => ({ attempts: 0, correct: 0, prizes: 0 });
@@ -51,7 +50,6 @@ export interface QuizLevelStatus {
   level: QuizLevel;
   rule: QuizLevelRule;
   today: QuizLevelDay;
-  prizesLeft: number;
 }
 
 export function quizLevelStatus(q: QuizState): QuizLevelStatus[] {
@@ -62,7 +60,6 @@ export function quizLevelStatus(q: QuizState): QuizLevelStatus[] {
       level,
       rule,
       today,
-      prizesLeft: Math.max(0, rule.prizes - today.prizes),
     };
   });
 }

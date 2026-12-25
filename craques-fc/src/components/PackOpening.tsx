@@ -14,7 +14,8 @@ export function PackOpening({ opened, catalog, onClose }: { opened: OpenedPack; 
   const players = opened.players.map((x) => ({ ...x, player: catalog.require(x.playerId) }));
   const current = players[index];
   const best = players[players.length - 1]!;
-  const special = current && (current.player.rarity === 'epico' || current.player.rarity === 'lendario');
+  const special = current && (current.lucky || current.player.rarity === 'epico' || current.player.rarity === 'lendario');
+  const luckyCount = players.filter((p) => p.lucky).length;
 
   return (
     <div className="fixed inset-0 z-[80] flex flex-col items-center justify-center overflow-hidden bg-navy-950/95 p-6" role="dialog" aria-modal="true" aria-label="Abrindo pacote">
@@ -53,6 +54,11 @@ export function PackOpening({ opened, catalog, onClose }: { opened: OpenedPack; 
             <motion.p initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5 }} className={`font-display text-3xl font-extrabold uppercase ${RARITY_TEXT[current.player.rarity]}`}>
               {RARITY_LABEL[current.player.rarity]}!
             </motion.p>
+            {current.lucky && (
+              <motion.p initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: [1.3, 1], opacity: 1 }} transition={{ delay: 0.7 }} className="rounded-full bg-gold-400 px-4 py-1 font-display text-xl font-extrabold uppercase text-navy-950" data-testid="pack-lucky">
+                🍀 Que sorte! Veio um nível acima!
+              </motion.p>
+            )}
             <Button onClick={() => (index + 1 < players.length ? setIndex(index + 1) : setPhase('summary'))}>{index + 1 < players.length ? 'Próxima carta' : 'Ver todas'}</Button>
           </motion.div>
         )}
@@ -61,11 +67,11 @@ export function PackOpening({ opened, catalog, onClose }: { opened: OpenedPack; 
             <h2 className="font-display text-3xl font-extrabold uppercase text-gold-gradient">Pacote aberto!</h2>
             <div className="flex flex-wrap justify-center gap-2">
               {players.map((p, i) => (
-                <PlayerCard key={i} player={p.player} size="sm" badge={p.isNew ? 'Nova' : undefined} />
+                <PlayerCard key={i} player={p.player} size="sm" badge={p.lucky ? 'Sorte!' : p.isNew ? 'Nova' : undefined} />
               ))}
             </div>
             <p className="text-center text-sm text-graphite-300">
-              Destaque: <b className="text-white">{best.player.name}</b>. Figurinhas novas entram no álbum; jogadores novos entram no elenco (se houver vaga). Repetidas podem virar moedas ou evolução.
+              Destaque: <b className="text-white">{best.player.name}</b>.{luckyCount > 0 && <b className="text-gold-300"> 🍀 {luckyCount} carta(s) vieram com sorte!</b>} Figurinhas novas entram no álbum; jogadores novos entram no elenco (se houver vaga). Repetidas podem virar moedas ou evolução.
             </p>
             <Button variant="green" onClick={onClose}>
               Continuar

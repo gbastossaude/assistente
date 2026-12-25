@@ -125,7 +125,8 @@ export interface OpenedPack {
   id: string;
   type: PackType;
   openedAt: string;
-  players: { playerId: string; isNew: boolean }[];
+  /** lucky: a carta veio um nível acima do pacote */
+  players: { playerId: string; isNew: boolean; lucky?: boolean }[];
 }
 
 export type MissionMetric =

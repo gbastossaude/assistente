@@ -2,7 +2,8 @@
  * Pacotes de figurinhas.
  * - Conquistados SOMENTE por atividades (vitórias, missões, conquistas, coleções).
  * - NÃO podem ser comprados (nem com moedas do jogo, nem com dinheiro real).
- * - As chances são públicas e exibidas no app; cada pacote tem raridade mínima garantida.
+ * - Cada pacote dá jogadores do seu nível (Bronze → Comum, Prata → Raro, Ouro → Épico,
+ *   Lendário → Lendário). Com sorte, uma carta vem um nível acima. As chances aparecem no app.
  */
 import type { Rng } from './rng.ts';
 import type { Catalog } from './catalog/index.ts';
@@ -12,46 +13,61 @@ export interface PackDefinition {
   type: PackType;
   name: string;
   cards: number;
-  /** probabilidades por raridade (somam 1) */
+  /** nível do pacote: toda carta é desta raridade, a não ser que venha a sorte */
+  base: Rarity;
+  /** chance, em cada carta, de vir um nível acima (no Lendário: uma lenda histórica) */
+  luck: number;
+  /** o que vem com sorte */
+  luckLabel: string;
+  /** probabilidades por raridade (somam 1), derivadas de base e luck, para mostrar no app */
   odds: Record<Rarity, number>;
-  /** pelo menos uma carta desta raridade ou superior */
-  guaranteed: Rarity;
-  /** chance de uma carta histórica no lugar de uma lendária/épica */
-  legendChance: number;
 }
-
-export const PACKS: Record<PackType, PackDefinition> = {
-  bronze: { type: 'bronze', name: 'Pacote Bronze', cards: 3, odds: { comum: 0.75, raro: 0.22, epico: 0.03, lendario: 0 }, guaranteed: 'comum', legendChance: 0 },
-  prata: { type: 'prata', name: 'Pacote Prata', cards: 4, odds: { comum: 0.5, raro: 0.4, epico: 0.09, lendario: 0.01 }, guaranteed: 'raro', legendChance: 0.02 },
-  ouro: { type: 'ouro', name: 'Pacote Ouro', cards: 5, odds: { comum: 0.25, raro: 0.5, epico: 0.2, lendario: 0.05 }, guaranteed: 'epico', legendChance: 0.05 },
-  lendario: { type: 'lendario', name: 'Pacote Lendário', cards: 5, odds: { comum: 0, raro: 0.45, epico: 0.4, lendario: 0.15 }, guaranteed: 'lendario', legendChance: 0.25 },
-};
 
 const ORDER: Rarity[] = ['comum', 'raro', 'epico', 'lendario'];
 
-/** Sorteia os jogadores de um pacote (determinístico para um dado RNG). */
+function def(type: PackType, name: string, cards: number, base: Rarity, luck: number, luckLabel: string): PackDefinition {
+  const odds: Record<Rarity, number> = { comum: 0, raro: 0, epico: 0, lendario: 0 };
+  const up = ORDER[ORDER.indexOf(base) + 1];
+  if (up) {
+    odds[base] = 1 - luck;
+    odds[up] = luck;
+  } else odds[base] = 1;
+  return { type, name, cards, base, luck, luckLabel, odds };
+}
+
+export const PACKS: Record<PackType, PackDefinition> = {
+  bronze: def('bronze', 'Pacote Bronze', 3, 'comum', 0.15, 'um Raro'),
+  prata: def('prata', 'Pacote Prata', 4, 'raro', 0.12, 'um Épico'),
+  ouro: def('ouro', 'Pacote Ouro', 5, 'epico', 0.1, 'um Lendário'),
+  lendario: def('lendario', 'Pacote Lendário', 5, 'lendario', 0.12, 'uma Lenda do futebol'),
+};
+
+/** A carta veio com sorte (acima do nível do pacote)? */
+export function isLuckyCard(type: PackType, player: CatalogPlayer): boolean {
+  const d = PACKS[type];
+  if (ORDER.indexOf(player.rarity) > ORDER.indexOf(d.base)) return true;
+  return d.base === 'lendario' && player.category === 'historico';
+}
+
+/**
+ * Sorteia os jogadores de um pacote (determinístico para um dado RNG).
+ * Cada carta é do nível do pacote; com sorte, vem um nível acima.
+ */
 export function rollPack(type: PackType, catalog: Catalog, rng: Rng): CatalogPlayer[] {
-  const def = PACKS[type];
+  const d = PACKS[type];
   const pool = catalog.collectible;
-  const byRarity = (r: Rarity, historic: boolean) => pool.filter((p) => p.rarity === r && (p.category === 'historico') === historic);
   const result: CatalogPlayer[] = [];
-  const pickOne = (rarity: Rarity): CatalogPlayer => {
-    const wantLegend = (rarity === 'epico' || rarity === 'lendario') && rng.next() < def.legendChance;
-    let list = byRarity(rarity, wantLegend);
-    if (list.length === 0) list = byRarity(rarity, false);
-    if (list.length === 0) list = pool;
+  const baseList = pool.filter((p) => p.rarity === d.base && p.category !== 'historico');
+  const up = ORDER[ORDER.indexOf(d.base) + 1];
+  const luckList = up ? pool.filter((p) => p.rarity === up) : pool.filter((p) => p.rarity === 'lendario' && p.category === 'historico');
+  for (let i = 0; i < d.cards; i++) {
+    const lucky = rng.next() < d.luck && luckList.length > 0;
+    const list = lucky ? luckList : baseList.length ? baseList : pool;
     // evita a mesma carta duas vezes no mesmo pacote
     const fresh = list.filter((p) => !result.includes(p));
-    return rng.pick(fresh.length ? fresh : list);
-  };
-  for (let i = 0; i < def.cards; i++) {
-    const rarity = rng.weighted(ORDER, (r) => def.odds[r]);
-    result.push(pickOne(rarity));
+    result.push(rng.pick(fresh.length ? fresh : list));
   }
-  const minRank = ORDER.indexOf(def.guaranteed);
-  if (!result.some((p) => ORDER.indexOf(p.rarity) >= minRank)) {
-    result[result.length - 1] = pickOne(def.guaranteed);
-  }
-  // revela da menor para a maior raridade (a melhor carta por último)
-  return result.sort((a, b) => ORDER.indexOf(a.rarity) - ORDER.indexOf(b.rarity) || a.overall - b.overall);
+  // revela da menor para a maior (a carta da sorte por último)
+  const rank = (p: CatalogPlayer) => ORDER.indexOf(p.rarity) * 2 + (isLuckyCard(type, p) ? 1 : 0);
+  return result.sort((a, b) => rank(a) - rank(b) || a.overall - b.overall);
 }

@@ -105,7 +105,6 @@ export default function Quiz() {
                 <p className="mt-1 text-graphite-200">
                   <b>Por quê?</b> {res.explanation}
                 </p>
-                {res.prizeLimitReached && <p className="mt-2 text-sm text-gold-300">Você já ganhou todos os jogadores do nível {QUIZ_LEVEL_LABEL[round.level]} hoje. Continue treinando — amanhã tem mais prêmios!</p>}
               </Panel>
               {reward && (
                 <motion.div initial={{ rotateY: 90, scale: 0.7 }} animate={{ rotateY: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 12 }} className="flex flex-col items-center gap-2">
@@ -165,7 +164,7 @@ export default function Quiz() {
                     <span>Prêmio:</span> <RarityTag rarity={QUIZ_RULES[lvl].rarity} />
                   </div>
                   <p className="mt-1 text-xs text-graphite-300">
-                    {`Hoje: ${st.today.correct} acerto(s) · ${st.prizesLeft > 0 ? `${st.prizesLeft} jogador(es) para ganhar` : 'prêmios de hoje já ganhos, siga treinando'}`}
+                    {`Hoje: ${st.today.correct} acerto(s) · ${st.today.prizes} jogador(es) ganho(s)`}
                   </p>
                 </div>
                 <Button size="sm" disabled={busy} onClick={() => void ask(lvl)} data-testid={`quiz-start-${lvl}`}>
@@ -181,9 +180,8 @@ export default function Quiz() {
         <SectionTitle>Como funciona</SectionTitle>
         <ul className="list-disc space-y-1 pl-5 text-sm text-graphite-300">
           <li>Cada acerto vale um jogador: Fácil → Comum, Médio → Raro, Difícil → Épico, Desafio → Lendário.</li>
-          <li>Todos os níveis ficam abertos e as perguntas não acabam: jogue quando quiser.</li>
+          <li>Todos os níveis ficam abertos, as perguntas não acabam e todo acerto vale um jogador: jogue quando quiser.</li>
           <li>Errou? Sem problema: veja a explicação e tente outra pergunta.</li>
-          <li>Há um limite diário de jogadores ganhos por nível. Depois dele, dá para continuar treinando à vontade.</li>
           <li>Pular uma pergunta conta como erro.</li>
         </ul>
         <p className="mt-3 text-xs text-graphite-400">

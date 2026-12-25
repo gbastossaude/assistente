@@ -9,7 +9,7 @@ import { STARTER_PLAYER_IDS } from './catalog/demo-catalog.ts';
 import { ECONOMY, GOAL_BONUS, MATCH_REWARDS, MATCH_XP, MAX_CARD_LEVEL, WIN_PACK, sellPrice, xpForLevel, type Difficulty } from './economy.ts';
 import { GameError } from './errors.ts';
 import { postEntry } from './ledger.ts';
-import { rollPack } from './packs.ts';
+import { isLuckyCard, rollPack } from './packs.ts';
 import { ACHIEVEMENTS, DAILY_MISSIONS, buildCollections, getMission, missionDay, type Reward } from './progression.ts';
 import type { Rng } from './rng.ts';
 import { autoLineup, computeChemistry, getFormation, removeFromLineup, resolveCards, teamOverall, validateLineup } from './squad.ts';
@@ -273,13 +273,13 @@ export function openPack(s: GameState, packId: string, rng: Rng, ctx: Ctx): { st
     } else {
       next = addToAlbum(next, ctx, p.id, true);
     }
-    result.push({ playerId: p.id, isNew });
+    result.push({ playerId: p.id, isNew, lucky: isLuckyCard(pack.type, p) });
   }
   const opened: OpenedPack = { id: pack.id, type: pack.type, openedAt: iso(ctx), players: result };
   next = { ...next, packHistory: [opened, ...next.packHistory].slice(0, 30), stats: { ...next.stats, packsOpened: next.stats.packsOpened + 1 } };
   next = bumpMission(next, 'pacotes', 1);
   const best = players[players.length - 1]!;
-  next = addHistory(next, ctx, { kind: 'pacote', text: `Abriu ${pack.type === 'lendario' ? 'um pacote Lendário' : `um pacote ${pack.type[0]!.toUpperCase()}${pack.type.slice(1)}`}: destaque ${best.name} (${RARITY_LABEL[best.rarity]})`, playerId: best.id });
+  next = addHistory(next, ctx, { kind: 'pacote', text: `Abriu ${pack.type === 'lendario' ? 'um pacote Lendário' : `um pacote ${pack.type[0]!.toUpperCase()}${pack.type.slice(1)}`}: destaque ${best.name} (${RARITY_LABEL[best.rarity]})${isLuckyCard(pack.type, best) ? ' — veio com sorte!' : ''}`, playerId: best.id });
   return { state: evaluateAchievements(next, ctx), opened };
 }
 
@@ -438,8 +438,6 @@ export interface QuizAnswerResult {
   explanation: string;
   /** carta ganha (null se errou ou se o limite de prêmios do dia acabou) */
   reward: { playerId: string; isNew: boolean; duplicate: boolean } | null;
-  /** acertou, mas o limite diário de prêmios do nível já tinha acabado */
-  prizeLimitReached: boolean;
 }
 
 /**
@@ -476,7 +474,7 @@ export function quizAnswer(s: GameState, attemptId: string, choice: number, bank
   if (!q) throw new GameError('QUIZ_INVALIDO');
   const correct = choice === q.answer;
   const lvl = quiz.levels[q.level];
-  const canWin = correct && lvl.prizes < QUIZ_RULES[q.level].prizes;
+  const canWin = correct;
   let next: GameState = {
     ...s,
     quiz: {
@@ -508,7 +506,7 @@ export function quizAnswer(s: GameState, attemptId: string, choice: number, bank
   if (correct) next = bumpMission(next, 'quiz', 1);
   return {
     state: evaluateAchievements(next, ctx),
-    result: { correct, correctIndex: q.answer, explanation: q.explanation, reward, prizeLimitReached: correct && !canWin },
+    result: { correct, correctIndex: q.answer, explanation: q.explanation, reward },
   };
 }
 

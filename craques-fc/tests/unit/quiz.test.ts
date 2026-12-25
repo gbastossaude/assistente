@@ -4,6 +4,7 @@ import { QUIZ_LEVELS, QUIZ_RULES, QUIZ_SUBJECTS, quizLevelStatus, quizOf } from 
 import { createRng } from '@/domain/rng.ts';
 import * as game from '@/domain/game.ts';
 import { isGameError } from '@/domain/errors.ts';
+import { verifyLedger } from '@/domain/ledger.ts';
 import type { GameState } from '@/domain/types.ts';
 import { catalog, makeCtx, newGame } from './helpers.ts';
 
@@ -115,23 +116,20 @@ describe('regras do quiz', () => {
     expect(c.state.quiz!.totalAnswered).toBe(2);
   });
 
-  it('perguntas ilimitadas; limite diário só de prêmios, renovado no dia seguinte', () => {
+  it('sem limites: perguntas e prêmios ilimitados, todo acerto vale um jogador', () => {
     let s = newGame();
-    for (let i = 0; i < QUIZ_RULES.facil.prizes; i++) s = answerRight(s, 'facil').state;
-    const extra = answerRight(s, 'facil');
-    expect(extra.result.correct).toBe(true);
-    expect(extra.result.reward).toBeNull();
-    expect(extra.result.prizeLimitReached).toBe(true);
-    s = extra.state;
+    for (let i = 0; i < 12; i++) {
+      const r = answerRight(s, 'desafio');
+      expect(r.result.reward).not.toBeNull();
+      s = r.state;
+    }
     for (let i = 0; i < 60; i++) {
       const q = ask(s, 'facil');
       s = reply(q.state, q.attemptId, 0).state;
     }
     expect(code(() => ask(s, 'facil'))).toBeNull();
-    expect(quizLevelStatus(quizOf(s, makeCtx().now)).find((x) => x.level === 'facil')!.prizesLeft).toBe(0);
-    const tomorrow = makeCtx(new Date('2026-12-25T15:00:00Z'));
-    const next = answerRight(s, 'facil', tomorrow);
-    expect(next.result.reward).not.toBeNull();
+    expect(quizLevelStatus(quizOf(s, makeCtx().now)).find((x) => x.level === 'desafio')!.today.prizes).toBe(12);
+    expect(verifyLedger(s.wallet).ok).toBe(true);
   });
 
   it('conquista "Craque da escola" com 20 acertos', () => {

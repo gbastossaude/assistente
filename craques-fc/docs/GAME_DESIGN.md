@@ -34,12 +34,17 @@ acertar 2 perguntas do quiz.
 
 ## Pacotes (só ganhos jogando; chances visíveis no app)
 
-| Pacote | Cartas | Comum / Raro / Épico / Lendário | Garantia |
+Cada pacote traz jogadores do seu nível. Com sorte, uma carta vem um nível acima (chance por carta):
+
+| Pacote | Cartas | Nível das cartas | Sorte (por carta) |
 |---|---|---|---|
-| Bronze | 3 | 75% / 22% / 3% / 0% | — |
-| Prata | 4 | 50% / 40% / 9% / 1% | 1 Raro+ |
-| Ouro | 5 | 25% / 50% / 20% / 5% | 1 Épico+ |
-| Lendário | 5 | 0% / 45% / 40% / 15% | 1 Lendário |
+| Bronze | 3 | Comum | 15% de vir um Raro |
+| Prata | 4 | Raro | 12% de vir um Épico |
+| Ouro | 5 | Épico | 10% de vir um Lendário |
+| Lendário | 5 | Lendário (craques atuais) | 12% de vir uma Lenda do futebol |
+
+* A carta da sorte é revelada por último, com o aviso “🍀 Que sorte!”.
+* Fora da sorte, as lendas históricas não saem nos pacotes.
 
 ## Partidas
 
@@ -61,16 +66,16 @@ acertar 2 perguntas do quiz.
 * Cada pergunta traz uma explicação curta, mostrada depois da resposta.
 * **Cada acerto vale um jogador**, e quanto mais difícil, mais raro:
 
-| Nível | Carta | Prêmios/dia |
-|---|---|---|
-| Fácil | Comum | 4 |
-| Médio | Raro | 3 |
-| Difícil | Épico | 2 |
-| Desafio | Lendário | 1 |
+| Nível | Carta |
+|---|---|
+| Fácil | Comum |
+| Médio | Raro |
+| Difícil | Épico |
+| Desafio | Lendário |
 
-* **Liberado a qualquer momento:** todos os níveis ficam abertos desde o começo e as perguntas
-  não acabam. Só o número de jogadores ganhos por dia é limitado, para o quiz continuar
-  **educativo** sem virar uma fábrica de cartas; depois disso dá para treinar à vontade.
+* **Liberado a qualquer momento e sem limites** (pedido do responsável): todos os níveis ficam
+  abertos desde o começo, as perguntas não acabam e todo acerto vale um jogador, sem limite
+  diário.
 * O quiz continua contando no tempo de jogo definido pelo responsável.
 * Pular uma pergunta conta como erro.
 * Se a criança já tem o jogador ou o elenco está cheio, a carta vai para as **repetidas** do

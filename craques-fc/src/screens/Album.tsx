@@ -171,7 +171,7 @@ export default function Album() {
           )}
           <Panel>
             <p className="mb-2 font-display text-lg font-extrabold uppercase text-gold-400">Chances de cada pacote</p>
-            <p className="mb-2 text-xs text-graphite-300">Pacotes não são vendidos: só se ganha jogando. As chances são sempre mostradas aqui.</p>
+            <p className="mb-2 text-xs text-graphite-300">Pacotes não são vendidos: só se ganha jogando. Cada pacote traz jogadores do seu nível e, com sorte, uma carta vem um nível acima. As chances, por carta, são sempre mostradas aqui.</p>
             <table className="w-full text-center text-xs">
               <thead>
                 <tr className="text-graphite-300">
@@ -194,7 +194,13 @@ export default function Album() {
                 ))}
               </tbody>
             </table>
-            <p className="mt-2 text-[11px] text-graphite-500">Garantia mínima: Prata → 1 Raro; Ouro → 1 Épico; Lendário → 1 Lendário.</p>
+            <ul className="mt-2 space-y-0.5 text-[11px] text-graphite-400">
+              {Object.values(PACKS).map((d) => (
+                <li key={d.type}>
+                  🍀 {d.name}: todas as cartas {RARITY_LABEL[d.base]}; em cada uma, {Math.round(d.luck * 100)}% de chance de vir {d.luckLabel}.
+                </li>
+              ))}
+            </ul>
           </Panel>
           {state.packHistory.length > 0 && (
             <Panel>

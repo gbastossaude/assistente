@@ -62,7 +62,7 @@ foram retiradas junto com o modo online.
 * Decisões inválidas e repetição da mesma partida são rejeitadas.
 
 **Recompensas**
-* Pacotes: chances somam 100% e a raridade garantida sai; não abre duas vezes.
+* Pacotes: cartas do nível do pacote, sorte de um nível acima perto da chance anunciada; não abre duas vezes.
 * Missões resgatadas uma vez só e renovadas no dia seguinte.
 * Conquistas.
 
@@ -72,7 +72,7 @@ foram retiradas junto com o modo online.
 * Raridade por nível (Comum, Raro, Épico, Lendário).
 * Todos os níveis abertos desde o começo.
 * Resposta única; pular conta como erro.
-* Perguntas ilimitadas; limite diário só de prêmios, renovado no dia seguinte.
+* Sem limites: perguntas e prêmios ilimitados, todo acerto vale um jogador.
 * Repetidas; missão; conquista.
 
 **Responsável**

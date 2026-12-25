@@ -6,7 +6,7 @@ import { nationInfo } from '@/domain/catalog/real-catalog.ts';
 import { buildCollections } from '@/domain/progression.ts';
 import { parsePlayersCsv, CSV_HEADER } from '@/domain/catalog/csv-import.ts';
 import { postEntry, verifyLedger } from '@/domain/ledger.ts';
-import { PACKS, rollPack } from '@/domain/packs.ts';
+import { PACKS, isLuckyCard, rollPack } from '@/domain/packs.ts';
 import { ECONOMY, sellPrice, marketValue } from '@/domain/economy.ts';
 import { autoLineup, computeChemistry, resolveCards, validateLineup, teamOverall } from '@/domain/squad.ts';
 import { simulateMatch, createMatch, applyDecision, MAX_SUBS } from '@/domain/match/engine.ts';
@@ -284,15 +284,34 @@ describe('motor de partida', () => {
 });
 
 describe('pacotes', () => {
-  it('chances somam 1 e a raridade garantida sai', () => {
+  it('cada pacote dá o seu nível e, com sorte, um nível acima', () => {
+    const order = ['comum', 'raro', 'epico', 'lendario'];
+    const rng = createRng(5);
     for (const def of Object.values(PACKS)) {
       expect(Object.values(def.odds).reduce((a, b) => a + b, 0)).toBeCloseTo(1, 6);
-    }
-    const rng = createRng(5);
-    for (let i = 0; i < 50; i++) {
-      const cards = rollPack('ouro', catalog, rng);
-      expect(cards).toHaveLength(PACKS.ouro.cards);
-      expect(cards.some((p) => p.rarity === 'epico' || p.rarity === 'lendario')).toBe(true);
+      let total = 0;
+      let lucky = 0;
+      for (let i = 0; i < 1500; i++) {
+        const cards = rollPack(def.type, catalog, rng);
+        expect(cards).toHaveLength(def.cards);
+        expect(new Set(cards.map((p) => p.id)).size).toBe(cards.length);
+        for (const p of cards) {
+          total++;
+          const diff = order.indexOf(p.rarity) - order.indexOf(def.base);
+          if (isLuckyCard(def.type, p)) {
+            lucky++;
+            if (def.base === 'lendario') expect(p.category).toBe('historico');
+            else expect(diff).toBe(1);
+          } else {
+            expect(diff).toBe(0);
+            expect(p.category).not.toBe('historico');
+          }
+        }
+        // a carta da sorte aparece por último
+        const firstLucky = cards.findIndex((p) => isLuckyCard(def.type, p));
+        if (firstLucky >= 0) expect(cards.slice(firstLucky).every((p) => isLuckyCard(def.type, p))).toBe(true);
+      }
+      expect(Math.abs(lucky / total - def.luck)).toBeLessThan(0.02);
     }
   });
 
