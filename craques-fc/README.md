@@ -10,7 +10,9 @@ Matemática e Ciências.
 > "Estrelas do Mundo" e 70 em "Lendas Reais"), com o selo **REAL**: só o nome é real. O desenho
 > é uma ilustração original do jogo e o overall e os atributos são **estimativas** do CRAQUES FC,
 > não dados oficiais nem atualizados. Nenhum clube real é citado. Não há fotos, escudos ou
-> marcas reais (ver `src/domain/catalog/real-catalog.ts`).
+> marcas reais (ver `src/domain/catalog/real-catalog.ts`). O **Flamengo** tem 25 jogadores do
+> elenco de referência da temporada 2025/26, só com os nomes, sem escudo nem uniforme oficial;
+> elencos mudam e a lista pode estar desatualizada.
 
 > **Sem dinheiro real.** Não existem compras, anúncios, chat ou apostas. Pacotes são ganhos
 > jogando (partidas, missões, conquistas e coleções) e as chances de cada pacote aparecem no app.

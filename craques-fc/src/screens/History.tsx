@@ -3,7 +3,7 @@ import { useReadyGame } from '@/store/game-store.tsx';
 import { PageHeader, Panel, SectionTitle, EmptyState } from '@/components/ui/Panel.tsx';
 import type { HistoryKind } from '@/domain/types.ts';
 
-const KIND_LABEL: Record<HistoryKind, string> = { clube: '🏠 Clube', compra: '🟢 Compras', venda: '🔴 Vendas', pacote: '🎁 Pacotes', partida: '⚽ Partidas', missao: '✅ Missões', conquista: '🏆 Conquistas', evolucao: '⬆️ Evolução', colecao: '📒 Coleção', quiz: '🧠 Quiz' };
+const KIND_LABEL: Record<HistoryKind, string> = { clube: '🏠 Clube', compra: '🟢 Compras', venda: '🔴 Vendas', pacote: '🎁 Pacotes', partida: '⚽ Partidas', missao: '✅ Missões', conquista: '🏆 Conquistas', evolucao: '⬆️ Evolução', colecao: '📒 Coleção', quiz: '🧠 Quiz', penaltis: '🥅 Pênaltis' };
 
 export default function History() {
   const { state } = useReadyGame();

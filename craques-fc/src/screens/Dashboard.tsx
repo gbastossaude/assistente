@@ -85,6 +85,20 @@ export function Dashboard() {
         </Panel>
       </Link>
 
+      {/* Pênaltis */}
+      <Link to="/penaltis" className="block" data-testid="dashboard-penaltis">
+        <Panel className="border-pitch-500/40 bg-gradient-to-br from-pitch-500/25 to-navy-800/60">
+          <div className="flex items-center gap-4">
+            <span className="text-5xl" aria-hidden>🥅</span>
+            <div className="flex-1">
+              <p className="font-display text-2xl font-extrabold uppercase leading-none">Pênaltis</p>
+              <p className="text-sm text-graphite-300">Bata e defenda! Vença a disputa e ganhe moedas.</p>
+            </div>
+            <span className="font-display text-3xl text-gold-400" aria-hidden>›</span>
+          </div>
+        </Panel>
+      </Link>
+
       {/* Missões */}
       <Panel>
         <SectionTitle right={<Link to="/missoes" className="text-sm font-bold text-gold-400">Ver todas ›</Link>}>Missões do dia</SectionTitle>

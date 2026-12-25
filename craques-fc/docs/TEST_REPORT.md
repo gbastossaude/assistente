@@ -10,8 +10,8 @@ foram retiradas junto com o modo online.
 | Suíte | Comando | Resultado |
 |---|---|---|
 | Tipos (TypeScript estrito) | `npm run typecheck` | ✅ sem erros |
-| Unitários + componentes (Vitest) | `npm test` | ✅ **53/53** |
-| Ponta a ponta no navegador (Playwright) | `npm run test:e2e` | ✅ **7/7** |
+| Unitários + componentes (Vitest) | `npm test` | ✅ **60/60** |
+| Ponta a ponta no navegador (Playwright) | `npm run test:e2e` | ✅ **8/8** |
 | Build de produção + PWA | `npm run build` | ✅ service worker e manifesto gerados |
 
 ## O que está coberto
@@ -25,6 +25,16 @@ foram retiradas junto com o modo online.
 * Jogadores reais: nenhum clube real, overall igual à estimativa da tabela, atuais no mercado e
   lendas fora dele, coleções separadas. Os fictícios continuam na mesma ordem (álbum e jogos salvos
   não mudam).
+
+**Pênaltis**
+* Série de 5 que termina antes quando um lado não alcança mais o outro; morte súbita decide na rodada.
+* Chute no canto oposto ao pulo nunca é defendido; mesmo seed dá o mesmo resultado.
+* Moedas só na vitória, limite de 3 por dia, livro-razão íntegro; escolhas inválidas bloqueadas;
+  começar outra disputa conta como derrota.
+* No navegador: bate, defende, recarrega no meio sem perder a disputa e joga até o fim.
+
+**Quiz**
+* 25 perguntas por matéria e nível (300), sem enunciados repetidos; ids antigos preservados.
 
 **Compra, venda e saldo**
 * Débito correto, carta no elenco e no banco.

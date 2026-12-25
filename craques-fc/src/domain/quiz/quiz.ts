@@ -29,7 +29,7 @@ export interface QuizLevelRule {
 export const QUIZ_LEVELS: QuizLevel[] = ['facil', 'medio', 'dificil', 'desafio'];
 export const QUIZ_SUBJECTS: QuizSubject[] = ['portugues', 'matematica', 'ciencias'];
 export const QUIZ_UNLOCK_CORRECT = 2;
-export const QUIZ_RECENT_LIMIT = 40;
+export const QUIZ_RECENT_LIMIT = 150;
 
 export const QUIZ_RULES: Record<QuizLevel, QuizLevelRule> = {
   facil: { rarity: 'comum', attempts: 10, prizes: 4, unlockFrom: null },

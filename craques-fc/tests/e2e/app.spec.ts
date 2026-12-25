@@ -107,6 +107,31 @@ test('área do responsável: exige PIN e bloqueia PIN errado', async ({ page }) 
   await expect(page.getByText('Limite diário')).toBeVisible();
 });
 
+test('pênaltis: bate e defende até o fim da disputa, e retoma depois de recarregar', async ({ page }) => {
+  await onboarding(page);
+  await page.getByTestId('dashboard-penaltis').click();
+  await page.getByRole('button', { name: 'Desafiar' }).first().click();
+  await expect(page.getByText('Sua vez de bater!')).toBeVisible();
+  await page.getByRole('button', { name: 'Chutar embaixo, à esquerda' }).click();
+  await expect(page.getByText('Sua vez de defender!')).toBeVisible({ timeout: 5000 });
+  // recarregar não perde nem muda a disputa
+  await page.reload();
+  await expect(page.getByText('Sua vez de defender!')).toBeVisible();
+  for (let i = 0; i < 40; i++) {
+    if (await page.getByTestId('penalty-result').isVisible()) break;
+    const shoot = page.getByRole('button', { name: 'Chutar no alto, à direita' });
+    if (await shoot.isVisible()) await shoot.click();
+    else {
+      const dive = page.getByRole('button', { name: 'Pular para a esquerda' });
+      if (await dive.isVisible()) await dive.click();
+    }
+    await page.waitForTimeout(1700);
+  }
+  await expect(page.getByTestId('penalty-result')).toBeVisible();
+  await page.getByRole('button', { name: 'Jogar de novo' }).click();
+  await expect(page.getByRole('button', { name: 'Desafiar' }).first()).toBeVisible();
+});
+
 test('PWA: manifesto, ícones e service worker', async ({ page, request }) => {
   const manifest = await (await request.get('/manifest.webmanifest')).json();
   expect(manifest.name).toContain('CRAQUES');

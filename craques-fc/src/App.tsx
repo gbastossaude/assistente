@@ -23,6 +23,7 @@ const History = lazy(() => import('@/screens/History.tsx'));
 const Guardian = lazy(() => import('@/screens/Guardian.tsx'));
 const More = lazy(() => import('@/screens/More.tsx'));
 const Quiz = lazy(() => import('@/screens/Quiz.tsx'));
+const Penalty = lazy(() => import('@/screens/Penalty.tsx'));
 
 function Root() {
   const { status, bootError, reboot } = useGame();
@@ -52,6 +53,7 @@ function Root() {
             <Route path="partidas" element={<Matches />} />
             <Route path="missoes" element={<Missions />} />
             <Route path="quiz" element={<Quiz />} />
+            <Route path="penaltis" element={<Penalty />} />
             <Route path="historico" element={<History />} />
             <Route path="responsavel" element={<Guardian />} />
             <Route path="mais" element={<More />} />

@@ -25,6 +25,7 @@ export type GameErrorCode =
   | 'QUIZ_BLOQUEADO'
   | 'QUIZ_LIMITE'
   | 'QUIZ_INVALIDO'
+  | 'PENALTI_INVALIDO'
   | 'ERRO_SERVIDOR';
 
 export const ERROR_MESSAGES: Record<GameErrorCode, string> = {
@@ -53,6 +54,7 @@ export const ERROR_MESSAGES: Record<GameErrorCode, string> = {
   QUIZ_BLOQUEADO: 'Este nível do quiz ainda está bloqueado hoje.',
   QUIZ_LIMITE: 'As perguntas deste nível acabaram por hoje. Volte amanhã!',
   QUIZ_INVALIDO: 'Esta pergunta já foi respondida ou expirou. Peça uma nova!',
+  PENALTI_INVALIDO: 'Esta disputa de pênaltis já terminou. Comece outra!',
   ERRO_SERVIDOR: 'Algo deu errado. Tente de novo.',
 };
 

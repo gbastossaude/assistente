@@ -40,6 +40,13 @@ export default function Matches() {
           <p className="text-sm">Sua escalação está incompleta. <Link to="/escalacao" className="font-bold text-gold-400 underline">Complete os 11 titulares</Link> para jogar.</p>
         </Panel>
       )}
+      <Link to="/penaltis" className="mb-4 block">
+        <Panel className="flex items-center gap-3 border-pitch-500/40">
+          <span className="text-3xl" aria-hidden>🥅</span>
+          <p className="flex-1 text-sm"><b className="font-display text-lg uppercase">Disputa de pênaltis</b><br />Bata e defenda contra um adversário.</p>
+          <span className="font-display text-2xl text-gold-400" aria-hidden>›</span>
+        </Panel>
+      </Link>
       <Panel className="mb-4">
         <p className="mb-2 font-display text-lg font-extrabold uppercase text-gold-400">Modo de jogo</p>
         <div className="grid grid-cols-2 gap-2">

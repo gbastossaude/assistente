@@ -2,9 +2,7 @@
  * Regras de negócio do CRAQUES FC aplicadas sobre o GameState.
  *
  * Todas as funções são PURAS (recebem o estado e devolvem um novo estado ou lançam GameError).
- * - Modo demonstração: o LocalBackend executa estas funções no aparelho.
- * - Modo online: as MESMAS regras rodam no Postgres (funções RPC) e na Edge Function;
- *   o app só exibe o estado devolvido pelo servidor.
+ * O LocalBackend executa estas funções no aparelho e salva o resultado.
  */
 import type { Catalog } from './catalog/index.ts';
 import { STARTER_PLAYER_IDS } from './catalog/demo-catalog.ts';
@@ -17,6 +15,8 @@ import type { Rng } from './rng.ts';
 import { autoLineup, computeChemistry, getFormation, removeFromLineup, resolveCards, teamOverall, validateLineup } from './squad.ts';
 import { RARITY_LABEL } from './rarity.ts';
 import type { MatchResult, TeamSnapshot } from './match/engine.ts';
+import { getOpponent } from './opponents.ts';
+import { PENALTY_RULES, emptyPenaltyState, penaltyTeam, playKick, shootoutStatus, type PenaltyKick, type PenaltySession, type PenaltyState, type ShootoutStatus } from './penalty.ts';
 import { QUIZ_RULES, QUIZ_RECENT_LIMIT, getQuestion, pickQuestion, pickRewardPlayer, quizLevelStatus, quizOf } from './quiz/quiz.ts';
 import { QUIZ_LEVEL_LABEL, QUIZ_SUBJECT_LABEL, toPrompt, type QuizLevel, type QuizPrompt, type QuizQuestion, type QuizSubject } from './quiz/questions.ts';
 import type {
@@ -532,4 +532,79 @@ export function recordAbandonedMatch(s: GameState, args: { matchId: string; mode
     stats: { ...s.stats, played: s.stats.played + 1, losses: s.stats.losses + 1, goalsAgainst: s.stats.goalsAgainst + 3 },
   };
   return addHistory(next, ctx, { kind: 'partida', text: `Partida abandonada contra ${args.opponentName} (W.O. 0 x 3)` });
+}
+
+// ---------------------------------------------------------------------------
+// Disputa de pênaltis
+// ---------------------------------------------------------------------------
+
+/** Estado dos pênaltis, zerando o contador de prêmios quando muda o dia. */
+export function penaltyOf(s: GameState, now: Date): PenaltyState {
+  const day = missionDay(now);
+  const p = s.penalty ?? emptyPenaltyState(day);
+  return p.day === day ? p : { ...p, day, rewardedToday: 0 };
+}
+
+export interface PenaltyKickResult {
+  kick: PenaltyKick;
+  /** disputa como ficou depois da cobrança (também quando terminou) */
+  session: PenaltySession;
+  status: ShootoutStatus;
+  /** moedas ganhas ao terminar (0 se perdeu ou se o limite do dia acabou) */
+  coins: number;
+}
+
+/** Começa uma disputa. Uma disputa anterior sem terminar conta como derrota. */
+export function penaltyStart(s: GameState, opponentId: string, seed: number, ctx: Ctx): GameState {
+  const opp = getOpponent(opponentId, ctx.catalog);
+  if (!opp) throw new GameError('PARTIDA_INVALIDA', 'Adversário não encontrado.');
+  const p = penaltyOf(s, ctx.now);
+  const away = penaltyTeam(
+    opp.name,
+    opp.kit,
+    ctx.catalog.players.filter((x) => x.club === opp.name && x.category === 'atual').map((x) => ({ playerId: x.id })),
+    ctx.catalog,
+  );
+  const home = penaltyTeam(s.club.name, [s.club.primary, s.club.secondary], s.cards, ctx.catalog);
+  const session: PenaltySession = { id: ctx.newId(), startedAt: iso(ctx), opponentId: opp.id, difficulty: opp.difficulty, seed: seed >>> 0, home, away, kicks: [] };
+  let next: GameState = { ...s, penalty: { ...p, played: p.played + (p.pending ? 1 : 0), pending: session } };
+  if (p.pending) {
+    next = addHistory(next, ctx, { kind: 'penaltis', text: `Disputa de pênaltis contra ${p.pending.away.name} abandonada (contou como derrota)` });
+  }
+  return next;
+}
+
+/** Cobra o próximo pênalti da disputa em andamento. */
+export function penaltyKick(s: GameState, sessionId: string, choice: number, ctx: Ctx): { state: GameState; result: PenaltyKickResult } {
+  const p = penaltyOf(s, ctx.now);
+  const session = p.pending;
+  if (!session || session.id !== sessionId) throw new GameError('PENALTI_INVALIDO');
+  const before = shootoutStatus(session.kicks);
+  if (before.finished || !before.next) throw new GameError('PENALTI_INVALIDO');
+  const max = before.next === 'casa' ? 5 : 2;
+  if (!Number.isInteger(choice) || choice < 0 || choice > max) throw new GameError('VALOR_INVALIDO', 'Escolha inválida.');
+  const kick = playKick(session, choice);
+  const updated: PenaltySession = { ...session, kicks: [...session.kicks, kick] };
+  const status = shootoutStatus(updated.kicks);
+  if (!status.finished) {
+    return { state: { ...s, penalty: { ...p, pending: updated } }, result: { kick, session: updated, status, coins: 0 } };
+  }
+  const won = status.outcome === 'vitoria';
+  const coins = won && p.rewardedToday < PENALTY_RULES.rewardedWinsPerDay ? PENALTY_RULES.winCoins : 0;
+  let next: GameState = {
+    ...s,
+    penalty: { ...p, pending: null, played: p.played + 1, wins: p.wins + (won ? 1 : 0), rewardedToday: p.rewardedToday + (coins > 0 ? 1 : 0) },
+  };
+  const score = `${status.homeGoals} x ${status.awayGoals}`;
+  next = credit(next, ctx, coins, 'penaltis', `Vitória nos pênaltis contra ${updated.away.name} (${score})`, updated.id);
+  next = addHistory(next, ctx, {
+    kind: 'penaltis',
+    text:
+      status.outcome === 'vitoria'
+        ? `Venceu ${updated.away.name} nos pênaltis por ${score}${coins ? ` e ganhou ${coins} moedas` : ' (prêmios de hoje já resgatados)'}`
+        : status.outcome === 'derrota'
+          ? `Perdeu para ${updated.away.name} nos pênaltis por ${score}`
+          : `Empate sem fim contra ${updated.away.name} nos pênaltis (${score})`,
+  });
+  return { state: next, result: { kick, session: updated, status, coins } };
 }

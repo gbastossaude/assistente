@@ -10,6 +10,7 @@ const LINKS = [
   ['/carteira', '💰', 'Carteira'],
   ['/partidas', '⚽', 'Partidas'],
   ['/quiz', '🧠', 'Quiz Escolar'],
+  ['/penaltis', '🥅', 'Pênaltis'],
   ['/missoes', '✅', 'Missões e conquistas'],
   ['/historico', '📜', 'Histórico'],
   ['/responsavel', '🛡️', 'Área do responsável'],

@@ -3,7 +3,7 @@
  */
 import type { Catalog } from './catalog/index.ts';
 import { DEMO_CLUBS } from './catalog/demo-catalog.ts';
-import { REAL_LEGENDS_CLUB, REAL_STARS_CLUB } from './catalog/real-catalog.ts';
+import { FLAMENGO_CLUB, REAL_LEGENDS_CLUB, REAL_STARS_CLUB } from './catalog/real-catalog.ts';
 import type { GameState, MissionMetric, PackType } from './types.ts';
 
 export interface Reward {
@@ -81,7 +81,7 @@ export function buildCollections(catalog: Catalog): CollectionDef[] {
     byClub.set(p.club, list);
   }
   for (const [club, ids] of byClub) {
-    const reward: Reward = club === REAL_STARS_CLUB ? { coins: 10_000, pack: 'lendario' } : clubNames.has(club) ? { coins: 2_000, pack: 'prata' } : { coins: 1_000 };
+    const reward: Reward = club === REAL_STARS_CLUB ? { coins: 10_000, pack: 'lendario' } : club === FLAMENGO_CLUB ? { coins: 5_000, pack: 'ouro' } : clubNames.has(club) ? { coins: 2_000, pack: 'prata' } : { coins: 1_000 };
     out.push({ id: `col-${slug(club)}`, title: club, playerIds: ids, reward });
   }
   const historic = catalog.collectible.filter((p) => p.category === 'historico');

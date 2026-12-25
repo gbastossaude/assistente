@@ -60,6 +60,7 @@ export function verifyLedger(wallet: Wallet): { ok: boolean; computedBalance: nu
 }
 
 export const LEDGER_KIND_LABEL: Record<LedgerKind, string> = {
+  penaltis: 'Pênaltis',
   inicial: 'Bônus inicial',
   compra: 'Compra',
   venda: 'Venda',

@@ -6,6 +6,8 @@
  *   aposentados ou veteranos em "Lendas Reais".
  * - Overall e atributos são ESTIMATIVAS do jogo, não dados oficiais nem atualizados.
  *   A idade dos atuais é aproximada (2026 menos o ano de nascimento).
+ * - Flamengo: elenco de REFERÊNCIA (temporada 2025/26), só nomes. Elencos mudam a cada janela
+ *   de transferências; o jogo avisa que a lista pode estar desatualizada.
  * - Ficam fora do grupo "atual" os veteranos com mais chance de terem parado em 2026
  *   (assim o jogo não afirma que alguém ainda joga sem ter certeza).
  */
@@ -21,6 +23,8 @@ import { NATIONS, generateAttributes } from './demo-catalog.ts';
 export const REAL_REFERENCE_YEAR = 2026;
 export const REAL_STARS_CLUB = 'Estrelas do Mundo';
 export const REAL_LEGENDS_CLUB = 'Lendas Reais';
+/** Clube real pedido pelo dono do jogo: só o nome, sem escudo, uniforme oficial ou marca. */
+export const FLAMENGO_CLUB = 'Flamengo';
 const REAL_LEAGUE = 'Jogadores reais (atributos estimados)';
 
 /** Seleções que não existem no catálogo fictício (separadas para não mudar os jogadores gerados). */
@@ -201,6 +205,36 @@ const LEGENDS: LegendRow[] = [
   ['Bebeto', 'BRA', 'ATA', 88],
 ];
 
+/** Elenco de referência do Flamengo (2025/26). Atributos estimados; pode ter mudado. */
+const FLAMENGO: CurrentRow[] = [
+  ['Agustín Rossi', 'ARG', 'GOL', 1995, 81],
+  ['Matheus Cunha', 'BRA', 'GOL', 2001, 74],
+  ['Léo Ortiz', 'BRA', 'ZAG', 1996, 81],
+  ['Léo Pereira', 'BRA', 'ZAG', 1996, 80],
+  ['Danilo', 'BRA', 'ZAG', 1991, 79],
+  ['Guillermo Varela', 'URU', 'LD', 1993, 76],
+  ['Emerson Royal', 'BRA', 'LD', 1999, 76],
+  ['Alex Sandro', 'BRA', 'LE', 1991, 78],
+  ['Ayrton Lucas', 'BRA', 'LE', 1997, 77],
+  ['Jorginho', 'ITA', 'VOL', 1991, 82],
+  ['Erick Pulgar', 'CHI', 'VOL', 1994, 79],
+  ['Allan', 'BRA', 'VOL', 1991, 76],
+  ['Evertton Araújo', 'BRA', 'VOL', 2003, 74],
+  ['Nicolás de la Cruz', 'URU', 'MC', 1997, 80],
+  ['Saúl Ñíguez', 'ESP', 'MC', 1994, 79],
+  ['Giorgian de Arrascaeta', 'URU', 'MEI', 1994, 85],
+  ['Jorge Carrascal', 'COL', 'MEI', 1998, 79],
+  ['Gonzalo Plata', 'ECU', 'PD', 2000, 79],
+  ['Luiz Araújo', 'BRA', 'PD', 1996, 77],
+  ['Michael', 'BRA', 'PD', 1996, 75],
+  ['Samuel Lino', 'BRA', 'PE', 1999, 80],
+  ['Bruno Henrique', 'BRA', 'PE', 1990, 79],
+  ['Everton Cebolinha', 'BRA', 'PE', 1996, 77],
+  ['Pedro', 'BRA', 'ATA', 1997, 82],
+  ['Wallace Yan', 'BRA', 'ATA', 2005, 72],
+];
+
+const FLAMENGO_KIT: [string, string] = ['#b91c1c', '#111111'];
 const STARS_KIT: [string, string] = ['#0f172a', '#22d3ee'];
 const LEGENDS_KIT: [string, string] = ['#78350f', '#fde68a'];
 
@@ -217,7 +251,7 @@ function makeLook(rng: Rng, kit: [string, string]): AvatarLook {
   return { skin: rng.int(0, 5), hair: rng.int(0, 6), hairColor: rng.int(0, 4), beard: rng.int(0, 3) === 0 ? rng.int(1, 2) : 0, kit };
 }
 
-function build(rng: Rng, a: { id: string; name: string; nationality: string; position: Position; age: number; target: number; category: PlayerCategory }): CatalogPlayer {
+function build(rng: Rng, a: { id: string; name: string; nationality: string; position: Position; age: number; target: number; category: PlayerCategory; club?: string; kit?: [string, string] }): CatalogPlayer {
   const nation = nationInfo(a.nationality);
   if (!nation) throw new Error(`Seleção desconhecida: ${a.nationality}`);
   const attributes = generateAttributes(rng, a.position, a.target);
@@ -234,7 +268,7 @@ function build(rng: Rng, a: { id: string; name: string; nationality: string; pos
     id: a.id,
     name: a.name,
     nationality: a.nationality,
-    club: legend ? REAL_LEGENDS_CLUB : REAL_STARS_CLUB,
+    club: a.club ?? (legend ? REAL_LEGENDS_CLUB : REAL_STARS_CLUB),
     league: REAL_LEAGUE,
     region: nation.region,
     position: a.position,
@@ -246,7 +280,7 @@ function build(rng: Rng, a: { id: string; name: string; nationality: string; pos
     marketValue: marketValue(overall, a.position, a.age),
     category: a.category,
     source: 'real',
-    look: makeLook(rng, legend ? LEGENDS_KIT : STARS_KIT),
+    look: makeLook(rng, a.kit ?? (legend ? LEGENDS_KIT : STARS_KIT)),
   };
 }
 
@@ -261,6 +295,10 @@ function generate(): CatalogPlayer[] {
   for (const [name, nationality, position, target] of LEGENDS) {
     // lendas não mostram idade; o valor só entra na conta de preço (lendas não estão à venda)
     out.push(build(rng, { id: `lenda-real-${slug(name)}`, name, nationality, position, age: 30, target, category: 'historico' }));
+  }
+  // sempre por último: não muda os jogadores gerados antes
+  for (const [name, nationality, position, born, target] of FLAMENGO) {
+    out.push(build(rng, { id: `real-fla-${slug(name)}`, name, nationality, position, age: REAL_REFERENCE_YEAR - born, target, category: 'atual', club: FLAMENGO_CLUB, kit: FLAMENGO_KIT }));
   }
   return out;
 }

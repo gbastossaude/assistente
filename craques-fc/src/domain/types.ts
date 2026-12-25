@@ -1,6 +1,7 @@
 /**
  * Tipos centrais do CRAQUES FC (TypeScript puro, sem dependências externas).
  */
+import type { PenaltyState } from './penalty.ts';
 
 export type Position = 'GOL' | 'ZAG' | 'LD' | 'LE' | 'VOL' | 'MC' | 'MEI' | 'PD' | 'PE' | 'ATA';
 export type PositionGroup = 'GK' | 'DEF' | 'MID' | 'ATT';
@@ -87,7 +88,8 @@ export type LedgerKind =
   | 'missao'
   | 'conquista'
   | 'repetida'
-  | 'colecao';
+  | 'colecao'
+  | 'penaltis';
 
 /** Lançamento imutável do livro-razão de moedas. */
 export interface LedgerEntry {
@@ -164,7 +166,7 @@ export interface MatchRecord {
   validated: boolean; // true quando o resultado foi revalidado no servidor
 }
 
-export type HistoryKind = 'clube' | 'compra' | 'venda' | 'pacote' | 'partida' | 'missao' | 'conquista' | 'evolucao' | 'colecao' | 'quiz';
+export type HistoryKind = 'clube' | 'compra' | 'venda' | 'pacote' | 'partida' | 'missao' | 'conquista' | 'evolucao' | 'colecao' | 'quiz' | 'penaltis';
 
 export interface HistoryEvent {
   id: string;
@@ -217,6 +219,8 @@ export interface GameState {
   processedRequests: string[];
   /** Quiz Escolar (opcional para compatibilidade com saves antigos) */
   quiz?: QuizState;
+  /** Disputa de pênaltis (opcional para compatibilidade com saves antigos) */
+  penalty?: PenaltyState;
 }
 
 export type QuizLevelKey = 'facil' | 'medio' | 'dificil' | 'desafio';

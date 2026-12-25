@@ -73,6 +73,7 @@ export function CardDetailSheet({ cardId, onClose }: { cardId: string | null; on
           {player.source === 'real' && (
             <p className="rounded-2xl bg-cyan-400/10 p-3 text-xs text-cyan-100">
               ⭐ Jogador real. O desenho é uma ilustração do jogo e o overall e os atributos são estimativas do CRAQUES FC, não dados oficiais nem atualizados.
+              {player.club === 'Flamengo' && ' Elenco do Flamengo de referência (temporada 2025/26): pode ter mudado. Sem escudo nem uniforme oficial.'}
             </p>
           )}
           <div className="rounded-2xl bg-black/25 p-3">

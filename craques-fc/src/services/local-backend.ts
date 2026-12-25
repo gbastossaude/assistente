@@ -152,6 +152,15 @@ export class LocalBackend implements GameBackend {
     return { state: this.commit(r.state), result: r.result };
   }
 
+  async penaltyStart(opponentId: string) {
+    return this.commit(game.penaltyStart(this.current(), opponentId, randomSeed(), this.ctx()));
+  }
+
+  async penaltyKick(sessionId: string, choice: number) {
+    const r = game.penaltyKick(this.current(), sessionId, choice, this.ctx());
+    return { state: this.commit(r.state), result: r.result };
+  }
+
   async exportData() {
     return { exportadoEm: this.clock().toISOString(), modo: 'demonstracao-local', estado: this.state, responsavel: readJson('guardian') };
   }

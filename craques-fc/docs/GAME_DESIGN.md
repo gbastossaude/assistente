@@ -75,3 +75,19 @@ acertar 2 perguntas do quiz.
   álbum. Repetidas podem ser trocadas por moedas ou por XP.
 * **Para adicionar perguntas:** edite `src/domain/quiz/bank.ts` e rode `npm run seed:sql`.
   Um teste confere a estrutura e recalcula as respostas de Matemática.
+
+## Disputa de pênaltis
+* 5 cobranças para cada lado e morte súbita se empatar (até 15 por lado).
+* Na vez de bater, a criança escolhe um de 6 cantos; o goleiro do computador tenta adivinhar
+  (22% no Fácil até 45% no Lenda). No alto é mais difícil de defender, mas a bola pode ir para fora.
+* Na vez de defender, ela escolhe para onde o goleiro pula (esquerda, meio ou direita).
+* Batedores: os 5 jogadores do elenco com mais finalização; goleiro: o melhor do elenco.
+* Cada cobrança é sorteada com um seed salvo no começo: fechar o app não muda o resultado e
+  começar outra disputa sem terminar conta como derrota.
+* Vitória vale 400 moedas, no máximo 3 vitórias premiadas por dia. Escolhendo ao acaso, a
+  criança vence cerca de 57% no Fácil, 48% no Médio, 36% no Difícil e 27% no Lenda.
+
+## Quiz Escolar
+* 300 perguntas: 25 por matéria (Português, Matemática, Ciências) em cada nível.
+* A resposta certa fica espalhada entre A, B, C e D.
+

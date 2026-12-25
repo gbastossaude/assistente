@@ -26,5 +26,9 @@ O catálogo fica no código (`src/domain/catalog/`):
   à venda no mercado) e 70 lendas ("Lendas Reais", só em pacotes, quiz e álbum). Só o nome é
   real; overall e atributos são estimativas, e a idade dos atuais é aproximada (2026 menos o
   ano de nascimento). Os reais vêm depois dos fictícios, para não mudar a numeração do álbum;
-* 32 adversários, 35 coleções (inclui "Estrelas do Mundo" e "Lendas Reais"), missões,
-  conquistas, formações e 96 perguntas do quiz.
+* 25 jogadores do Flamengo (elenco de referência 2025/26, selo REAL, à venda no mercado);
+* 32 adversários, 36 coleções (inclui "Estrelas do Mundo", "Lendas Reais" e "Flamengo"),
+  missões, conquistas, formações e 300 perguntas do quiz.
+
+`GameState.penalty` guarda a disputa de pênaltis em andamento (seed, times e cobranças) e os
+contadores do dia.

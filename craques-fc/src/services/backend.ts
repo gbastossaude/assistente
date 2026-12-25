@@ -2,7 +2,7 @@ import type { Catalog } from '@/domain/catalog/index.ts';
 import type { Decision, MatchInput, MatchResult } from '@/domain/match/engine.ts';
 import type { Opponent } from '@/domain/opponents.ts';
 import type { ClubIdentity, GameState, Lineup, MatchMode, OpenedPack } from '@/domain/types.ts';
-import type { QuizAnswerResult } from '@/domain/game.ts';
+import type { PenaltyKickResult, QuizAnswerResult } from '@/domain/game.ts';
 import type { QuizLevel, QuizPrompt, QuizSubject } from '@/domain/quiz/questions.ts';
 
 export interface StartedMatch {
@@ -58,6 +58,9 @@ export interface GameBackend {
   /** Quiz Escolar: sorteia a pergunta (sem gabarito) e depois confere a resposta */
   quizNext(subject: QuizSubject | null, level: QuizLevel): Promise<QuizAsked>;
   quizAnswer(attemptId: string, choice: number): Promise<QuizAnswered>;
+  /** Pênaltis: começa a disputa e cobra/defende um pênalti por vez */
+  penaltyStart(opponentId: string): Promise<GameState>;
+  penaltyKick(sessionId: string, choice: number): Promise<{ state: GameState; result: PenaltyKickResult }>;
   /** LGPD: exporta todos os dados do jogador */
   exportData(): Promise<unknown>;
   /** LGPD: apaga todos os dados do jogador */
