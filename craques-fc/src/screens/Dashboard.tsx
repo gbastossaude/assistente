@@ -64,7 +64,7 @@ export function Dashboard() {
             <PackArt type={state.packs[0]!.type} size={70} />
             <div className="flex-1">
               <p className="font-display text-2xl font-extrabold uppercase leading-none text-gold-gradient">{state.packs.length === 1 ? '1 pacote para abrir!' : `${state.packs.length} pacotes para abrir!`}</p>
-              <p className="text-sm text-graphite-300">Ganhos jogando, nas missões e conquistas.</p>
+              <p className="text-sm text-graphite-300">Eles estão esperando no seu Álbum.</p>
             </div>
             <Button onClick={() => navigate('/album?aba=pacotes')}>Abrir</Button>
           </div>

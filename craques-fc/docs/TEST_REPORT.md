@@ -10,8 +10,8 @@ foram retiradas junto com o modo online.
 | Suíte | Comando | Resultado |
 |---|---|---|
 | Tipos (TypeScript estrito) | `npm run typecheck` | ✅ sem erros |
-| Unitários + componentes (Vitest) | `npm test` | ✅ **63/63** |
-| Ponta a ponta no navegador (Playwright) | `npm run test:e2e` | ✅ **9/9** |
+| Unitários + componentes (Vitest) | `npm test` | ✅ **65/65** |
+| Ponta a ponta no navegador (Playwright) | `npm run test:e2e` | ✅ **10/10** |
 | Build de produção + PWA | `npm run build` | ✅ service worker e manifesto gerados |
 
 ## O que está coberto
@@ -63,6 +63,7 @@ foram retiradas junto com o modo online.
 * Decisões inválidas e repetição da mesma partida são rejeitadas.
 
 **Recompensas**
+* Loja de pacotes: desconta o saldo, sem saldo negativo nem compra dupla, e revender dá prejuízo na média.
 * Pacotes: cartas do nível do pacote, sorte de um nível acima perto da chance anunciada; não abre duas vezes.
 * Missões resgatadas uma vez só e renovadas no dia seguinte.
 * Conquistas.

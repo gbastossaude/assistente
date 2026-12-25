@@ -9,7 +9,7 @@ import { STARTER_PLAYER_IDS } from './catalog/demo-catalog.ts';
 import { ECONOMY, GOAL_BONUS, MATCH_REWARDS, MATCH_XP, MAX_CARD_LEVEL, WIN_PACK, sellPrice, xpForLevel, type Difficulty } from './economy.ts';
 import { GameError } from './errors.ts';
 import { postEntry } from './ledger.ts';
-import { isLuckyCard, rollPack } from './packs.ts';
+import { PACKS, isLuckyCard, rollPack } from './packs.ts';
 import { ACHIEVEMENTS, DAILY_MISSIONS, buildCollections, getMission, missionDay, type Reward } from './progression.ts';
 import type { Rng } from './rng.ts';
 import { autoLineup, computeChemistry, getFormation, removeFromLineup, resolveCards, teamOverall, validateLineup } from './squad.ts';
@@ -256,6 +256,17 @@ export function saveLineup(s: GameState, lineup: Lineup, ctx: Ctx): GameState {
 // ---------------------------------------------------------------------------
 // Pacotes e repetidas
 // ---------------------------------------------------------------------------
+
+/** Compra um pacote com as moedas do jogo. Ele vai para "meus pacotes" e é aberto depois. */
+export function buyPack(s: GameState, type: PackType, requestId: string, ctx: Ctx): GameState {
+  const def = Object.hasOwn(PACKS, type) ? PACKS[type] : undefined;
+  if (!def) throw new GameError('PACOTE_INEXISTENTE');
+  if (s.wallet.balance < def.price) throw new GameError('SALDO_INSUFICIENTE');
+  let next = guardRequest(s, requestId);
+  next = addPack(next, ctx, type, 'Comprado com moedas');
+  next = credit(next, ctx, -def.price, 'compra', `Compra: ${def.name}`, next.packs[next.packs.length - 1]!.id);
+  return addHistory(next, ctx, { kind: 'compra', text: `Comprou um ${def.name} por ${def.price.toLocaleString('pt-BR')} moedas` });
+}
 
 export function openPack(s: GameState, packId: string, rng: Rng, ctx: Ctx): { state: GameState; opened: OpenedPack } {
   const pack = s.packs.find((p) => p.id === packId);

@@ -1,7 +1,7 @@
 /**
  * Pacotes de figurinhas.
- * - Conquistados SOMENTE por atividades (vitórias, missões, conquistas, coleções).
- * - NÃO podem ser comprados (nem com moedas do jogo, nem com dinheiro real).
+ * - Ganhos em atividades (vitórias, missões, conquistas, coleções) ou comprados com as moedas
+ *   do jogo. Moedas não são vendidas: nunca há dinheiro real envolvido.
  * - Cada pacote dá jogadores do seu nível (Bronze → Comum, Prata → Raro, Ouro → Épico,
  *   Lendário → Lendário). Com sorte, uma carta vem um nível acima. As chances aparecem no app.
  */
@@ -13,6 +13,11 @@ export interface PackDefinition {
   type: PackType;
   name: string;
   cards: number;
+  /**
+   * preço em moedas do jogo (nunca em dinheiro real). Fica ACIMA da revenda média das cartas:
+   * comprar pacote para revender dá prejuízo na média, então não vira fábrica de moedas.
+   */
+  price: number;
   /** nível do pacote: toda carta é desta raridade, a não ser que venha a sorte */
   base: Rarity;
   /** chance, em cada carta, de vir um nível acima (no Lendário: uma lenda histórica) */
@@ -25,21 +30,21 @@ export interface PackDefinition {
 
 const ORDER: Rarity[] = ['comum', 'raro', 'epico', 'lendario'];
 
-function def(type: PackType, name: string, cards: number, base: Rarity, luck: number, luckLabel: string): PackDefinition {
+function def(type: PackType, name: string, cards: number, price: number, base: Rarity, luck: number, luckLabel: string): PackDefinition {
   const odds: Record<Rarity, number> = { comum: 0, raro: 0, epico: 0, lendario: 0 };
   const up = ORDER[ORDER.indexOf(base) + 1];
   if (up) {
     odds[base] = 1 - luck;
     odds[up] = luck;
   } else odds[base] = 1;
-  return { type, name, cards, base, luck, luckLabel, odds };
+  return { type, name, cards, price, base, luck, luckLabel, odds };
 }
 
 export const PACKS: Record<PackType, PackDefinition> = {
-  bronze: def('bronze', 'Pacote Bronze', 3, 'comum', 0.15, 'um Raro'),
-  prata: def('prata', 'Pacote Prata', 4, 'raro', 0.12, 'um Épico'),
-  ouro: def('ouro', 'Pacote Ouro', 5, 'epico', 0.1, 'um Lendário'),
-  lendario: def('lendario', 'Pacote Lendário', 5, 'lendario', 0.12, 'uma Lenda do futebol'),
+  bronze: def('bronze', 'Pacote Bronze', 3, 15_000, 'comum', 0.15, 'um Raro'),
+  prata: def('prata', 'Pacote Prata', 4, 80_000, 'raro', 0.12, 'um Épico'),
+  ouro: def('ouro', 'Pacote Ouro', 5, 340_000, 'epico', 0.1, 'um Lendário'),
+  lendario: def('lendario', 'Pacote Lendário', 5, 900_000, 'lendario', 0.12, 'uma Lenda do futebol'),
 };
 
 /** A carta veio com sorte (acima do nível do pacote)? */

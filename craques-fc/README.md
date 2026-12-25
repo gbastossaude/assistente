@@ -19,8 +19,9 @@ Matemática e Ciências.
 >   temporada 2025/26. Não é uma fonte oficial: elencos mudam e a lista pode estar desatualizada;
 >   clubes menos conhecidos têm menos jogadores (ver `src/domain/catalog/club-squads.ts`).
 
-> **Sem dinheiro real.** Não existem compras, anúncios, chat ou apostas. Pacotes são ganhos
-> jogando (partidas, missões, conquistas e coleções) e as chances de cada pacote aparecem no app.
+> **Sem dinheiro real.** Não existem compras com dinheiro, anúncios, chat ou apostas. Pacotes são
+> ganhos jogando (partidas, missões, conquistas e coleções) ou comprados com as moedas do jogo,
+> que não são vendidas. As chances de cada pacote aparecem no app.
 
 ## Onde jogar
 

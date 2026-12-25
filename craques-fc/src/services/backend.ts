@@ -1,7 +1,7 @@
 import type { Catalog } from '@/domain/catalog/index.ts';
 import type { Decision, MatchInput, MatchResult } from '@/domain/match/engine.ts';
 import type { Opponent } from '@/domain/opponents.ts';
-import type { ClubIdentity, GameState, Lineup, MatchMode, OpenedPack } from '@/domain/types.ts';
+import type { ClubIdentity, GameState, Lineup, MatchMode, OpenedPack, PackType } from '@/domain/types.ts';
 import type { PenaltyKickResult, QuizAnswerResult } from '@/domain/game.ts';
 import type { QuizLevel, QuizPrompt, QuizSubject } from '@/domain/quiz/questions.ts';
 
@@ -48,6 +48,7 @@ export interface GameBackend {
   buy(playerId: string, requestId: string): Promise<GameState>;
   sell(cardId: string, requestId: string): Promise<GameState>;
   saveLineup(lineup: Lineup): Promise<GameState>;
+  buyPack(type: PackType, requestId: string): Promise<GameState>;
   openPack(packId: string): Promise<{ state: GameState; opened: OpenedPack }>;
   exchangeDuplicate(playerId: string, mode: 'moedas' | 'evoluir'): Promise<GameState>;
   claimMission(missionId: string): Promise<GameState>;

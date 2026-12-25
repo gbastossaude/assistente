@@ -12,7 +12,7 @@ import { verifyLedger } from '@/domain/ledger.ts';
 import { createMatch, simulateMatch, type Decision, type MatchInput } from '@/domain/match/engine.ts';
 import { getOpponent, opponentSnapshot, type Opponent } from '@/domain/opponents.ts';
 import { createRng } from '@/domain/rng.ts';
-import type { GameState, Lineup, MatchMode } from '@/domain/types.ts';
+import type { GameState, Lineup, MatchMode, PackType } from '@/domain/types.ts';
 import type { QuizLevel, QuizQuestion, QuizSubject } from '@/domain/quiz/questions.ts';
 import type { CreateClubInput, FinishedMatch, GameBackend, QuizAnswered, QuizAsked, StartedMatch } from './backend.ts';
 import { clearAll, newId, randomSeed, readJson, removeKey, writeJson } from './storage.ts';
@@ -86,6 +86,10 @@ export class LocalBackend implements GameBackend {
 
   async saveLineup(lineup: Lineup) {
     return this.commit(game.saveLineup(this.current(), lineup, this.ctx()));
+  }
+
+  async buyPack(type: PackType, requestId: string) {
+    return this.commit(game.buyPack(this.current(), type, requestId, this.ctx()));
   }
 
   async openPack(packId: string) {

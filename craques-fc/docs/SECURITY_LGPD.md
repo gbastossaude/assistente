@@ -17,8 +17,8 @@ pela internet. Tudo fica no armazenamento local do navegador (`localStorage`).
   PIN, libera mais tempo.
 * **Não existe:** chat, contato com outras pessoas, perfis públicos, anúncios, compras com
   dinheiro real ou apostas.
-* **Pacotes:** só são ganhos com atividades do jogo e nunca são vendidos, nem por moedas do
-  jogo. As chances são públicas na tela do álbum.
+* **Pacotes:** ganhos com atividades ou comprados com as moedas do jogo, que não podem ser
+  compradas com dinheiro. As chances são públicas na tela do álbum e na confirmação da compra.
   * ⚖️ *Recomendação:* antes de divulgar o jogo, faça uma **revisão jurídica** sobre caixas de
     recompensa aleatórias para crianças no Brasil (ECA e normas recentes sobre ambientes
     digitais infantis), mesmo sem dinheiro real. Se necessário, troque o sorteio por

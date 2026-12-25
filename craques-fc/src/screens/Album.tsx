@@ -11,7 +11,9 @@ import { PackOpening } from '@/components/PackOpening.tsx';
 import { PACKS } from '@/domain/packs.ts';
 import { RARITY_LABEL, RARITY_ORDER } from '@/domain/rarity.ts';
 import { ECONOMY } from '@/domain/economy.ts';
-import type { CatalogPlayer, OpenedPack } from '@/domain/types.ts';
+import { newRequestId } from '@/hooks/useDerived.ts';
+import { Sheet } from '@/components/ui/Sheet.tsx';
+import type { CatalogPlayer, OpenedPack, PackType } from '@/domain/types.ts';
 import type { Reward } from '@/domain/progression.ts';
 
 type Tab = 'colecoes' | 'selecoes' | 'pacotes' | 'repetidas' | 'lendas';
@@ -45,6 +47,9 @@ export default function Album() {
   const tab = (params.get('aba') as Tab) || 'colecoes';
   const [expanded, setExpanded] = useState<string | null>(null);
   const [opened, setOpened] = useState<OpenedPack | null>(null);
+  const [buying, setBuying] = useState<PackType | null>(null);
+  const buyDef = buying ? PACKS[buying] : null;
+  const balance = state.wallet.balance;
   const numbers = useMemo(() => new Map(catalog.collectible.map((p, i) => [p.id, i + 1])), [catalog]);
   const have = (id: string) => !!state.album[id];
   const total = catalog.collectible.length;
@@ -158,7 +163,7 @@ export default function Album() {
       {tab === 'pacotes' && (
         <div className="space-y-4">
           {state.packs.length === 0 ? (
-            <EmptyState icon="🎁" title="Nenhum pacote" text="Ganhe pacotes vencendo partidas difíceis, completando missões, conquistas e coleções." />
+            <EmptyState icon="🎁" title="Nenhum pacote" text="Ganhe pacotes vencendo partidas difíceis, completando missões, conquistas e coleções, ou compre com suas moedas aqui embaixo." />
           ) : (
             <div className="grid grid-cols-2 gap-3">
               {state.packs.map((p) => (
@@ -181,8 +186,34 @@ export default function Album() {
             </div>
           )}
           <Panel>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <p className="font-display text-lg font-extrabold uppercase text-gold-400">🛒 Loja de pacotes</p>
+              <span className="text-sm text-graphite-300">
+                Saldo: <Coins value={balance} />
+              </span>
+            </div>
+            <ul className="space-y-2">
+              {Object.values(PACKS).map((d) => (
+                <li key={d.type} className="flex items-center gap-3 rounded-2xl bg-black/25 p-2">
+                  <PackArt type={d.type} size={56} />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-display text-lg font-bold uppercase leading-tight">{d.name}</p>
+                    <p className="text-xs text-graphite-300">
+                      {d.cards} cartas · {RARITY_LABEL[d.base]}
+                    </p>
+                    <Coins value={d.price} size={14} />
+                  </div>
+                  <Button size="sm" variant="green" disabled={busy || balance < d.price} onClick={() => setBuying(d.type)} data-testid={`buy-pack-${d.type}`}>
+                    {balance < d.price ? 'Sem saldo' : 'Comprar'}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-[11px] text-graphite-400">Só com as moedas ganhas no jogo. Não existe compra com dinheiro real.</p>
+          </Panel>
+          <Panel>
             <p className="mb-2 font-display text-lg font-extrabold uppercase text-gold-400">Chances de cada pacote</p>
-            <p className="mb-2 text-xs text-graphite-300">Pacotes não são vendidos: só se ganha jogando. Cada pacote traz jogadores do seu nível e, com sorte, uma carta vem um nível acima. As chances, por carta, são sempre mostradas aqui.</p>
+            <p className="mb-2 text-xs text-graphite-300">Cada pacote traz jogadores do seu nível e, com sorte, uma carta vem um nível acima. As chances, por carta, são sempre mostradas aqui.</p>
             <table className="w-full text-center text-xs">
               <thead>
                 <tr className="text-graphite-300">
@@ -257,6 +288,56 @@ export default function Album() {
           )}
         </div>
       )}
+
+      <Sheet open={!!buyDef} onClose={() => setBuying(null)} title="Comprar pacote">
+        {buyDef && (
+          <div className="space-y-4">
+            <div className="flex items-center gap-4">
+              <PackArt type={buyDef.type} size={96} />
+              <div>
+                <p className="font-display text-2xl font-extrabold uppercase">{buyDef.name}</p>
+                <p className="text-sm text-graphite-300">
+                  {buyDef.cards} cartas de nível {RARITY_LABEL[buyDef.base]}. Em cada uma, {Math.round(buyDef.luck * 100)}% de chance de vir {buyDef.luckLabel}.
+                </p>
+              </div>
+            </div>
+            <div className="space-y-1 rounded-2xl bg-black/30 p-3 text-sm">
+              <div className="flex justify-between">
+                <span>Preço</span>
+                <Coins value={buyDef.price} />
+              </div>
+              <div className="flex justify-between">
+                <span>Seu saldo</span>
+                <Coins value={balance} />
+              </div>
+              <div className="flex justify-between border-t border-white/10 pt-1 font-bold">
+                <span>Depois da compra</span>
+                <Coins value={Math.max(0, balance - buyDef.price)} />
+              </div>
+            </div>
+            <p className="text-xs text-graphite-400">Os jogadores são sorteados e podem vir repetidos. Não dá para devolver o pacote.</p>
+            <div className="flex gap-2">
+              <Button variant="ghost" className="flex-1" onClick={() => setBuying(null)}>
+                Cancelar
+              </Button>
+              <Button
+                variant="green"
+                className="flex-1"
+                disabled={busy || balance < buyDef.price}
+                onClick={async () => {
+                  const r = await run((b) => b.buyPack(buyDef.type, newRequestId()), { success: `${buyDef.name} comprado! Agora é só abrir.` });
+                  if (r) {
+                    setBuying(null);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
+                }}
+              >
+                Confirmar
+              </Button>
+            </div>
+          </div>
+        )}
+      </Sheet>
 
       {opened && <PackOpening opened={opened} catalog={catalog} onClose={() => setOpened(null)} />}
     </div>

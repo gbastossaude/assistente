@@ -32,17 +32,20 @@ acertar 2 perguntas do quiz.
 
 **Coleções:** uma por clube fictício, mais Lendas Fictícias, Estrelas do Mundo, Lendas Reais, Craques da Europa, das Américas, da África e da Ásia e Lendas do Mundo (jogadores reais; prêmio de 10.000 moedas + Pacote Lendário cada). A aba **Lendas** do Álbum reúne as coleções de lendas, e as figurinhas que faltam mostram o nome do jogador.
 
-## Pacotes (só ganhos jogando; chances visíveis no app)
+## Pacotes (ganhos jogando ou comprados com moedas do jogo; chances visíveis no app)
 
 Cada pacote traz jogadores do seu nível. Com sorte, uma carta vem um nível acima (chance por carta):
 
-| Pacote | Cartas | Nível das cartas | Sorte (por carta) |
-|---|---|---|---|
-| Bronze | 3 | Comum | 15% de vir um Raro |
-| Prata | 4 | Raro | 12% de vir um Épico |
-| Ouro | 5 | Épico | 10% de vir um Lendário |
-| Lendário | 5 | Lendário (craques atuais) | 12% de vir uma Lenda do futebol |
+| Pacote | Cartas | Nível das cartas | Sorte (por carta) | Preço (moedas) |
+|---|---|---|---|---|
+| Bronze | 3 | Comum | 15% de vir um Raro | 15.000 |
+| Prata | 4 | Raro | 12% de vir um Épico | 80.000 |
+| Ouro | 5 | Épico | 10% de vir um Lendário | 340.000 |
+| Lendário | 5 | Lendário (craques atuais) | 12% de vir uma Lenda do futebol | 900.000 |
 
+* **Loja** (pedido do responsável): só com moedas do jogo, que não são vendidas. O preço fica acima
+  da revenda média das cartas (13.700 / 72.400 / 310.600 / 829.900), para que comprar e revender
+  dê prejuízo na média. Se mudar o catálogo ou as chances, refaça essa conta (há um teste).
 * A carta da sorte é revelada por último, com o aviso “🍀 Que sorte!”.
 * As lendas Épicas (e as poucas Raras) saem nos pacotes do seu nível; as Lendárias, só na sorte do
   Ouro e do Lendário (ou no quiz Desafio).

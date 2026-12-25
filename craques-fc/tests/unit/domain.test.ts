@@ -344,6 +344,32 @@ describe('pacotes', () => {
     }
   });
 
+  it('comprar pacote: desconta o saldo uma vez, sem saldo negativo nem tipo inválido', () => {
+    const ctx = makeCtx();
+    const s = newGame(ctx);
+    const bought = game.buyPack(s, 'bronze', 'req-pack-0001', ctx);
+    expect(bought.wallet.balance).toBe(s.wallet.balance - PACKS.bronze.price);
+    expect(bought.packs).toHaveLength(s.packs.length + 1);
+    expect(bought.packs.at(-1)).toMatchObject({ type: 'bronze', origin: 'Comprado com moedas' });
+    expect(verifyLedger(bought.wallet).ok).toBe(true);
+    const rich = { ...bought, wallet: { ...bought.wallet, balance: 1_000_000 } };
+    expectCode(() => game.buyPack(rich, 'bronze', 'req-pack-0001', ctx), 'REQUISICAO_DUPLICADA');
+    expectCode(() => game.buyPack(bought, 'bronze', 'req-pack-0002', ctx), 'SALDO_INSUFICIENTE');
+    expectCode(() => game.buyPack(rich, 'toString' as never, 'req-pack-0003', ctx), 'PACOTE_INEXISTENTE');
+    const { opened } = game.openPack(bought, bought.packs.at(-1)!.id, createRng(3), ctx);
+    expect(opened.players).toHaveLength(PACKS.bronze.cards);
+  });
+
+  it('comprar pacote para revender dá prejuízo na média', () => {
+    const rng = createRng(77);
+    for (const def of Object.values(PACKS)) {
+      const n = 3000;
+      let resale = 0;
+      for (let i = 0; i < n; i++) for (const p of rollPack(def.type, catalog, rng)) resale += sellPrice(p.marketValue, 1);
+      expect(resale / n).toBeLessThan(def.price * 0.97);
+    }
+  });
+
   it('abrir pacote coloca no álbum e não abre duas vezes', () => {
     const ctx = makeCtx();
     const s = newGame(ctx);

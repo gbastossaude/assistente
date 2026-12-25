@@ -83,6 +83,21 @@ test('quiz escolar: acerto dá um jogador e todos os níveis ficam abertos', asy
   await expect(page.getByTestId('quiz-start-medio')).toBeEnabled();
 });
 
+test('loja de pacotes: compra com o saldo, confirma e abre', async ({ page }) => {
+  await onboarding(page);
+  await page.goto('/album?aba=pacotes');
+  await expect(page.getByTestId('buy-pack-lendario')).toBeDisabled();
+  await page.getByTestId('buy-pack-bronze').click();
+  await page.getByRole('dialog', { name: 'Comprar pacote' }).getByRole('button', { name: 'Confirmar' }).click();
+  await expect.poll(() => balance(page)).toBe(5000);
+  await expect(page.getByText('Comprado com moedas')).toBeVisible();
+  // sem saldo para outro
+  await expect(page.getByTestId('buy-pack-bronze')).toBeDisabled();
+  await page.reload();
+  await page.getByRole('button', { name: 'Abrir', exact: true }).last().click();
+  await expect(page.getByRole('dialog', { name: 'Abrindo pacote' })).toBeVisible();
+});
+
 test('tempo esgotado: bloqueia o jogo, mas o quiz continua liberado', async ({ page }) => {
   await onboarding(page);
   await page.evaluate(() => {

@@ -201,7 +201,7 @@ export default function Guardian() {
           <li>✅ Sem chat e sem contato com outros jogadores</li>
           <li>✅ Sem anúncios e sem rastreadores de terceiros</li>
           <li>✅ Sem compras com dinheiro real e sem apostas</li>
-          <li>✅ Pacotes só são ganhos jogando, com chances sempre visíveis</li>
+          <li>✅ Pacotes ganhos jogando ou comprados só com moedas do jogo, com chances sempre visíveis</li>
           <li>✅ Só um apelido é pedido para a criança</li>
           <li>
             ✅ Consentimento do responsável registrado em {settings?.consentAt ? new Date(settings.consentAt).toLocaleString('pt-BR') : '—'} (termo {settings?.consentVersion ?? CONSENT_VERSION})
