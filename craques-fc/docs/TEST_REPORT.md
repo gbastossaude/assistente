@@ -34,7 +34,10 @@ foram retiradas junto com o modo online.
 * No navegador: bate, defende, recarrega no meio sem perder a disputa e joga até o fim.
 
 **Quiz**
-* 25 perguntas por matéria e nível (300), sem enunciados repetidos; ids antigos preservados.
+* 40 perguntas por matéria e nível (480), sem enunciados repetidos; ids antigos preservados.
+
+**Elencos**
+* 20 clubes da Série A e clubes da Libertadores, todos à venda e com seleção conhecida.
 
 **Compra, venda e saldo**
 * Débito correto, carta no elenco e no banco.

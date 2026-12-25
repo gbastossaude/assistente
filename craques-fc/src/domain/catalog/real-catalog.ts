@@ -18,6 +18,7 @@ import { rarityFromOverall } from '../rarity.ts';
 import { ATTRIBUTE_KEYS } from '../types.ts';
 import type { AvatarLook, CatalogPlayer, PlayerCategory, Position, Region } from '../types.ts';
 import { NATIONS, generateAttributes } from './demo-catalog.ts';
+import { CLUB_SQUADS } from './club-squads.ts';
 
 /** Ano de referência das idades aproximadas. */
 export const REAL_REFERENCE_YEAR = 2026;
@@ -26,6 +27,8 @@ export const REAL_LEGENDS_CLUB = 'Lendas Reais';
 /** Clube real pedido pelo dono do jogo: só o nome, sem escudo, uniforme oficial ou marca. */
 export const FLAMENGO_CLUB = 'Flamengo';
 const REAL_LEAGUE = 'Jogadores reais (atributos estimados)';
+export const BRASILEIRAO_LEAGUE = 'Brasileirão (elenco de referência 2025/26)';
+export const LIBERTADORES_LEAGUE = 'Libertadores (elenco de referência 2025/26)';
 
 /** Seleções que não existem no catálogo fictício (separadas para não mudar os jogadores gerados). */
 export const EXTRA_NATIONS: Record<string, { name: string; flag: string; region: Region }> = {
@@ -41,6 +44,12 @@ export const EXTRA_NATIONS: Record<string, { name: string; flag: string; region:
   CIV: { name: 'Costa do Marfim', flag: '🇨🇮', region: 'outras' },
   CMR: { name: 'Camarões', flag: '🇨🇲', region: 'outras' },
   LBR: { name: 'Libéria', flag: '🇱🇷', region: 'outras' },
+  VEN: { name: 'Venezuela', flag: '🇻🇪', region: 'america-do-sul' },
+  PER: { name: 'Peru', flag: '🇵🇪', region: 'america-do-sul' },
+  DEN: { name: 'Dinamarca', flag: '🇩🇰', region: 'europa' },
+  ANG: { name: 'Angola', flag: '🇦🇴', region: 'outras' },
+  PAN: { name: 'Panamá', flag: '🇵🇦', region: 'outras' },
+  HAI: { name: 'Haiti', flag: '🇭🇹', region: 'outras' },
 };
 
 /** Nome e bandeira de qualquer seleção usada no jogo. */
@@ -251,7 +260,7 @@ function makeLook(rng: Rng, kit: [string, string]): AvatarLook {
   return { skin: rng.int(0, 5), hair: rng.int(0, 6), hairColor: rng.int(0, 4), beard: rng.int(0, 3) === 0 ? rng.int(1, 2) : 0, kit };
 }
 
-function build(rng: Rng, a: { id: string; name: string; nationality: string; position: Position; age: number; target: number; category: PlayerCategory; club?: string; kit?: [string, string] }): CatalogPlayer {
+function build(rng: Rng, a: { id: string; name: string; nationality: string; position: Position; age: number; target: number; category: PlayerCategory; club?: string; kit?: [string, string]; league?: string }): CatalogPlayer {
   const nation = nationInfo(a.nationality);
   if (!nation) throw new Error(`Seleção desconhecida: ${a.nationality}`);
   const attributes = generateAttributes(rng, a.position, a.target);
@@ -269,7 +278,7 @@ function build(rng: Rng, a: { id: string; name: string; nationality: string; pos
     name: a.name,
     nationality: a.nationality,
     club: a.club ?? (legend ? REAL_LEGENDS_CLUB : REAL_STARS_CLUB),
-    league: REAL_LEAGUE,
+    league: a.league ?? REAL_LEAGUE,
     region: nation.region,
     position: a.position,
     age: a.age,
@@ -298,7 +307,14 @@ function generate(): CatalogPlayer[] {
   }
   // sempre por último: não muda os jogadores gerados antes
   for (const [name, nationality, position, born, target] of FLAMENGO) {
-    out.push(build(rng, { id: `real-fla-${slug(name)}`, name, nationality, position, age: REAL_REFERENCE_YEAR - born, target, category: 'atual', club: FLAMENGO_CLUB, kit: FLAMENGO_KIT }));
+    out.push(build(rng, { id: `real-fla-${slug(name)}`, name, nationality, position, age: REAL_REFERENCE_YEAR - born, target, category: 'atual', club: FLAMENGO_CLUB, kit: FLAMENGO_KIT, league: BRASILEIRAO_LEAGUE }));
+  }
+  // demais clubes do Brasileirão e da Libertadores (sempre depois do Flamengo)
+  for (const squad of CLUB_SQUADS) {
+    const league = squad.competition === 'brasileirao' ? BRASILEIRAO_LEAGUE : LIBERTADORES_LEAGUE;
+    for (const [name, nationality, position, born, target] of squad.players) {
+      out.push(build(rng, { id: `real-${squad.code}-${slug(name)}`, name, nationality, position, age: REAL_REFERENCE_YEAR - born, target, category: 'atual', club: squad.club, kit: squad.kit, league }));
+    }
   }
   return out;
 }

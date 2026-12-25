@@ -3,17 +3,18 @@
  * Cada pergunta tem 4 alternativas, a resposta certa (índice) e uma explicação curta.
  * Este arquivo tem o gabarito e é carregado sob demanda (ver services/local-backend.ts).
  *
- * Para adicionar perguntas: inclua no FIM da lista do nível em bank-extra.ts, para não mudar
+ * Para adicionar perguntas: inclua no FIM da lista do nível em bank-extra2.ts, para não mudar
  * os ids das perguntas que já existem.
  */
 import type { QuizLevel, QuizQuestion, QuizSubject } from './questions.ts';
 import { EXTRA_QUESTIONS, type Row } from './bank-extra.ts';
+import { EXTRA_QUESTIONS_2 } from './bank-extra2.ts';
 
 const LEVEL_CODE: Record<QuizLevel, string> = { facil: 'f', medio: 'm', dificil: 'd', desafio: 'x' };
 const SUBJECT_CODE: Record<QuizSubject, string> = { portugues: 'pt', matematica: 'mt', ciencias: 'ci' };
 
 function bank(subject: QuizSubject, level: QuizLevel, original: Row[]): QuizQuestion[] {
-  const rows = [...original, ...EXTRA_QUESTIONS[subject][level]];
+  const rows = [...original, ...EXTRA_QUESTIONS[subject][level], ...EXTRA_QUESTIONS_2[subject][level]];
   return rows.map(([topic, prompt, options, answer, explanation], i) => ({
     id: `${SUBJECT_CODE[subject]}-${LEVEL_CODE[level]}-${String(i + 1).padStart(2, '0')}`,
     subject,

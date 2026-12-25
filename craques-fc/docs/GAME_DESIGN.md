@@ -88,6 +88,6 @@ acertar 2 perguntas do quiz.
   criança vence cerca de 57% no Fácil, 48% no Médio, 36% no Difícil e 27% no Lenda.
 
 ## Quiz Escolar
-* 300 perguntas: 25 por matéria (Português, Matemática, Ciências) em cada nível.
+* 480 perguntas: 40 por matéria (Português, Matemática, Ciências) em cada nível.
 * A resposta certa fica espalhada entre A, B, C e D.
 

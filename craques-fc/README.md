@@ -5,14 +5,17 @@ time de cartas, gerenciamento de clube, álbum de figurinhas, mercado, evoluçã
 jogadores, partidas automáticas e interativas e um **Quiz Escolar** de Português,
 Matemática e Ciências.
 
-> **Jogadores fictícios e reais.** Clubes, ligas e valores são **fictícios**. Os jogadores
-> inventados têm o selo **DEMO**. Há também **135 jogadores reais** (65 em atividade no grupo
-> "Estrelas do Mundo" e 70 em "Lendas Reais"), com o selo **REAL**: só o nome é real. O desenho
-> é uma ilustração original do jogo e o overall e os atributos são **estimativas** do CRAQUES FC,
-> não dados oficiais nem atualizados. Nenhum clube real é citado. Não há fotos, escudos ou
-> marcas reais (ver `src/domain/catalog/real-catalog.ts`). O **Flamengo** tem 25 jogadores do
-> elenco de referência da temporada 2025/26, só com os nomes, sem escudo nem uniforme oficial;
-> elencos mudam e a lista pode estar desatualizada.
+> **Jogadores fictícios e reais.** Valores, moedas e os clubes adversários das partidas são
+> **fictícios**; os jogadores inventados têm o selo **DEMO**. Os **436 jogadores reais** têm o
+> selo **REAL** e só o nome (e o clube, quando há) é real: o desenho é uma ilustração original do
+> jogo e o overall, os atributos e a idade são **estimativas** do CRAQUES FC, não dados oficiais.
+> Não há fotos, escudos, uniformes oficiais ou marcas.
+> * 65 craques em atividade ("Estrelas do Mundo") e 70 lendas ("Lendas Reais"), sem clube
+>   (ver `src/domain/catalog/real-catalog.ts`);
+> * **Brasileirão e Libertadores:** 301 jogadores de 33 clubes (os 20 da Série A e 13
+>   estrangeiros da Libertadores), com os mais conhecidos de cada elenco de referência da
+>   temporada 2025/26. Não é uma fonte oficial: elencos mudam e a lista pode estar desatualizada;
+>   clubes menos conhecidos têm menos jogadores (ver `src/domain/catalog/club-squads.ts`).
 
 > **Sem dinheiro real.** Não existem compras, anúncios, chat ou apostas. Pacotes são ganhos
 > jogando (partidas, missões, conquistas e coleções) e as chances de cada pacote aparecem no app.

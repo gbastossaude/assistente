@@ -260,7 +260,7 @@ const CI_DESAFIO: Row[] = [
  * Espalha a resposta certa pelas 4 posições (A, B, C, D), girando as alternativas.
  * Assim a criança não aprende que "a certa costuma ser a B".
  */
-function spread(rows: Row[], salt: number): Row[] {
+export function spread(rows: Row[], salt: number): Row[] {
   return rows.map(([topic, prompt, options, answer, explanation], i) => {
     const target = (i + salt) % 4;
     const shift = (target - answer + 4) % 4;

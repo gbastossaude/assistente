@@ -63,12 +63,19 @@ describe('raridade e catálogo demo', () => {
     expect(fla.length).toBe(25);
     expect(catalog.require('real-fla-giorgian-de-arrascaeta').overall).toBe(85);
     expect(fla.every((p) => catalog.market.includes(p))).toBe(true);
+    // Brasileirão e Libertadores: elencos de referência, todos à venda e com seleção conhecida
+    const ref = real.filter((p) => p.league.includes('referência'));
+    expect(ref.length).toBeGreaterThan(250);
+    expect(new Set(ref.filter((p) => p.league.startsWith('Brasileirão')).map((p) => p.club)).size).toBe(20);
+    expect(ref.every((p) => catalog.market.includes(p))).toBe(true);
+    expect(catalog.require('real-pal-raphael-veiga').club).toBe('Palmeiras');
+    expect(catalog.require('real-riv-franco-armani').league).toContain('Libertadores');
     // os fictícios vêm antes: a numeração do álbum e os jogadores salvos não mudam
     const firstReal = catalog.players.findIndex((p) => p.source === 'real');
     expect(catalog.players.slice(firstReal).every((p) => p.source === 'real')).toBe(true);
     expect(catalog.players.slice(0, firstReal).every((p) => p.source === 'demo')).toBe(true);
     for (const p of real) {
-      expect(['Estrelas do Mundo', 'Lendas Reais', 'Flamengo']).toContain(p.club);
+      expect(p.club.length).toBeGreaterThan(2);
       expect(p.category === 'atual' ? p.club !== 'Lendas Reais' : p.club === 'Lendas Reais').toBe(true);
       expect(nationInfo(p.nationality)).toBeDefined();
     }

@@ -228,7 +228,7 @@ export default function Market() {
                   {open.source === 'real' ? `~${open.age}` : open.age} anos · potencial {open.potential}
                 </p>
                 <p className="text-xs text-graphite-500">
-                  {open.source === 'real' ? `Jogador real · ilustração do jogo · atributos estimados, não oficiais${open.club === 'Flamengo' ? ' · elenco de referência 2025/26, pode ter mudado' : ''}` : 'Jogador fictício (dados de demonstração)'}
+                  {open.source === 'real' ? `Jogador real · ilustração do jogo · atributos estimados, não oficiais${open.league.includes('referência') ? ' · elenco de referência 2025/26, pode ter mudado' : ''}` : 'Jogador fictício (dados de demonstração)'}
                 </p>
               </div>
             </div>

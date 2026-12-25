@@ -32,7 +32,7 @@ const code = (fn: () => unknown) => {
 describe('banco de perguntas', () => {
   it('tem perguntas para cada matéria e nível, com ids únicos e gabarito válido', () => {
     expect(new Set(bank.map((q) => q.id)).size).toBe(bank.length);
-    for (const s of QUIZ_SUBJECTS) for (const l of QUIZ_LEVELS) expect(bank.filter((q) => q.subject === s && q.level === l).length).toBe(25);
+    for (const s of QUIZ_SUBJECTS) for (const l of QUIZ_LEVELS) expect(bank.filter((q) => q.subject === s && q.level === l).length).toBe(40);
     // perguntas originais continuam com os mesmos ids
     expect(bank.find((q) => q.id === 'pt-f-01')!.prompt).toContain('substantivo');
     expect(bank.find((q) => q.id === 'ci-x-08')!.prompt).toContain('vasos');
