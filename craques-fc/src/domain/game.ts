@@ -6,7 +6,7 @@
  */
 import type { Catalog } from './catalog/index.ts';
 import { STARTER_PLAYER_IDS } from './catalog/demo-catalog.ts';
-import { ECONOMY, GOAL_BONUS, MATCH_REWARDS, MATCH_XP, MAX_CARD_LEVEL, WIN_PACK, sellPrice, xpForLevel, type Difficulty } from './economy.ts';
+import { ECONOMY, GOAL_BONUS, MATCH_REWARDS, MATCH_XP, MAX_CARD_LEVEL, WIN_PACK, clubXpForLevel, levelUpRarity, sellPrice, xpForLevel, type Difficulty } from './economy.ts';
 import { GameError } from './errors.ts';
 import { postEntry } from './ledger.ts';
 import { PACKS, isLuckyCard, rollPack } from './packs.ts';
@@ -17,13 +17,16 @@ import { RARITY_LABEL } from './rarity.ts';
 import type { MatchResult, TeamSnapshot } from './match/engine.ts';
 import { getOpponent } from './opponents.ts';
 import { PENALTY_RULES, emptyPenaltyState, penaltyTeam, playKick, shootoutStatus, type PenaltyKick, type PenaltySession, type PenaltyState, type ShootoutStatus } from './penalty.ts';
-import { QUIZ_RULES, QUIZ_RECENT_LIMIT, getQuestion, pickQuestion, pickRewardPlayer, quizOf } from './quiz/quiz.ts';
+import { QUIZ_RULES, QUIZ_RECENT_LIMIT, getQuestion, pickQuestion, pickPrizePlayer, pickRewardPlayer, quizOf } from './quiz/quiz.ts';
 import { QUIZ_LEVEL_LABEL, QUIZ_SUBJECT_LABEL, toPrompt, type QuizLevel, type QuizPrompt, type QuizQuestion, type QuizSubject } from './quiz/questions.ts';
 import type {
+  CardOrigin,
+  CardPrize,
   ClubIdentity,
   GameState,
   HistoryEvent,
   LedgerKind,
+  LevelUp,
   Lineup,
   MatchMode,
   MatchOutcome,
@@ -71,6 +74,37 @@ function addToAlbum(s: GameState, ctx: Ctx, playerId: string, asDuplicate: boole
     ? { ...prev, total: prev.total + 1, duplicates: prev.duplicates + (asDuplicate ? 1 : 0) }
     : { firstAt: iso(ctx), total: 1, duplicates: asDuplicate ? 1 : 0 };
   return { ...s, album: { ...s.album, [playerId]: entry } };
+}
+
+/** Entrega uma figurinha: vira carta do elenco ou, se já tiver o jogador (ou o elenco estiver cheio), vai para as repetidas. */
+function giveFigurinha(s: GameState, ctx: Ctx, playerId: string, origin: CardOrigin): { state: GameState; prize: CardPrize } {
+  const isNew = !s.album[playerId];
+  const duplicate = s.cards.some((c) => c.playerId === playerId) || s.cards.length >= ECONOMY.maxSquadSize;
+  let next = s;
+  if (!duplicate) {
+    const card: OwnedCard = { id: ctx.newId(), playerId, origin, acquiredAt: iso(ctx), level: 1, xp: 0, pricePaid: 0 };
+    next = { ...next, cards: [...next.cards, card] };
+  }
+  return { state: addToAlbum(next, ctx, playerId, duplicate), prize: { playerId, isNew, duplicate } };
+}
+
+/** Soma XP ao clube. Cada nível alcançado dá uma figurinha (raridade em `levelUpRarity`). */
+export function giveClubXp(s: GameState, xp: number, rng: Rng, ctx: Ctx): { state: GameState; levelUps: LevelUp[] } {
+  let next: GameState = { ...s, club: { ...s.club, xp: s.club.xp + xp } };
+  const levelUps: LevelUp[] = [];
+  while (next.club.xp >= clubXpForLevel(next.club.level)) {
+    const level = next.club.level + 1;
+    next = { ...next, club: { ...next.club, xp: next.club.xp - clubXpForLevel(next.club.level), level } };
+    const player = pickPrizePlayer(levelUpRarity(level), ctx.catalog, next.album, rng);
+    const given = giveFigurinha(next, ctx, player.id, 'nivel');
+    levelUps.push({ level, ...given.prize });
+    next = addHistory(given.state, ctx, {
+      kind: 'clube',
+      text: `O clube subiu para o nível ${level} e ganhou ${player.name} (${RARITY_LABEL[player.rarity]})${given.prize.duplicate ? ' — foi para as repetidas' : ''}`,
+      playerId: player.id,
+    });
+  }
+  return { state: next, levelUps };
 }
 
 export function bumpMission(s: GameState, metric: MissionMetric, amount: number): GameState {
@@ -379,8 +413,9 @@ export function matchCoins(difficulty: Difficulty, goalsFor: number, goalsAgains
 export function applyMatchResult(
   s: GameState,
   args: { matchId: string; mode: MatchMode; opponentId: string; opponentName: string; difficulty: Difficulty; result: MatchResult; validated: boolean },
+  rng: Rng,
   ctx: Ctx,
-): GameState {
+): { state: GameState; levelUps: LevelUp[] } {
   if (s.matches.some((m) => m.id === args.matchId)) throw new GameError('REQUISICAO_DUPLICADA');
   const { result } = args;
   const gf = result.homeGoals;
@@ -422,21 +457,15 @@ export function applyMatchResult(
     if (!next.cards.some((c) => c.id === line.cardId)) continue;
     next = giveCardXp(next, ctx, line.cardId, xp + line.goals * 10 + line.assists * 5);
   }
-  // XP do clube
-  let clubXp = next.club.xp + xp;
-  let level = next.club.level;
-  while (clubXp >= level * 200) {
-    clubXp -= level * 200;
-    level += 1;
-  }
-  next = { ...next, club: { ...next.club, xp: clubXp, level } };
   const pack = outcome === 'vitoria' ? WIN_PACK[args.difficulty] : undefined;
   if (pack) next = addPack(next, ctx, pack, `Vitória sobre ${args.opponentName}`);
   next = bumpMission(next, 'partidas', 1);
   if (outcome === 'vitoria') next = bumpMission(next, 'vitorias', 1);
   next = bumpMission(next, 'gols', gf);
   next = addHistory(next, ctx, { kind: 'partida', text: `${label}: ${s.club.name} ${gf} x ${ga} ${args.opponentName} (+${coins} moedas)` });
-  return evaluateAchievements(next, ctx);
+  // XP do clube (subir de nível dá figurinha)
+  const leveled = giveClubXp(next, xp, rng, ctx);
+  return { state: evaluateAchievements(leveled.state, ctx), levelUps: leveled.levelUps };
 }
 
 // ---------------------------------------------------------------------------
@@ -499,15 +528,10 @@ export function quizAnswer(s: GameState, attemptId: string, choice: number, bank
   let reward: QuizAnswerResult['reward'] = null;
   if (canWin) {
     const p = pickRewardPlayer(q.level, ctx.catalog, next.album, rng);
-    const isNew = !next.album[p.id];
-    const owned = next.cards.some((c) => c.playerId === p.id);
-    const duplicate = owned || next.cards.length >= ECONOMY.maxSquadSize;
-    if (!duplicate) {
-      const card: OwnedCard = { id: ctx.newId(), playerId: p.id, origin: 'quiz', acquiredAt: iso(ctx), level: 1, xp: 0, pricePaid: 0 };
-      next = { ...next, cards: [...next.cards, card] };
-    }
-    next = addToAlbum(next, ctx, p.id, duplicate);
-    reward = { playerId: p.id, isNew, duplicate };
+    const given = giveFigurinha(next, ctx, p.id, 'quiz');
+    next = given.state;
+    reward = given.prize;
+    const { duplicate } = given.prize;
     next = addHistory(next, ctx, {
       kind: 'quiz',
       text: `Acertou uma pergunta ${QUIZ_LEVEL_LABEL[q.level]} de ${QUIZ_SUBJECT_LABEL[q.subject]} e ganhou ${p.name} (${RARITY_LABEL[p.rarity]})${duplicate ? ' — foi para as repetidas' : ''}`,

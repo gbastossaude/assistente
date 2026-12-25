@@ -1,7 +1,7 @@
 import type { Catalog } from '@/domain/catalog/index.ts';
 import type { Decision, MatchInput, MatchResult } from '@/domain/match/engine.ts';
 import type { Opponent } from '@/domain/opponents.ts';
-import type { ClubIdentity, GameState, Lineup, MatchMode, OpenedPack, PackType } from '@/domain/types.ts';
+import type { ClubIdentity, GameState, Lineup, MatchMode, OpenedPack, PackType, LevelUp } from '@/domain/types.ts';
 import type { PenaltyKickResult, QuizAnswerResult } from '@/domain/game.ts';
 import type { QuizLevel, QuizPrompt, QuizSubject } from '@/domain/quiz/questions.ts';
 
@@ -16,6 +16,8 @@ export interface FinishedMatch {
   state: GameState;
   result: MatchResult;
   coins: number;
+  /** níveis que o clube subiu nesta partida, com a figurinha ganha em cada um */
+  levelUps: LevelUp[];
   /** sempre false: o resultado é calculado neste aparelho (campo mantido no histórico salvo) */
   validated: boolean;
 }

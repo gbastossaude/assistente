@@ -134,14 +134,14 @@ export class LocalBackend implements GameBackend {
     // reexecuta o motor com o seed guardado no início (mesma lógica do servidor)
     const result = simulateMatch(pending.input, decisions);
     removeKey(PENDING_KEY);
-    const state = this.commit(
-      game.applyMatchResult(
-        this.current(),
-        { matchId, mode: pending.mode, opponentId: pending.opponent.id, opponentName: pending.opponent.name, difficulty: pending.opponent.difficulty, result, validated: false },
-        this.ctx(),
-      ),
+    const applied = game.applyMatchResult(
+      this.current(),
+      { matchId, mode: pending.mode, opponentId: pending.opponent.id, opponentName: pending.opponent.name, difficulty: pending.opponent.difficulty, result, validated: false },
+      createRng(randomSeed()),
+      this.ctx(),
     );
-    return { state, result, coins: state.matches[0]!.coins, validated: false };
+    const state = this.commit(applied.state);
+    return { state, result, coins: state.matches[0]!.coins, levelUps: applied.levelUps, validated: false };
   }
 
   async quizNext(subject: QuizSubject | null, level: QuizLevel): Promise<QuizAsked> {

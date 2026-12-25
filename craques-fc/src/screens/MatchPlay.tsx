@@ -6,11 +6,12 @@ import { useToast } from '@/components/ui/Toast.tsx';
 import { Button } from '@/components/ui/Button.tsx';
 import { Sheet } from '@/components/ui/Sheet.tsx';
 import { Coins } from '@/components/ui/Coins.tsx';
+import { LevelUpPrize } from '@/components/LevelUpPrize.tsx';
 import { Crest } from '@/components/Crest.tsx';
 import { advance, applyDecision, createMatch, liveView, STRATEGIES, STRATEGY_LABEL, type MatchEvent, type MatchResult } from '@/domain/match/engine.ts';
 import { FORMATIONS } from '@/domain/squad.ts';
 import type { StartedMatch } from '@/services/backend.ts';
-import type { Strategy } from '@/domain/types.ts';
+import type { LevelUp, Strategy } from '@/domain/types.ts';
 
 const PAUSES = [15, 30, 45, 60, 75];
 const EVENT_ICON: Partial<Record<MatchEvent['type'], string>> = { gol: '⚽', defesa: '🧤', fora: '💨', penalti: '🎯', falta: '🌀', escanteio: '🚩', sub: '🔁', estrategia: '📣', formacao: '📐', intervalo: '⏸️', fim: '🏁', inicio: '🟢' };
@@ -38,7 +39,7 @@ function StatRow({ label, home, away, suffix = '' }: { label: string; home: numb
   );
 }
 
-function ResultView({ result, coins, validated, started, onExit }: { result: MatchResult; coins: number; validated: boolean; started: StartedMatch; onExit: (to: string) => void }) {
+function ResultView({ result, coins, levelUps, validated, started, onExit }: { result: MatchResult; coins: number; levelUps: LevelUp[]; validated: boolean; started: StartedMatch; onExit: (to: string) => void }) {
   const { state } = useReadyGame();
   const outcome = result.homeGoals > result.awayGoals ? 'VITÓRIA!' : result.homeGoals === result.awayGoals ? 'EMPATE' : 'DERROTA';
   const color = result.homeGoals > result.awayGoals ? 'text-gold-gradient' : result.homeGoals === result.awayGoals ? 'text-white' : 'text-red-400';
@@ -61,6 +62,9 @@ function ResultView({ result, coins, validated, started, onExit }: { result: Mat
         </p>
         <p className={`mt-1 text-xs font-semibold ${validated ? 'text-pitch-400' : 'text-graphite-500'}`}>{validated ? '✓ Resultado validado no servidor' : 'Modo demonstração: resultado calculado neste aparelho'}</p>
       </div>
+      {levelUps.map((l) => (
+        <LevelUpPrize key={l.level} levelUp={l} />
+      ))}
       <div className="panel space-y-2 rounded-3xl p-4">
         <StatRow label="Posse de bola" home={result.stats.home.possession} away={result.stats.away.possession} suffix="%" />
         <StatRow label="Finalizações" home={result.stats.home.shots} away={result.stats.away.shots} />
@@ -125,7 +129,7 @@ function MatchPlayInner({ started }: { started: StartedMatch }) {
   const [speed, setSpeed] = useState(1);
   const [subOpen, setSubOpen] = useState(false);
   const [subOut, setSubOut] = useState<string | null>(null);
-  const [final, setFinal] = useState<{ result: MatchResult; coins: number; validated: boolean } | null>(null);
+  const [final, setFinal] = useState<{ result: MatchResult; coins: number; levelUps: LevelUp[]; validated: boolean } | null>(null);
   const [sending, setSending] = useState(false);
   const interactive = started.mode === 'interativo';
   const view = liveView(live.current);
@@ -136,7 +140,7 @@ function MatchPlayInner({ started }: { started: StartedMatch }) {
     if (sending) return;
     setSending(true);
     const r = await run((b) => b.finishMatch(started.matchId, live.current.decisions), { pick: (x) => x.state });
-    if (r) setFinal({ result: r.result, coins: r.coins, validated: r.validated });
+    if (r) setFinal({ result: r.result, coins: r.coins, levelUps: r.levelUps, validated: r.validated });
     setSending(false);
   }, [run, sending, started.matchId]);
 
@@ -170,7 +174,7 @@ function MatchPlayInner({ started }: { started: StartedMatch }) {
     return (
       <div className="stadium-bg min-h-dvh px-4 py-6">
         <div className="mx-auto max-w-md">
-          <ResultView result={final.result} coins={final.coins} validated={final.validated} started={started} onExit={(to) => navigate(to, { replace: true })} />
+          <ResultView result={final.result} coins={final.coins} levelUps={final.levelUps} validated={final.validated} started={started} onExit={(to) => navigate(to, { replace: true })} />
         </div>
       </div>
     );

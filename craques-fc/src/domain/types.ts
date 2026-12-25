@@ -60,7 +60,7 @@ export interface CatalogPlayer {
   look: AvatarLook;
 }
 
-export type CardOrigin = 'inicial' | 'pacote' | 'mercado' | 'recompensa' | 'academia' | 'quiz';
+export type CardOrigin = 'inicial' | 'pacote' | 'mercado' | 'recompensa' | 'academia' | 'quiz' | 'nivel';
 
 export interface OwnedCard {
   id: string;
@@ -156,6 +156,18 @@ export interface AchievementState {
 export type Strategy = 'equilibrado' | 'ataque' | 'defesa' | 'pressao';
 export type MatchMode = 'auto' | 'interativo';
 export type MatchOutcome = 'vitoria' | 'empate' | 'derrota';
+
+/** Figurinha ganha (quiz, subida de nível...). `duplicate`: foi para as repetidas do álbum. */
+export interface CardPrize {
+  playerId: string;
+  isNew: boolean;
+  duplicate: boolean;
+}
+
+/** O clube subiu para `level` e ganhou uma figurinha. */
+export interface LevelUp extends CardPrize {
+  level: number;
+}
 
 export interface MatchRecord {
   id: string;

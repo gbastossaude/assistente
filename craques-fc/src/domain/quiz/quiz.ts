@@ -4,11 +4,7 @@
  * Cada acerto vale um jogador. Quanto mais difícil a pergunta, mais rara a carta:
  *   Fácil → Comum · Médio → Raro · Difícil → Épico · Desafio → Lendário
  *
- * Limites diários (para o quiz continuar educativo e não virar "fábrica de cartas"):
- * - tentativas e prêmios por nível e por dia (tabela QUIZ_RULES);
- * - um nível abre depois de 2 acertos no nível anterior no mesmo dia;
- * - pedir outra pergunta sem responder conta como tentativa (não dá para "pular" a difícil);
- * - depois do limite de prêmios dá para continuar treinando, sem ganhar cartas.
+ * Todos os níveis ficam sempre abertos, sem limite de perguntas nem de prêmios.
  */
 import type { Catalog } from '../catalog/index.ts';
 import type { Rng } from '../rng.ts';
@@ -78,7 +74,11 @@ export function pickQuestion(subject: QuizSubject | null, level: QuizLevel, rece
 
 /** Sorteia o jogador do prêmio: raridade do nível, preferindo quem ainda não está no álbum. */
 export function pickRewardPlayer(level: QuizLevel, catalog: Catalog, album: GameState['album'], rng: Rng): CatalogPlayer {
-  const rarity = QUIZ_RULES[level].rarity;
+  return pickPrizePlayer(QUIZ_RULES[level].rarity, catalog, album, rng);
+}
+
+/** Sorteia uma figurinha da raridade, preferindo quem ainda não está no álbum. */
+export function pickPrizePlayer(rarity: Rarity, catalog: Catalog, album: GameState['album'], rng: Rng): CatalogPlayer {
   const pool = catalog.collectible.filter((p) => p.rarity === rarity);
   if (pool.length === 0) throw new Error(`catálogo sem jogadores ${rarity}`);
   const missing = pool.filter((p) => !album[p.id]);

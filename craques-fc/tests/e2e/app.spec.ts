@@ -139,6 +139,26 @@ test('partida automática: termina, mostra placar e paga o prêmio', async ({ pa
   await expect(page.getByText(/Vitória|Empate|Derrota/).first()).toBeVisible();
 });
 
+test('subir de nível: a partida mostra a figurinha ganha e ela entra no elenco', async ({ page }) => {
+  await onboarding(page);
+  await expect(page.getByText(/Faltam 200 XP para ganhar uma figurinha/)).toBeVisible();
+  await page.evaluate(() => {
+    const k = 'craques-fc:v1:state';
+    const g = JSON.parse(localStorage.getItem(k)!);
+    g.club.xp = 199;
+    localStorage.setItem(k, JSON.stringify(g));
+  });
+  await page.goto('/partidas');
+  await page.getByRole('button', { name: 'Jogar' }).first().click();
+  await page.getByRole('button', { name: /Fim/ }).click({ force: true });
+  const prize = page.getByTestId('level-up');
+  await expect(prize).toBeVisible({ timeout: 20_000 });
+  await expect(prize).toContainText('Nível 2!');
+  await expect(prize).toContainText('Raro');
+  await page.goto('/historico');
+  await expect(page.getByText(/O clube subiu para o nível 2 e ganhou/)).toBeVisible();
+});
+
 test('área do responsável: exige PIN e bloqueia PIN errado', async ({ page }) => {
   await onboarding(page);
   await page.goto('/responsavel');

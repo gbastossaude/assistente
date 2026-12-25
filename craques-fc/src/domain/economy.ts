@@ -72,4 +72,16 @@ export function xpForLevel(level: number): number {
   return 100 + (level - 1) * 50;
 }
 
+/** XP necessário para o CLUBE passar do nível n para n+1. */
+export function clubXpForLevel(level: number): number {
+  return level * 200;
+}
+
+/** Raridade da figurinha ganha quando o clube CHEGA a este nível: quanto mais alto, mais rara. */
+export function levelUpRarity(level: number): Rarity {
+  if (level >= 10) return 'lendario';
+  if (level >= 5) return 'epico';
+  return 'raro';
+}
+
 export const MAX_CARD_LEVEL = 10;

@@ -1,4 +1,6 @@
 import { Link, useNavigate } from 'react-router';
+import { clubXpForLevel, levelUpRarity } from '@/domain/economy.ts';
+import { RARITY_LABEL } from '@/domain/rarity.ts';
 import { motion } from 'framer-motion';
 import { useReadyGame } from '@/store/game-store.tsx';
 import { useSquadInfo } from '@/hooks/useDerived.ts';
@@ -21,7 +23,7 @@ export function Dashboard() {
   const { state, catalog, run } = useReadyGame();
   const { overall, chemistry } = useSquadInfo();
   const navigate = useNavigate();
-  const xpNeeded = state.club.level * 200;
+  const xpNeeded = clubXpForLevel(state.club.level);
   const missionsReady = state.missions.filter((m) => !m.claimed && m.progress >= (DAILY_MISSIONS.find((d) => d.id === m.missionId)?.target ?? Infinity)).length;
   const achievementsReady = Object.entries(state.achievements).filter(([, a]) => !a.claimed).length;
   const albumCount = Object.keys(state.album).length;
@@ -44,6 +46,9 @@ export function Dashboard() {
                 <div className="h-full rounded-full bg-gradient-to-r from-pitch-400 to-gold-400" style={{ width: `${Math.min(100, (state.club.xp / xpNeeded) * 100)}%` }} />
               </div>
             </div>
+            <p className="mt-1 text-xs text-graphite-200">
+              🎁 Faltam {xpNeeded - state.club.xp} XP para ganhar uma figurinha <b className="text-gold-300">{RARITY_LABEL[levelUpRarity(state.club.level + 1)]}</b>
+            </p>
           </div>
         </div>
         <div className="mt-4 grid grid-cols-4 gap-2">

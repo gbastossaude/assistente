@@ -12,7 +12,7 @@ import { cardSellPrice } from '@/domain/game.ts';
 import { POSITION_LABEL } from '@/domain/positions.ts';
 import { ECONOMY, xpForLevel, MAX_CARD_LEVEL } from '@/domain/economy.ts';
 
-const ORIGIN: Record<string, string> = { inicial: 'Academia (elenco inicial)', pacote: 'Pacote de figurinhas', mercado: 'Mercado', recompensa: 'Recompensa', academia: 'Academia' };
+const ORIGIN: Record<string, string> = { inicial: 'Academia (elenco inicial)', pacote: 'Pacote de figurinhas', mercado: 'Mercado', recompensa: 'Recompensa', academia: 'Academia', quiz: 'Quiz Escolar', nivel: 'Subida de nível do clube' };
 
 /** Detalhes de uma carta do elenco: atributos, evolução, histórico, comparar e vender. */
 export function CardDetailSheet({ cardId, onClose }: { cardId: string | null; onClose: () => void }) {

@@ -8,7 +8,7 @@ import { buildCollections } from '@/domain/progression.ts';
 import { parsePlayersCsv, CSV_HEADER } from '@/domain/catalog/csv-import.ts';
 import { postEntry, verifyLedger } from '@/domain/ledger.ts';
 import { PACKS, isLuckyCard, rollPack } from '@/domain/packs.ts';
-import { ECONOMY, sellPrice, marketValue } from '@/domain/economy.ts';
+import { ECONOMY, clubXpForLevel, sellPrice, marketValue } from '@/domain/economy.ts';
 import { autoLineup, computeChemistry, resolveCards, validateLineup, teamOverall } from '@/domain/squad.ts';
 import { simulateMatch, createMatch, applyDecision, MAX_SUBS } from '@/domain/match/engine.ts';
 import { listOpponents, opponentSnapshot } from '@/domain/opponents.ts';
@@ -298,10 +298,39 @@ describe('motor de partida', () => {
   it('resultado aplica prêmio, XP e estatísticas; não duplica', () => {
     const ctx = makeCtx();
     const r = simulateMatch(input);
-    const after = game.applyMatchResult(s, { matchId: 'm-1', mode: 'auto', opponentId: opp.id, opponentName: opp.name, difficulty: opp.difficulty, result: r, validated: false }, ctx);
+    const { state: after, levelUps } = game.applyMatchResult(s, { matchId: 'm-1', mode: 'auto', opponentId: opp.id, opponentName: opp.name, difficulty: opp.difficulty, result: r, validated: false }, createRng(1), ctx);
     expect(after.stats.played).toBe(1);
+    expect(levelUps).toEqual([]);
     expect(after.wallet.balance).toBe(s.wallet.balance + game.matchCoins(opp.difficulty, r.homeGoals, r.awayGoals));
-    expectCode(() => game.applyMatchResult(after, { matchId: 'm-1', mode: 'auto', opponentId: opp.id, opponentName: opp.name, difficulty: opp.difficulty, result: r, validated: false }, ctx), 'REQUISICAO_DUPLICADA');
+    expectCode(() => game.applyMatchResult(after, { matchId: 'm-1', mode: 'auto', opponentId: opp.id, opponentName: opp.name, difficulty: opp.difficulty, result: r, validated: false }, createRng(1), ctx), 'REQUISICAO_DUPLICADA');
+  });
+
+  it('subir de nível dá uma figurinha da raridade certa', () => {
+    const ctx = makeCtx();
+    const rarityAt = (level: number) => {
+      const base = { ...s, club: { ...s.club, level: level - 1, xp: clubXpForLevel(level - 1) - 15 } };
+      const { state: after, levelUps } = game.giveClubXp(base, 15, createRng(level), ctx);
+      expect(levelUps).toHaveLength(1);
+      expect(levelUps[0]).toMatchObject({ level, isNew: true, duplicate: false });
+      expect(after.club).toMatchObject({ level, xp: 0 });
+      expect(after.cards).toHaveLength(s.cards.length + 1);
+      expect(after.cards.at(-1)).toMatchObject({ playerId: levelUps[0]!.playerId, origin: 'nivel' });
+      expect(after.album[levelUps[0]!.playerId]!.total).toBe(1);
+      expect(after.history[0]!.text).toContain(`nível ${level}`);
+      return catalog.require(levelUps[0]!.playerId).rarity;
+    };
+    expect([2, 4, 5, 9, 10, 25].map(rarityAt)).toEqual(['raro', 'raro', 'epico', 'epico', 'lendario', 'lendario']);
+    expect(game.giveClubXp(s, 199, createRng(1), ctx).levelUps).toEqual([]);
+  });
+
+  it('subir de nível com o elenco cheio manda a figurinha para as repetidas', () => {
+    const ctx = makeCtx();
+    const full = { ...s, cards: Array.from({ length: ECONOMY.maxSquadSize }, (_, i) => s.cards[i] ?? { ...s.cards[0]!, id: `x-${i}` }) };
+    const { state: after, levelUps } = game.giveClubXp(full, 600, createRng(5), ctx);
+    expect(levelUps.map((l) => l.level)).toEqual([2, 3]);
+    expect(levelUps.every((l) => l.duplicate)).toBe(true);
+    expect(after.cards).toHaveLength(ECONOMY.maxSquadSize);
+    expect(after.album[levelUps[0]!.playerId]!.duplicates).toBe(1);
   });
 
   it('partida abandonada conta W.O. sem prêmio', () => {

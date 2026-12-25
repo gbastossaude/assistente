@@ -64,6 +64,13 @@ Cada pacote traz jogadores do seu nível. Com sorte, uma carta vem um nível aci
   * troca de formação.
 * **Adversários:** 32 clubes fictícios em 4 dificuldades. A IA ajusta a tática aos 60' e 75'.
 
+## Nível do clube
+
+* XP por partida: vitória 40, empate 25, derrota 15. Do nível n para o n+1 são n × 200 XP.
+* Cada nível alcançado dá **uma figurinha**, revelada no fim da partida: níveis 2 a 4, Rara; 5 a 9,
+  Épica; do 10 em diante, Lendária. O sorteio prefere quem ainda não está no álbum.
+* Vale para as subidas daqui em diante; níveis alcançados antes desta regra não dão figurinha.
+
 ## Quiz Escolar (Português, Matemática e Ciências, 9 e 10 anos)
 
 * 480 perguntas, 40 por matéria e nível, baseadas na BNCC do 4º e 5º ano.
