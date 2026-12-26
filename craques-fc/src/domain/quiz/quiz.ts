@@ -20,6 +20,8 @@ export interface QuizLevelRule {
 export const QUIZ_LEVELS: QuizLevel[] = ['facil', 'medio', 'dificil', 'desafio'];
 export const QUIZ_SUBJECTS: QuizSubject[] = ['portugues', 'matematica', 'ciencias'];
 export const QUIZ_RECENT_LIMIT = 150;
+/** Perguntas por rodada. Terminou, pode começar outra na hora. */
+export const QUIZ_ROUND_SIZE = 5;
 
 export const QUIZ_RULES: Record<QuizLevel, QuizLevelRule> = {
   facil: { rarity: 'comum' },

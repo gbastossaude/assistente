@@ -114,9 +114,10 @@ Cada pacote traz jogadores do seu nível. Com sorte, uma carta vem um nível aci
 | Difícil | Épico |
 | Desafio | Lendário |
 
+* **Rodadas de 5 perguntas** (`QUIZ_ROUND_SIZE`), em todos os níveis, com um resumo no fim. Outra rodada
+  pode começar logo em seguida. Sair no meio encerra a rodada; os jogadores já ganhos ficam.
 * **Liberado a qualquer momento e sem limites** (pedido do responsável): todos os níveis ficam
-  abertos desde o começo, as perguntas não acabam e todo acerto vale um jogador, sem limite
-  diário.
+  abertos desde o começo e todo acerto vale um jogador, sem limite de rodadas por dia.
 * Por padrão, o quiz não gasta o tempo de jogo e continua aberto quando ele acaba. O responsável
   pode mudar isso na área dos pais (exige o PIN).
 * Pular uma pergunta conta como erro.

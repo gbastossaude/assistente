@@ -11,7 +11,7 @@ foram retiradas junto com o modo online.
 |---|---|---|
 | Tipos (TypeScript estrito) | `npm run typecheck` | ✅ sem erros |
 | Unitários + componentes (Vitest) | `npm test` | ✅ **81/81** |
-| Ponta a ponta no navegador (Playwright) | `npm run test:e2e` | ✅ **16/16** |
+| Ponta a ponta no navegador (Playwright) | `npm run test:e2e` | ✅ **17/17** |
 | Build de produção + PWA | `npm run build` | ✅ service worker e manifesto gerados |
 
 ## O que está coberto
@@ -78,7 +78,8 @@ foram retiradas junto com o modo online.
 * Raridade por nível (Comum, Raro, Épico, Lendário).
 * Todos os níveis abertos desde o começo.
 * Resposta única; pular conta como erro.
-* Sem limites: perguntas e prêmios ilimitados, todo acerto vale um jogador.
+* Rodada de 5 perguntas, com resumo no fim (navegador).
+* Sem limite diário de rodadas e prêmios: todo acerto vale um jogador.
 * Repetidas; missão; conquista.
 
 **Responsável**

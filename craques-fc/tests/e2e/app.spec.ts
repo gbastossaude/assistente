@@ -83,6 +83,28 @@ test('quiz escolar: acerto dá um jogador e todos os níveis ficam abertos', asy
   await expect(page.getByTestId('quiz-start-medio')).toBeEnabled();
 });
 
+test('quiz escolar: a rodada termina em 5 perguntas, mostra o resultado e dá para começar outra', async ({ page }) => {
+  await onboarding(page);
+  await page.goto('/quiz');
+  await page.getByTestId('quiz-start-desafio').click();
+  const prompts = new Set<string>();
+  for (let n = 1; n <= 5; n++) {
+    await expect(page.getByTestId('quiz-progress')).toHaveText(`Pergunta ${n} de 5`);
+    const prompt = (await page.getByTestId('quiz-prompt').textContent())!.trim();
+    prompts.add(prompt);
+    const q = QUIZ_QUESTIONS.find((x) => x.prompt === prompt)!;
+    // erra a segunda de propósito
+    await page.getByTestId(`quiz-option-${n === 2 ? (q.answer + 1) % 4 : q.answer}`).click();
+    if (n < 5) await page.getByRole('button', { name: 'Próxima ›' }).click();
+  }
+  expect(prompts.size).toBe(5);
+  await expect(page.getByRole('button', { name: 'Próxima ›' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ver resultado ›' }).click();
+  await expect(page.getByTestId('quiz-summary')).toContainText('Você acertou 4 de 5');
+  await page.getByRole('button', { name: 'Nova rodada' }).click();
+  await expect(page.getByTestId('quiz-progress')).toHaveText('Pergunta 1 de 5');
+});
+
 test('loja de pacotes: compra com o saldo, confirma e abre', async ({ page }) => {
   await onboarding(page);
   await page.goto('/album?aba=pacotes');
