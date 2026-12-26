@@ -10,7 +10,7 @@ foram retiradas junto com o modo online.
 | Suíte | Comando | Resultado |
 |---|---|---|
 | Tipos (TypeScript estrito) | `npm run typecheck` | ✅ sem erros |
-| Unitários + componentes (Vitest) | `npm test` | ✅ **81/81** |
+| Unitários + componentes (Vitest) | `npm test` | ✅ **86/86** |
 | Ponta a ponta no navegador (Playwright) | `npm run test:e2e` | ✅ **17/17** |
 | Build de produção + PWA | `npm run build` | ✅ service worker e manifesto gerados |
 
@@ -77,9 +77,9 @@ foram retiradas junto com o modo online.
 * Respostas de Matemática recalculadas.
 * Raridade por nível (Comum, Raro, Épico, Lendário).
 * Todos os níveis abertos desde o começo.
-* Resposta única; pular conta como erro.
-* Rodada de 5 perguntas, com resumo no fim (navegador).
-* Sem limite diário de rodadas e prêmios: todo acerto vale um jogador.
+* Resposta única; sair no meio guarda a rodada e a pergunta.
+* Um jogador por rodada de 5, só com 3 acertos ou mais, em todos os níveis; sem limite de rodadas por dia.
+* O jogador ganho entra na melhor posição, e times com mais craques ganham mais jogos (simulação).
 * Repetidas; missão; conquista.
 
 **Responsável**

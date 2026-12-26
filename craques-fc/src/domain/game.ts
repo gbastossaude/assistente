@@ -20,7 +20,7 @@ import { RARITY_LABEL } from './rarity.ts';
 import type { MatchResult, TeamSnapshot } from './match/engine.ts';
 import { getOpponent, listOpponents, type Opponent } from './opponents.ts';
 import { PENALTY_RULES, emptyPenaltyState, penaltyTeam, playKick, shootoutStatus, type PenaltyKick, type PenaltySession, type PenaltyState, type ShootoutStatus } from './penalty.ts';
-import { QUIZ_RULES, QUIZ_RECENT_LIMIT, getQuestion, pickQuestion, pickPrizePlayer, pickRewardPlayer, quizOf } from './quiz/quiz.ts';
+import { QUIZ_RULES, QUIZ_RECENT_LIMIT, QUIZ_ROUND_SIZE, QUIZ_ROUND_WIN, getQuestion, pickQuestion, pickPrizePlayer, pickRewardPlayer, quizOf } from './quiz/quiz.ts';
 import { QUIZ_LEVEL_LABEL, QUIZ_SUBJECT_LABEL, toPrompt, type QuizLevel, type QuizPrompt, type QuizQuestion, type QuizSubject } from './quiz/questions.ts';
 import { ATTRIBUTE_KEYS } from './types.ts';
 import type {
@@ -477,18 +477,24 @@ export interface QuizAnswerResult {
   correct: boolean;
   correctIndex: number;
   explanation: string;
-  /** carta ganha (null se errou ou se o limite de prêmios do dia acabou) */
+  /** respostas da rodada até aqui; com a última pergunta, `finished` */
+  round: { results: boolean[]; correct: number; finished: boolean };
+  /** carta ganha: só na última pergunta da rodada, para quem acertou a maioria */
   reward: { playerId: string; isNew: boolean; duplicate: boolean } | null;
 }
 
 /**
- * Sorteia a próxima pergunta. Uma pergunta em aberto é descartada e conta como erro.
+ * Próxima pergunta da rodada. Mesmo nível e matéria continuam a rodada em andamento, inclusive com a
+ * mesma pergunta em aberto; outro nível ou matéria começa uma rodada nova.
  * `bank` é injetado (o gabarito não é importado aqui para não ir ao bundle do modo online).
  */
 export function quizNext(s: GameState, subject: QuizSubject | null, level: QuizLevel, bank: QuizQuestion[], rng: Rng, ctx: Ctx): { state: GameState; attemptId: string; question: QuizPrompt } {
   if (!QUIZ_RULES[level]) throw new GameError('VALOR_INVALIDO', 'Nível inválido.');
   if (subject !== null && !QUIZ_SUBJECT_LABEL[subject]) throw new GameError('VALOR_INVALIDO', 'Matéria inválida.');
   const quiz = quizOf(s, ctx.now);
+  const current = quiz.round && quiz.round.level === level && quiz.round.subject === subject ? quiz.round : null;
+  const open = current && quiz.pending ? getQuestion(quiz.pending.questionId, bank) : undefined;
+  if (open) return { state: { ...s, quiz }, attemptId: quiz.pending!.attemptId, question: toPrompt(open) };
   const q = pickQuestion(subject, level, quiz.recent, rng, bank);
   const attemptId = ctx.newId();
   const levels = { ...quiz.levels, [level]: { ...quiz.levels[level], attempts: quiz.levels[level].attempts + 1 } };
@@ -497,6 +503,7 @@ export function quizNext(s: GameState, subject: QuizSubject | null, level: QuizL
     quiz: {
       ...quiz,
       levels,
+      round: current ?? { level, subject, results: [] },
       pending: { attemptId, questionId: q.id, askedAt: iso(ctx) },
       recent: [q.id, ...quiz.recent.filter((id) => id !== q.id)].slice(0, QUIZ_RECENT_LIMIT),
       // pergunta anterior sem resposta conta como respondida (errada)
@@ -515,12 +522,16 @@ export function quizAnswer(s: GameState, attemptId: string, choice: number, bank
   if (!q) throw new GameError('QUIZ_INVALIDO');
   const correct = choice === q.answer;
   const lvl = quiz.levels[q.level];
-  const canWin = correct;
+  const results = [...(quiz.round?.results ?? []), correct];
+  const hits = results.filter(Boolean).length;
+  const finished = results.length >= QUIZ_ROUND_SIZE;
+  const canWin = finished && hits >= QUIZ_ROUND_WIN;
   let next: GameState = {
     ...s,
     quiz: {
       ...quiz,
       pending: null,
+      round: finished ? null : { level: q.level, subject: quiz.round ? quiz.round.subject : q.subject, results },
       totalAnswered: quiz.totalAnswered + 1,
       totalCorrect: quiz.totalCorrect + (correct ? 1 : 0),
       levels: { ...quiz.levels, [q.level]: { ...lvl, correct: lvl.correct + (correct ? 1 : 0), prizes: lvl.prizes + (canWin ? 1 : 0) } },
@@ -535,14 +546,14 @@ export function quizAnswer(s: GameState, attemptId: string, choice: number, bank
     const { duplicate } = given.prize;
     next = addHistory(next, ctx, {
       kind: 'quiz',
-      text: `Acertou uma pergunta ${QUIZ_LEVEL_LABEL[q.level]} de ${QUIZ_SUBJECT_LABEL[q.subject]} e ganhou ${p.name} (${RARITY_LABEL[p.rarity]})${duplicate ? ' — foi para as repetidas' : ''}`,
+      text: `Acertou ${hits} de ${QUIZ_ROUND_SIZE} no quiz ${QUIZ_LEVEL_LABEL[q.level]} e ganhou ${p.name} (${RARITY_LABEL[p.rarity]})${duplicate ? ' — foi para as repetidas' : ''}`,
       playerId: p.id,
     });
   }
   if (correct) next = bumpMission(next, 'quiz', 1);
   return {
     state: evaluateAchievements(next, ctx),
-    result: { correct, correctIndex: q.answer, explanation: q.explanation, reward },
+    result: { correct, correctIndex: q.answer, explanation: q.explanation, round: { results, correct: hits, finished }, reward },
   };
 }
 

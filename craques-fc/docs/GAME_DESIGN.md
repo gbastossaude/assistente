@@ -105,7 +105,8 @@ Cada pacote traz jogadores do seu nível. Com sorte, uma carta vem um nível aci
 
 * 480 perguntas, 40 por matéria e nível, baseadas na BNCC do 4º e 5º ano.
 * Cada pergunta traz uma explicação curta, mostrada depois da resposta.
-* **Cada acerto vale um jogador**, e quanto mais difícil, mais raro:
+* **Rodadas de 5 perguntas, um jogador por rodada:** quem acerta a maioria (3 ou mais) ganha uma carta no
+  fim. Vale em todos os níveis (`QUIZ_ROUND_SIZE` e `QUIZ_ROUND_WIN`), e quanto mais difícil, mais rara:
 
 | Nível | Carta |
 |---|---|
@@ -114,17 +115,28 @@ Cada pacote traz jogadores do seu nível. Com sorte, uma carta vem um nível aci
 | Difícil | Épico |
 | Desafio | Lendário |
 
-* **Rodadas de 5 perguntas** (`QUIZ_ROUND_SIZE`), em todos os níveis, com um resumo no fim. Outra rodada
-  pode começar logo em seguida. Sair no meio encerra a rodada; os jogadores já ganhos ficam.
+* Sair no meio não perde a rodada: ela continua na mesma pergunta. Trocar de nível ou de matéria começa outra.
+* No fim, o jogo oferece colocar o jogador ganho entre os titulares e mostra a nova força do time.
 * **Liberado a qualquer momento e sem limites** (pedido do responsável): todos os níveis ficam
-  abertos desde o começo e todo acerto vale um jogador, sem limite de rodadas por dia.
+  abertos desde o começo, sem limite de rodadas por dia.
 * Por padrão, o quiz não gasta o tempo de jogo e continua aberto quando ele acaba. O responsável
   pode mudar isso na área dos pais (exige o PIN).
-* Pular uma pergunta conta como erro.
 * Se a criança já tem o jogador ou o elenco está cheio, a carta vai para as **repetidas** do
   álbum. Repetidas podem ser trocadas por moedas ou por XP.
 * **Para adicionar perguntas:** edite `src/domain/quiz/bank.ts` e rode `npm run seed:sql`.
   Um teste confere a estrutura e recalcula as respostas de Matemática.
+
+## Força do time e vitórias
+
+Quanto melhores os titulares, maior a força (overall) do time e mais jogos ele ganha. Vitórias em
+simulação, com N jogadores ganhos no quiz Desafio e a melhor escalação:
+
+| Jogadores | Força | Fácil | Médio | Difícil | Lenda |
+|---|---|---|---|---|---|
+| 0 (time inicial) | 66 | 43% | 32% | 18% | 1% |
+| 3 | 72 | 67% | 54% | 30% | 8% |
+| 6 | 79 | 84% | 73% | 49% | 15% |
+| 12 | 88 | 97% | 97% | 82% | 45% |
 
 ## Disputa de pênaltis
 * 5 cobranças para cada lado e morte súbita se empatar (até 15 por lado).

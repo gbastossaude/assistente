@@ -68,41 +68,52 @@ test('pacote de boas-vindas: abre com animação e as cartas vão para o álbum'
   await expect(page.getByText(/4\s*\/\s*\d+|figurinhas/).first()).toBeVisible();
 });
 
-test('quiz escolar: acerto dá um jogador e todos os níveis ficam abertos', async ({ page }) => {
-  await onboarding(page);
-  await page.goto('/quiz');
-  for (const lvl of ['medio', 'dificil', 'desafio']) await expect(page.getByTestId(`quiz-start-${lvl}`)).toBeEnabled();
-  for (let i = 0; i < 2; i++) {
-    await page.getByTestId('quiz-start-facil').click();
-    const prompt = (await page.getByTestId('quiz-prompt').textContent())!.trim();
-    const q = QUIZ_QUESTIONS.find((x) => x.prompt === prompt)!;
-    await page.getByTestId(`quiz-option-${q.answer}`).click();
-    await expect(page.getByText('Você ganhou um jogador!')).toBeVisible();
-    await page.getByRole('button', { name: 'Escolher nível' }).click();
-  }
-  await expect(page.getByTestId('quiz-start-medio')).toBeEnabled();
-});
-
-test('quiz escolar: a rodada termina em 5 perguntas, mostra o resultado e dá para começar outra', async ({ page }) => {
-  await onboarding(page);
-  await page.goto('/quiz');
-  await page.getByTestId('quiz-start-desafio').click();
+/** Joga uma rodada do quiz (já na 1ª pergunta) errando as perguntas indicadas. */
+async function playQuizRound(page: Page, wrong: number[]) {
   const prompts = new Set<string>();
   for (let n = 1; n <= 5; n++) {
     await expect(page.getByTestId('quiz-progress')).toHaveText(`Pergunta ${n} de 5`);
     const prompt = (await page.getByTestId('quiz-prompt').textContent())!.trim();
     prompts.add(prompt);
     const q = QUIZ_QUESTIONS.find((x) => x.prompt === prompt)!;
-    // erra a segunda de propósito
-    await page.getByTestId(`quiz-option-${n === 2 ? (q.answer + 1) % 4 : q.answer}`).click();
-    if (n < 5) await page.getByRole('button', { name: 'Próxima ›' }).click();
+    await page.getByTestId(`quiz-option-${wrong.includes(n) ? (q.answer + 1) % 4 : q.answer}`).click();
+    await expect(page.getByText('Você ganhou um jogador!')).toHaveCount(0);
+    await page.getByRole('button', { name: n < 5 ? 'Próxima ›' : 'Ver resultado ›' }).click();
   }
   expect(prompts.size).toBe(5);
-  await expect(page.getByRole('button', { name: 'Próxima ›' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Ver resultado ›' }).click();
-  await expect(page.getByTestId('quiz-summary')).toContainText('Você acertou 4 de 5');
+}
+
+test('quiz escolar: maioria de acertos dá um jogador, que entra no time e o deixa mais forte', async ({ page }) => {
+  await onboarding(page);
+  await page.goto('/quiz');
+  for (const lvl of ['facil', 'medio', 'dificil', 'desafio']) await expect(page.getByTestId(`quiz-start-${lvl}`)).toBeEnabled();
+  await page.getByTestId('quiz-start-desafio').click();
+  await playQuizRound(page, [2, 4]);
+  await expect(page.getByTestId('quiz-summary')).toContainText('Você acertou 3 de 5');
+  await expect(page.getByText('Você ganhou um jogador!')).toHaveCount(1);
+  await page.getByTestId('field-card').click();
+  await expect(page.getByTestId('field-done')).toContainText(/Titular! Força do time: 6[789]/);
   await page.getByRole('button', { name: 'Nova rodada' }).click();
   await expect(page.getByTestId('quiz-progress')).toHaveText('Pergunta 1 de 5');
+});
+
+test('quiz escolar: sem a maioria não ganha jogador, e sair no meio não perde a rodada', async ({ page }) => {
+  await onboarding(page);
+  await page.goto('/quiz');
+  await page.getByTestId('quiz-start-facil').click();
+  await playQuizRound(page, [1, 3, 5]);
+  await expect(page.getByTestId('quiz-summary')).toContainText('Faltou 1 acerto para ganhar o jogador');
+  await expect(page.getByText('Você ganhou um jogador!')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Nova rodada' }).click();
+  await page.getByTestId('quiz-option-0').click();
+  await page.getByRole('button', { name: 'Próxima ›' }).click();
+  await expect(page.getByTestId('quiz-progress')).toHaveText('Pergunta 2 de 5');
+  const prompt = await page.getByTestId('quiz-prompt').textContent();
+  await page.reload();
+  await expect(page.getByTestId('quiz-start-facil')).toHaveText('Continuar');
+  await page.getByTestId('quiz-start-facil').click();
+  await expect(page.getByTestId('quiz-progress')).toHaveText('Pergunta 2 de 5');
+  await expect(page.getByTestId('quiz-prompt')).toHaveText(prompt!);
 });
 
 test('loja de pacotes: compra com o saldo, confirma e abre', async ({ page }) => {

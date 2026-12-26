@@ -302,12 +302,22 @@ export interface QuizLevelDay {
   prizes: number;
 }
 
+export interface QuizRound {
+  level: QuizLevelKey;
+  /** matéria escolhida (null = misturado) */
+  subject: 'portugues' | 'matematica' | 'ciencias' | null;
+  /** acertou (true) ou errou (false), na ordem das perguntas respondidas */
+  results: boolean[];
+}
+
 export interface QuizState {
   /** dia de referência (fuso de Brasília) dos contadores diários */
   day: string;
   levels: Record<QuizLevelKey, QuizLevelDay>;
   /** pergunta em aberto (já conta como tentativa) — no modo local guarda o id da pergunta */
   pending: { attemptId: string; questionId: string; askedAt: string } | null;
+  /** rodada em andamento; sair no meio não perde: dá para continuar (ausente em saves antigos) */
+  round?: QuizRound | null;
   /** perguntas recentes (evita repetição) */
   recent: string[];
   totalAnswered: number;

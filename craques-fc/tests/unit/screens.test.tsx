@@ -37,7 +37,7 @@ async function setup(path: string, element: React.ReactNode) {
 beforeEach(() => localStorage.clear());
 
 describe('tela do Quiz', () => {
-  it('mostra os níveis, joga uma pergunta e premia o acerto', async () => {
+  it('mostra os níveis, joga uma pergunta e mostra quanto falta para o prêmio', async () => {
     const user = userEvent.setup();
     await setup('/quiz', <Quiz />);
     expect(await screen.findByText('Quiz Escolar')).toBeInTheDocument();
@@ -47,7 +47,8 @@ describe('tela do Quiz', () => {
     const q = QUIZ_QUESTIONS.find((x) => x.prompt === prompt.textContent)!;
     await user.click(screen.getByTestId(`quiz-option-${q.answer}`));
     expect(await screen.findByText(/Acertou!/)).toBeInTheDocument();
-    expect(screen.getByText('Você ganhou um jogador!')).toBeInTheDocument();
+    expect(screen.queryByText('Você ganhou um jogador!')).not.toBeInTheDocument();
+    expect(screen.getByText(/Faltam 2 acertos/)).toBeInTheDocument();
     expect(screen.getByText(q.explanation)).toBeInTheDocument();
   });
 });

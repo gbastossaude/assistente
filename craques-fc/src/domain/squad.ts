@@ -227,6 +227,44 @@ export function removeFromLineup(lineup: Lineup, cardId: string): Lineup {
   };
 }
 
+/**
+ * Coloca uma carta no time titular, na posição em que ela mais fortalece o time, sem mexer no resto
+ * da escalação. Quem sai vai para o banco (se couber) e passa as funções (capitão, cobranças) adiante.
+ * Devolve null quando ela já é titular ou não melhora o time.
+ */
+export function fieldCard(lineup: Lineup, resolved: Map<string, ResolvedCard>, cardId: string): { lineup: Lineup; replacedId: string | null } | null {
+  const rc = resolved.get(cardId);
+  if (!rc || lineup.starters.includes(cardId)) return null;
+  const { slots } = getFormation(lineup.formationId);
+  const value = (c: ResolvedCard | undefined, i: number) => (c ? c.overall * positionFit(c.player.position, slots[i]!.role) : 0);
+  let slot = -1;
+  let gain = 0;
+  lineup.starters.forEach((id, i) => {
+    const g = value(rc, i) - value(id ? resolved.get(id) : undefined, i);
+    if (g > gain) {
+      gain = g;
+      slot = i;
+    }
+  });
+  if (slot < 0) return null;
+  const out = lineup.starters[slot] ?? null;
+  const pass = (id: string | null) => (id !== null && id === out ? cardId : id);
+  const bench = lineup.bench.filter((id) => id !== cardId);
+  if (out && bench.length < ECONOMY.maxBench) bench.push(out);
+  return {
+    replacedId: out,
+    lineup: {
+      ...lineup,
+      starters: lineup.starters.map((id, i) => (i === slot ? cardId : id)),
+      bench,
+      captainId: pass(lineup.captainId),
+      penaltyTakerId: pass(lineup.penaltyTakerId),
+      freeKickTakerId: pass(lineup.freeKickTakerId),
+      cornerTakerId: pass(lineup.cornerTakerId),
+    },
+  };
+}
+
 /** Troca a formação mantendo os mesmos titulares na mesma ordem. */
 export function changeFormation(lineup: Lineup, formationId: string): Lineup {
   getFormation(formationId);

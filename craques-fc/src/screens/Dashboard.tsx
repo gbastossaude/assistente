@@ -95,7 +95,7 @@ export function Dashboard() {
             <span className="text-5xl" aria-hidden>🧠</span>
             <div className="flex-1">
               <p className="font-display text-2xl font-extrabold uppercase leading-none">Quiz Escolar</p>
-              <p className="text-sm text-graphite-300">Português, Matemática e Ciências. Acertou, ganhou jogador — até Lendário!</p>
+              <p className="text-sm text-graphite-300">Português, Matemática e Ciências. Acerte 3 de 5 e ganhe um jogador, até Lendário!</p>
             </div>
             <span className="font-display text-3xl text-gold-400" aria-hidden>›</span>
           </div>

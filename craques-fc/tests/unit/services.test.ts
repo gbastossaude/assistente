@@ -53,16 +53,18 @@ describe('LocalBackend (modo demonstração)', () => {
     expect(fin.validated).toBe(false);
   });
 
-  it('quiz no aparelho: pergunta sem gabarito e prêmio no acerto', async () => {
+  it('quiz no aparelho: pergunta sem gabarito e um jogador por rodada', async () => {
     const b = new LocalBackend();
     await b.createClub({ nickname: 'Gui', identity: IDENTITY });
-    const q = await b.quizNext('ciencias', 'facil');
-    expect(q.question.subject).toBe('ciencias');
-    expect(q.question).not.toHaveProperty('answer');
-    const right = QUIZ_QUESTIONS.find((x) => x.id === q.question.id)!.answer;
-    const r = await b.quizAnswer(q.attemptId, right);
-    expect(r.result.correct).toBe(true);
-    expect(r.state.cards.length).toBe(19);
+    for (let i = 1; i <= 5; i++) {
+      const q = await b.quizNext('ciencias', 'facil');
+      expect(q.question.subject).toBe('ciencias');
+      expect(q.question).not.toHaveProperty('answer');
+      const right = QUIZ_QUESTIONS.find((x) => x.id === q.question.id)!.answer;
+      const r = await b.quizAnswer(q.attemptId, right);
+      expect(r.result.correct).toBe(true);
+      expect(r.state.cards.length).toBe(i < 5 ? 18 : 19);
+    }
   });
 
   it('LGPD: apaga todos os dados do aparelho', async () => {

@@ -1,10 +1,11 @@
 /**
  * Regras do Quiz Escolar.
  *
- * Cada acerto vale um jogador. Quanto mais difícil a pergunta, mais rara a carta:
+ * Cada rodada tem 5 perguntas. Quem acerta a maioria (3 ou mais) ganha um jogador.
+ * Quanto mais difícil o nível, mais rara a carta:
  *   Fácil → Comum · Médio → Raro · Difícil → Épico · Desafio → Lendário
  *
- * Todos os níveis ficam sempre abertos, sem limite de perguntas nem de prêmios.
+ * Todos os níveis ficam sempre abertos, sem limite de rodadas.
  */
 import type { Catalog } from '../catalog/index.ts';
 import type { Rng } from '../rng.ts';
@@ -13,7 +14,7 @@ import { missionDay } from '../progression.ts';
 import type { QuizLevel, QuizQuestion, QuizSubject } from './questions.ts';
 
 export interface QuizLevelRule {
-  /** raridade do jogador ganho em cada acerto (sem limite diário; todos os níveis sempre abertos) */
+  /** raridade do jogador ganho em cada rodada vencida (todos os níveis sempre abertos) */
   rarity: Rarity;
 }
 
@@ -22,6 +23,8 @@ export const QUIZ_SUBJECTS: QuizSubject[] = ['portugues', 'matematica', 'ciencia
 export const QUIZ_RECENT_LIMIT = 150;
 /** Perguntas por rodada. Terminou, pode começar outra na hora. */
 export const QUIZ_ROUND_SIZE = 5;
+/** Acertos para ganhar a figurinha da rodada: a maioria. */
+export const QUIZ_ROUND_WIN = Math.floor(QUIZ_ROUND_SIZE / 2) + 1;
 
 export const QUIZ_RULES: Record<QuizLevel, QuizLevelRule> = {
   facil: { rarity: 'comum' },
