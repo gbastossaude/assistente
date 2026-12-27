@@ -7,6 +7,11 @@ export * from './real-catalog.ts';
 export * from './csv-import.ts';
 export * from './provider.ts';
 
+/** À venda no Mercado: os atuais e todos os jogadores reais, inclusive as lendas. Lendas fictícias só saem em prêmios. */
+export function isForSale(p: CatalogPlayer): boolean {
+  return p.category === 'atual' || (p.category === 'historico' && p.source === 'real');
+}
+
 /** Índice do catálogo por id. */
 export class Catalog {
   readonly players: CatalogPlayer[];
@@ -29,7 +34,7 @@ export class Catalog {
   }
   /** jogadores à venda no mercado */
   get market(): CatalogPlayer[] {
-    return this.players.filter((p) => p.category === 'atual');
+    return this.players.filter(isForSale);
   }
   /** mescla jogadores importados (CSV/API) sobre o catálogo atual */
   merge(extra: CatalogPlayer[]): Catalog {

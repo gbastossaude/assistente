@@ -20,7 +20,7 @@ import type { AvatarLook, CatalogPlayer, PlayerCategory, Position, Region } from
 import { NATIONS, generateAttributes } from './demo-catalog.ts';
 import { CLUB_SQUADS } from './club-squads.ts';
 import { REAL_LOOKS, neutralLook } from './real-looks.ts';
-import { WORLD_GROUPS, WORLD_LEGENDS, WORLD_LEGENDS_CLUB } from './world-stars.ts';
+import { IDOLS, IDOLS_CLUB, WORLD_GROUPS, WORLD_LEGENDS, WORLD_LEGENDS_CLUB } from './world-stars.ts';
 
 /** Ano de referência das idades aproximadas. */
 export const REAL_REFERENCE_YEAR = 2026;
@@ -72,6 +72,10 @@ export const EXTRA_NATIONS: Record<string, { name: string; flag: string; region:
   GUI: { name: 'Guiné', flag: '🇬🇳', region: 'outras' },
   COD: { name: 'RD Congo', flag: '🇨🇩', region: 'outras' },
   BFA: { name: 'Burkina Faso', flag: '🇧🇫', region: 'outras' },
+  BIH: { name: 'Bósnia', flag: '🇧🇦', region: 'europa' },
+  FIN: { name: 'Finlândia', flag: '🇫🇮', region: 'europa' },
+  AUT: { name: 'Áustria', flag: '🇦🇹', region: 'europa' },
+  TOG: { name: 'Togo', flag: '🇹🇬', region: 'outras' },
   GAB: { name: 'Gabão', flag: '🇬🇦', region: 'outras' },
   RSA: { name: 'África do Sul', flag: '🇿🇦', region: 'outras' },
   IRN: { name: 'Irã', flag: '🇮🇷', region: 'outras' },
@@ -326,6 +330,14 @@ function build(rng: Rng, a: { id: string; name: string; nationality: string; pos
   };
 }
 
+/** Os mais famosos, em destaque no Mercado. */
+export const FAMOUS_IDS = [
+  'lenda-real-lionel-messi', 'lenda-real-cristiano-ronaldo', 'lenda-real-neymar', 'lenda-real-luis-suarez', 'lenda-real-pele', 'lenda-real-diego-maradona',
+  'real-kylian-mbappe', 'real-erling-haaland', 'real-vinicius-jr', 'real-lamine-yamal', 'real-jude-bellingham', 'real-mohamed-salah',
+  'lenda-real-ronaldinho', 'lenda-real-ronaldo-nazario', 'lenda-real-zico', 'lenda-real-kaka', 'lenda-real-romario', 'lenda-real-zinedine-zidane',
+  'lenda-real-luka-modric', 'lenda-real-robert-lewandowski', 'lenda-mundo-karim-benzema', 'lenda-real-zlatan-ibrahimovic', 'real-harry-kane', 'real-raphinha',
+];
+
 const REAL_SEED = 20261225;
 
 function generate(): CatalogPlayer[] {
@@ -335,7 +347,7 @@ function generate(): CatalogPlayer[] {
     out.push(build(rng, { id: `real-${slug(name)}`, name, nationality, position, age: REAL_REFERENCE_YEAR - born, target, category: 'atual' }));
   }
   for (const [name, nationality, position, target] of LEGENDS) {
-    // lendas não mostram idade; o valor só entra na conta de preço (lendas não estão à venda)
+    // lendas não mostram idade; o valor só entra na conta de preço
     out.push(build(rng, { id: `lenda-real-${slug(name)}`, name, nationality, position, age: 30, target, category: 'historico' }));
   }
   // sempre por último: não muda os jogadores gerados antes
@@ -357,6 +369,9 @@ function generate(): CatalogPlayer[] {
   }
   for (const [name, nationality, position, target] of WORLD_LEGENDS) {
     out.push(build(rng, { id: `lenda-mundo-${slug(name)}`, name, nationality, position, age: 30, target, category: 'historico', club: WORLD_LEGENDS_CLUB }));
+  }
+  for (const [name, nationality, position, target] of IDOLS) {
+    out.push(build(rng, { id: `lenda-idolo-${slug(name)}`, name, nationality, position, age: 30, target, category: 'historico', club: IDOLS_CLUB }));
   }
   return out;
 }

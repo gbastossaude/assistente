@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createRng } from '@/domain/rng.ts';
 import { RARITY_RANGES, rarityFromOverall } from '@/domain/rarity.ts';
 import { STARTER_PLAYER_IDS } from '@/domain/catalog/demo-catalog.ts';
-import { nationInfo } from '@/domain/catalog/real-catalog.ts';
+import { FAMOUS_IDS, nationInfo } from '@/domain/catalog/real-catalog.ts';
 import { REAL_LOOKS } from '@/domain/catalog/real-looks.ts';
 import { buildCollections } from '@/domain/progression.ts';
 import { parsePlayersCsv, CSV_HEADER } from '@/domain/catalog/csv-import.ts';
@@ -77,15 +77,17 @@ describe('raridade e catálogo demo', () => {
     expect(catalog.players.slice(0, firstReal).every((p) => p.source === 'demo')).toBe(true);
     for (const p of real) {
       expect(p.club.length).toBeGreaterThan(2);
-      expect(p.category === 'historico').toBe(['Lendas Reais', 'Lendas do Mundo'].includes(p.club));
+      expect(p.category === 'historico').toBe(['Lendas Reais', 'Lendas do Mundo', 'Ídolos do Futebol'].includes(p.club));
       expect(nationInfo(p.nationality)).toBeDefined();
     }
     expect(catalog.require('real-vinicius-jr').overall).toBe(91);
     expect(catalog.require('lenda-real-pele').overall).toBe(97);
     expect(catalog.require('lenda-real-pele').rarity).toBe('lendario');
-    // os jogadores atuais reais estão no mercado; as lendas não
+    // jogadores reais, inclusive lendas, estão no mercado; lendas fictícias e academia não
     expect(catalog.market.some((p) => p.id === 'real-kylian-mbappe')).toBe(true);
-    expect(catalog.market.some((p) => p.id === 'lenda-real-pele')).toBe(false);
+    expect(catalog.market.some((p) => p.id === 'lenda-real-pele')).toBe(true);
+    expect(real.every((p) => catalog.market.includes(p))).toBe(true);
+    expect(catalog.market.some((p) => p.source === 'demo' && p.category !== 'atual')).toBe(false);
   });
 
   it('coleções separadas para as estrelas reais e as lendas reais', () => {
@@ -110,10 +112,28 @@ describe('raridade e catálogo demo', () => {
       expect(catalog.require(id).rarity).toBe('lendario');
     }
     expect(catalog.market.some((p) => p.id === 'real-mundo-michael-olise')).toBe(true);
-    expect(catalog.market.some((p) => p.id === 'lenda-mundo-lev-yashin')).toBe(false);
+    expect(catalog.market.some((p) => p.id === 'lenda-mundo-lev-yashin')).toBe(true);
+    expect(cols.get('col-lendas-do-mundo')).toBe(119);
+    expect(cols.get('col-idolos-do-futebol')).toBe(155);
     // ninguém repetido: mesmo nome só para pessoas diferentes (outra seleção ou outra posição)
     const keys = catalog.players.filter((p) => p.source === 'real').map((p) => `${p.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()}|${p.nationality}|${p.position}`);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('craques famosos em destaque: existem, são reais e dá para contratar o Messi com saldo', () => {
+    expect(new Set(FAMOUS_IDS).size).toBe(FAMOUS_IDS.length);
+    for (const id of FAMOUS_IDS) expect(catalog.require(id).source).toBe('real');
+    expect(catalog.require('lenda-real-luis-suarez')).toMatchObject({ nationality: 'URU', name: 'Luis Suárez' });
+    const ctx = makeCtx();
+    const s = newGame(ctx);
+    const messi = catalog.require('lenda-real-lionel-messi');
+    expectCode(() => game.buyPlayer(s, messi.id, 'req-messi-1', ctx), 'SALDO_INSUFICIENTE');
+    const rich = { ...s, wallet: { ...s.wallet, balance: messi.marketValue } };
+    const after = game.buyPlayer(rich, messi.id, 'req-messi-1', ctx);
+    expect(after.wallet.balance).toBe(0);
+    expect(after.cards.at(-1)!.playerId).toBe(messi.id);
+    const fictional = catalog.players.find((p) => p.source === 'demo' && p.category === 'historico')!;
+    expectCode(() => game.buyPlayer(rich, fictional.id, 'req-messi-2', ctx), 'INDISPONIVEL_NO_MERCADO');
   });
 
   it('aparência definida à mão: todo id existe e os grupos famosos estão completos', () => {

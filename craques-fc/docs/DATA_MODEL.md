@@ -30,11 +30,13 @@ cortado ou editado por engano; não é uma proteção contra fraude.
 O catálogo fica no código (`src/domain/catalog/`):
 * 422 jogadores fictícios (atuais, lendas e academia), selo DEMO, em `demo-catalog.ts`;
 * 135 jogadores reais, selo REAL, em `real-catalog.ts`: 65 em atividade ("Estrelas do Mundo",
-  à venda no mercado) e 70 lendas ("Lendas Reais", só em pacotes, quiz e álbum). Só o nome é
+  à venda no mercado) e 70 lendas ("Lendas Reais", também à venda). Só o nome é
   real; overall e atributos são estimativas, e a idade dos atuais é aproximada (2026 menos o
   ano de nascimento). Os reais vêm depois dos fictícios, para não mudar a numeração do álbum;
-* 364 jogadores reais em `world-stars.ts`: 245 atuais ("Craques da Europa", "Craques das
-  Américas", "Craques da África e da Ásia", à venda) e 119 lendas ("Lendas do Mundo");
+* 519 jogadores reais em `world-stars.ts`: 245 atuais ("Craques da Europa", "Craques das
+  Américas", "Craques da África e da Ásia", à venda) e 119 lendas ("Lendas do Mundo")
+  e 155 ídolos ("Ídolos do Futebol"). Todos os reais estão à venda (`isForSale`); as lendas
+  fictícias, só em prêmios. `FAMOUS_IDS` define o destaque "Craques famosos" do Mercado;
 * aparência dos reais em `real-looks.ts`: definida à mão para todos os craques, lendas, o Flamengo
   e os mais conhecidos dos outros clubes; os demais têm um desenho neutro. Sem fotos;
 * 301 jogadores de clubes (selo REAL, à venda no mercado): Flamengo em `real-catalog.ts` e os

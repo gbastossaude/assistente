@@ -4,7 +4,7 @@
  * Todas as funções são PURAS (recebem o estado e devolvem um novo estado ou lançam GameError).
  * O LocalBackend executa estas funções no aparelho e salva o resultado.
  */
-import type { Catalog } from './catalog/index.ts';
+import { isForSale, type Catalog } from './catalog/index.ts';
 import { STARTER_PLAYER_IDS } from './catalog/demo-catalog.ts';
 import { ECONOMY, GOAL_BONUS, MATCH_REWARDS, MATCH_XP, MAX_CARD_LEVEL, WIN_PACK, clubXpForLevel, levelUpRarity, sellPrice, xpForLevel, type Difficulty } from './economy.ts';
 import { GameError } from './errors.ts';
@@ -249,7 +249,7 @@ export function claimCollection(s: GameState, collectionId: string, ctx: Ctx): G
 export function buyPlayer(s: GameState, playerId: string, requestId: string, ctx: Ctx): GameState {
   const player = ctx.catalog.get(playerId);
   if (!player) throw new GameError('JOGADOR_INEXISTENTE');
-  if (player.category !== 'atual') throw new GameError('INDISPONIVEL_NO_MERCADO');
+  if (!isForSale(player)) throw new GameError('INDISPONIVEL_NO_MERCADO');
   if (s.cards.some((c) => c.playerId === playerId)) throw new GameError('JOGADOR_JA_NO_ELENCO');
   if (s.cards.length >= ECONOMY.maxSquadSize) throw new GameError('ELENCO_CHEIO');
   if (s.wallet.balance < player.marketValue) throw new GameError('SALDO_INSUFICIENTE');

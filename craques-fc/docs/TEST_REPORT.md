@@ -10,8 +10,8 @@ foram retiradas junto com o modo online.
 | Suíte | Comando | Resultado |
 |---|---|---|
 | Tipos (TypeScript estrito) | `npm run typecheck` | ✅ sem erros |
-| Unitários + componentes (Vitest) | `npm test` | ✅ **86/86** |
-| Ponta a ponta no navegador (Playwright) | `npm run test:e2e` | ✅ **17/17** |
+| Unitários + componentes (Vitest) | `npm test` | ✅ **87/87** |
+| Ponta a ponta no navegador (Playwright) | `npm run test:e2e` | ✅ **18/18** |
 | Build de produção + PWA | `npm run build` | ✅ service worker e manifesto gerados |
 
 ## O que está coberto
@@ -22,8 +22,8 @@ foram retiradas junto com o modo online.
 
 **Catálogo**
 * Fictícios com selo DEMO e reais com selo REAL; raridade sempre coerente com o overall.
-* Jogadores reais: nenhum clube real, overall igual à estimativa da tabela, atuais no mercado e
-  lendas fora dele, coleções separadas. Os fictícios continuam na mesma ordem (álbum e jogos salvos
+* Jogadores reais: nenhum clube real, overall igual à estimativa da tabela, todos à venda no
+  mercado (lendas fictícias, só em prêmios), coleções separadas. Os fictícios continuam na mesma ordem (álbum e jogos salvos
   não mudam).
 
 **Pênaltis**

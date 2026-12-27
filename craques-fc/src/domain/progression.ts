@@ -4,7 +4,7 @@
 import type { Catalog } from './catalog/index.ts';
 import { DEMO_CLUBS } from './catalog/demo-catalog.ts';
 import { FLAMENGO_CLUB, REAL_LEGENDS_CLUB, REAL_STARS_CLUB } from './catalog/real-catalog.ts';
-import { WORLD_GROUPS, WORLD_LEGENDS_CLUB } from './catalog/world-stars.ts';
+import { IDOLS_CLUB, WORLD_GROUPS, WORLD_LEGENDS_CLUB } from './catalog/world-stars.ts';
 import type { GameState, MissionMetric, PackType } from './types.ts';
 
 export interface Reward {
@@ -93,7 +93,7 @@ export function buildCollections(catalog: Catalog): CollectionDef[] {
   }
   const historic = catalog.collectible.filter((p) => p.category === 'historico');
   const legends = historic.filter((p) => p.source !== 'real').map((p) => p.id);
-  for (const club of [REAL_LEGENDS_CLUB, WORLD_LEGENDS_CLUB]) {
+  for (const club of [REAL_LEGENDS_CLUB, WORLD_LEGENDS_CLUB, IDOLS_CLUB]) {
     const ids = historic.filter((p) => p.source === 'real' && p.club === club).map((p) => p.id);
     if (ids.length) out.push({ id: `col-${slug(club)}`, title: club, playerIds: ids, reward: { coins: 10_000, pack: 'lendario' } });
   }

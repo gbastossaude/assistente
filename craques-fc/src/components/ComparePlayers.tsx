@@ -31,9 +31,9 @@ export function ComparePlayers({ a, b, overallA, overallB }: { a: CatalogPlayer;
             </tr>
           ))}
           <tr>
-            <td className="py-1 text-center">{a.age} anos</td>
+            <td className="py-1 text-center">{a.category === 'historico' ? 'Lenda' : `${a.age} anos`}</td>
             <td className="text-center text-graphite-300">Idade</td>
-            <td className="text-center">{b.age} anos</td>
+            <td className="text-center">{b.category === 'historico' ? 'Lenda' : `${b.age} anos`}</td>
           </tr>
           <tr>
             <td className="py-1 text-center">{a.potential}</td>

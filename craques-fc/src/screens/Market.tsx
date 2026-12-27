@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router';
 import { useReadyGame } from '@/store/game-store.tsx';
 import { useSquadInfo, newRequestId } from '@/hooks/useDerived.ts';
 import { PageHeader, EmptyState } from '@/components/ui/Panel.tsx';
@@ -11,6 +12,7 @@ import { ComparePlayers } from '@/components/ComparePlayers.tsx';
 import { POSITIONS, POSITION_LABEL, POSITION_GROUP } from '@/domain/positions.ts';
 import { RARITY_LABEL, RARITY_ORDER } from '@/domain/rarity.ts';
 import { ECONOMY } from '@/domain/economy.ts';
+import { FAMOUS_IDS } from '@/domain/catalog/index.ts';
 import { cardSellPrice } from '@/domain/game.ts';
 import type { CatalogPlayer, Position, Rarity } from '@/domain/types.ts';
 
@@ -57,6 +59,9 @@ export default function Market() {
       sort === 'nome' ? a.name.localeCompare(b.name) : sort === 'preco-asc' ? a.marketValue - b.marketValue : sort === 'preco-desc' ? b.marketValue - a.marketValue : b.overall - a.overall || a.marketValue - b.marketValue,
     );
   }, [market, q, pos, club, nation, rarity, minOvr, maxOvr, affordable, sort, state.wallet.balance]);
+
+  const famous = useMemo(() => FAMOUS_IDS.map((id) => catalog.get(id)).filter((p): p is CatalogPlayer => !!p), [catalog]);
+  const filtering = !!(q.trim() || pos || club || nation || rarity || affordable || minOvr !== 65 || maxOvr !== 99);
 
   const full = state.cards.length >= ECONOMY.maxSquadSize;
   const clearFilters = () => {
@@ -149,6 +154,25 @@ export default function Market() {
             </div>
           </div>
 
+          {!filtering && (
+            <section className="mb-4" aria-label="Craques famosos" data-testid="famous">
+              <h2 className="mb-2 font-display text-xl font-extrabold uppercase text-gold-400">⭐ Craques famosos</h2>
+              <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2">
+                {famous.map((p) => (
+                  <li key={p.id} className="flex shrink-0 flex-col items-center gap-1">
+                    <PlayerCard player={p} size="sm" badge={owned.has(p.id) ? 'NO ELENCO' : undefined} onClick={() => setOpen(p)} />
+                    <span className="text-sm text-gold-300">
+                      <Coins value={p.marketValue} size={14} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-graphite-300">
+                Faltam moedas? No <Link to="/quiz" className="font-bold text-gold-400 underline">quiz Desafio</Link> cada rodada vencida dá um jogador Lendário.
+              </p>
+            </section>
+          )}
+
           {results.length === 0 ? (
             <EmptyState icon="🔍" title="Ninguém encontrado" text="Tente mudar os filtros." />
           ) : (
@@ -225,7 +249,7 @@ export default function Market() {
                 </p>
                 <p className="text-graphite-300">{open.club}</p>
                 <p>
-                  {open.source === 'real' ? `~${open.age}` : open.age} anos · potencial {open.potential}
+                  {open.category === 'historico' ? 'Lenda do futebol' : `${open.source === 'real' ? '~' : ''}${open.age} anos`} · potencial {open.potential}
                 </p>
                 <p className="text-xs text-graphite-500">
                   {open.source === 'real' ? `Jogador real · ilustração do jogo · atributos estimados, não oficiais${open.league.includes('referência') ? ' · elenco de referência 2025/26, pode ter mudado' : ''}` : 'Jogador fictício (dados de demonstração)'}

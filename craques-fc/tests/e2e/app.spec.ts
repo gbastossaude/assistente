@@ -53,6 +53,23 @@ test('mercado: contratar desconta o saldo e vender devolve parte do valor', asyn
   expect(await balance(page)).toBeGreaterThan(afterBuy);
 });
 
+test('mercado: Messi, Suárez e outros famosos aparecem em destaque e na busca', async ({ page }) => {
+  await onboarding(page);
+  await page.goto('/mercado');
+  await expect(page.getByTestId('famous')).toContainText('Lionel Messi');
+  await expect(page.getByTestId('famous')).toContainText('Luis Suárez');
+  const search = page.getByRole('textbox', { name: 'Buscar jogador pelo nome' });
+  await search.fill('messi');
+  await expect(page.getByTestId('famous')).toHaveCount(0);
+  await page.getByRole('listitem').filter({ hasText: 'Lionel Messi' }).getByRole('button', { name: /Lionel Messi.*Lendas Reais/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Contratação' });
+  await expect(sheet).toContainText('Lenda do futebol');
+  await expect(sheet.getByRole('button', { name: 'Sem saldo' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await search.fill('cantona');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Eric Cantona' })).toBeVisible();
+});
+
 test('pacote de boas-vindas: abre com animação e as cartas vão para o álbum', async ({ page }) => {
   await onboarding(page);
   await page.goto('/album?aba=pacotes');

@@ -80,14 +80,14 @@ export default function Album() {
         <Panel className="mb-3 p-3">
           <p className="font-display text-lg font-extrabold uppercase text-gold-400">🏆 Lendas do futebol</p>
           <p className="mt-1 text-xs text-graphite-300">
-            Toque em uma coleção para ver quem falta. As lendas Épicas saem no Pacote Ouro e no quiz Difícil; as Lendárias, como Pelé, Zico e Maradona, no quiz Desafio e na carta da sorte dos pacotes Ouro e Lendário. Elas não são vendidas no Mercado.
+            Toque em uma coleção para ver quem falta. As lendas Épicas saem no Pacote Ouro e no quiz Difícil; as Lendárias, como Pelé, Zico e Maradona, no quiz Desafio e na carta da sorte dos pacotes Ouro e Lendário. As lendas reais também podem ser contratadas no Mercado.
           </p>
         </Panel>
       )}
 
       {(tab === 'colecoes' || tab === 'lendas') && (
         <div className="space-y-2">
-          {(tab === 'lendas' ? collections.filter((c) => c.id.startsWith('col-lendas')) : collections).map((c) => {
+          {(tab === 'lendas' ? collections.filter((c) => c.id.startsWith('col-lendas') || c.id === 'col-idolos-do-futebol') : collections).map((c) => {
             const got = c.playerIds.filter(have).length;
             const done = got === c.playerIds.length;
             const claimed = state.collectionsClaimed.includes(c.id);
